@@ -33,6 +33,7 @@ private func slots(
     calendar: Calendar = utcDay,
     schedule: ReminderPlan.Schedule = .standard,
     onlyWhenBehind: Bool = false,
+    caffeineCutoff: Int? = nil,
     horizonDays: Int? = nil
 ) -> [ReminderPlan.Slot] {
     ReminderPlan.slots(
@@ -44,6 +45,7 @@ private func slots(
         calendar: calendar,
         schedule: schedule,
         onlyWhenBehind: onlyWhenBehind,
+        caffeineCutoff: caffeineCutoff,
         horizonDays: horizonDays
     )
 }
@@ -430,5 +432,117 @@ struct ReminderPlanTests {
         let fridays = try #require(ReminderPlan.Schedule(first: 9, last: 21, every: 2, quietWeekdays: [6]))
         #expect(ReminderPlan.pace(water: 450, goal: 2_100, schedule: fridays,
                                   now: utc(2026, 8, 28, 12, 10), calendar: utcDay) == .behind(150))
+    }
+
+    // MARK: The caffeine cut-off (spec 2026-11-28-caffeine-design.md R4, §5)
+
+    @Test func theCutoffIsPlantedOnceADayAtItsHour() throws {
+        let cutoffs = slots(now: utc(2026, 8, 28, 12), caffeineCutoff: 14).filter { $0.kind == .caffeineCutoff }
+
+        #expect(cutoffs.map(\.dayOrdinal) == [20_260_828, 20_260_829, 20_260_830, 20_260_831])
+        #expect(cutoffs.allSatisfy { $0.hour == 14 })
+        let first = try #require(cutoffs.first)
+        let parts = utcDay.dateComponents([.hour, .minute], from: first.fireDate)
+        #expect(parts.hour == 14 && parts.minute == 0)
+    }
+
+    /// It names its day and its hour, as a water slot names its own: a cut-off moved to another hour is another slot,
+    /// because `reconcile` keeps a request pending under its own name (the walk's find, 2026-11-28). The *caffeine*
+    /// between them means it never meets a water slot's name.
+    @Test func theCutoffsIdentifierNamesItsDayAndHour() throws {
+        let cutoff = try #require(slots(now: utc(2026, 8, 28, 12), caffeineCutoff: 14).first { $0.kind == .caffeineCutoff })
+        #expect(cutoff.identifier == "\(ReminderPlan.identifierPrefix)20260828.caffeine.14")
+        let moved = try #require(slots(now: utc(2026, 8, 28, 12), caffeineCutoff: 15).first { $0.kind == .caffeineCutoff })
+        #expect(moved.identifier == "\(ReminderPlan.identifierPrefix)20260828.caffeine.15")
+
+        let planned = slots(now: utc(2026, 8, 28, 12), caffeineCutoff: 15)
+        #expect(Set(planned.map(\.identifier)).count == planned.count, "two slots under one name would collapse into one")
+    }
+
+    @Test func aSlotIsWaterUnlessPlantedAsTheCutoff() {
+        #expect(slots(now: utc(2026, 8, 28, 12)).allSatisfy { $0.kind == .water })
+    }
+
+    /// R4: at an hour the grid reminds at too, the cut-off takes the hour's place — the water slot dropped, never moved.
+    @Test func theCutoffTakesItsHoursPlaceAmongTheWater() {
+        let today = slots(now: utc(2026, 8, 28, 12), caffeineCutoff: 13).filter { $0.dayOrdinal == 20_260_828 }
+
+        #expect(today.map(\.hour) == [13, 15, 17, 19, 21])
+        #expect(today.first?.kind == .caffeineCutoff)
+        #expect(today.dropFirst().allSatisfy { $0.kind == .water })
+    }
+
+    /// `nextReminder` reads the first slot, so the cut-off stands among the hours in time order.
+    @Test func theCutoffStandsInTimeOrder() {
+        let planned = slots(now: utc(2026, 8, 28, 12), caffeineCutoff: 14)
+
+        #expect(hoursToday(planned) == [13, 14, 15, 17, 19, 21])
+        #expect(planned.map(\.fireDate) == planned.map(\.fireDate).sorted())
+    }
+
+    @Test func theGoalSilencesTheWaterAndKeepsTheCutoff() {
+        let today = slots(water: 2_000, goal: 2_000, now: utc(2026, 8, 28, 12), caffeineCutoff: 14)
+            .filter { $0.dayOrdinal == 20_260_828 }
+
+        #expect(today.map(\.kind) == [.caffeineCutoff])
+        #expect(today.map(\.hour) == [14])
+    }
+
+    /// 12:05's serving would quiet a water reminder at 13:00; the cut-off answers caffeine, not a drink.
+    @Test func aDrinkInTheHourBeforeKeepsTheCutoff() {
+        let planned = slots(lastDrink: utc(2026, 8, 28, 12, 5), now: utc(2026, 8, 28, 12, 10), caffeineCutoff: 13)
+
+        #expect(planned.first { $0.dayOrdinal == 20_260_828 }?.kind == .caffeineCutoff)
+        #expect(hoursToday(planned).first == 13)
+    }
+
+    /// 1,500 of 2,100 at noon covers every share through 17:00, so only 19 and 21 remind of water.
+    @Test func onlyWhenBehindKeepsTheCutoff() {
+        let planned = slots(water: 1_500, goal: 2_100, now: utc(2026, 8, 28, 12), onlyWhenBehind: true, caffeineCutoff: 14)
+
+        #expect(hoursToday(planned) == [14, 19, 21])
+    }
+
+    @Test func aQuietDayPlantsNeitherKind() throws {
+        let fridays = try #require(ReminderPlan.Schedule(first: 9, last: 21, every: 2, quietWeekdays: [6]))
+        let planned = slots(now: utc(2026, 8, 28, 8), schedule: fridays, caffeineCutoff: 14)
+
+        #expect(hoursToday(planned).isEmpty, "2026-08-28 is a Friday")
+        #expect(planned.contains { $0.dayOrdinal == 20_260_829 && $0.kind == .caffeineCutoff })
+    }
+
+    @Test func todaysCutoffIsPlantedOnlyWhileItsHourIsAhead() {
+        let atTheHour = slots(now: utc(2026, 8, 28, 14), caffeineCutoff: 14)
+        #expect(!atTheHour.contains { $0.dayOrdinal == 20_260_828 && $0.kind == .caffeineCutoff })
+        #expect(atTheHour.contains { $0.dayOrdinal == 20_260_829 && $0.kind == .caffeineCutoff })
+
+        let aMinuteBefore = slots(now: utc(2026, 8, 28, 13, 59), caffeineCutoff: 14)
+        #expect(aMinuteBefore.contains { $0.dayOrdinal == 20_260_828 && $0.kind == .caffeineCutoff })
+    }
+
+    /// D8: the cut-off rides on *Smart reminders*, so switching them off clears it too.
+    @Test func theCutoffNeedsSmartReminders() {
+        #expect(slots(enabled: false, caffeineCutoff: 14).isEmpty)
+    }
+
+    @Test func withoutACutoffThePlanIsUnchanged() {
+        #expect(slots(now: utc(2026, 8, 28, 12), caffeineCutoff: nil) == slots(now: utc(2026, 8, 28, 12)))
+    }
+
+    /// D7: eight a day on the standard grid while the cut-off is on, and still inside the cap.
+    @Test func theHorizonCountsTheCutoff() {
+        let planned = slots(now: utc(2026, 8, 28, 0, 1), caffeineCutoff: 14)
+
+        #expect(planned.count == (ReminderPlan.hours.count + 1) * (ReminderPlan.horizonDays + 1))
+        #expect(planned.count <= ReminderPlan.maximumPendingRequests)
+    }
+
+    /// The densest schedule, nineteen a day: with the cut-off on, today and two days more.
+    @Test func theDensestScheduleWithTheCutoffStaysInsideTheCap() throws {
+        let hourly = try #require(ReminderPlan.Schedule(first: 5, last: 23, every: 1))
+        let planned = slots(now: utc(2026, 8, 28, 0, 1), schedule: hourly, caffeineCutoff: 14)
+
+        #expect(planned.count <= ReminderPlan.maximumPendingRequests)
+        #expect(Set(planned.map(\.dayOrdinal)).count == 3)
     }
 }

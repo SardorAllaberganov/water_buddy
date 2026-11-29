@@ -579,6 +579,12 @@ struct HomeView: View {
                 paceLine(pace)
             }
 
+            // Under the pace, for Premium on a day with caffeine (spec `2026-11-28-caffeine-design.md` §7). Like the
+            // pace line, nothing to say is no child at all.
+            if premium.state.status?.isPremium == true, manager.caffeineToday > 0 {
+                CaffeineLine(milligrams: manager.caffeineToday, limit: manager.caffeine.limit)
+            }
+
             quietLine
                 // One height for both of its states at the ordinary text sizes, so the row below
                 // does not jump when Undo arrives and leaves.

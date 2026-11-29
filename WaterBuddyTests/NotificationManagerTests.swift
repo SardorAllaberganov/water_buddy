@@ -39,6 +39,8 @@ private final class SchedulerSpy {
     var added: [String] = []
     var removedPending: [String] = []
     var removedDelivered: [String] = []
+    /// The hour each pending request's trigger names, as the centre would fire it.
+    var fireHours: [String: Int] = [:]
     var pendingReads = 0
     var status: UNAuthorizationStatus = .authorized
     /// Identifiers whose `add` should fail, and with what.
@@ -56,10 +58,12 @@ private final class SchedulerSpy {
                 // As the centre does: a request under an identifier already pending replaces it.
                 held.removeAll { $0.identifier == request.identifier }
                 held.append(PendingReminder(request))
+                fireHours[request.identifier] = (request.trigger as? UNCalendarNotificationTrigger)?.dateComponents.hour
             },
             removePending: { [self] ids in
                 removedPending.append(contentsOf: ids)
                 held.removeAll { ids.contains($0.identifier) }
+                ids.forEach { fireHours[$0] = nil }
             },
             removeDelivered: { [self] ids in removedDelivered.append(contentsOf: ids) },
             setCategories: { _ in },
@@ -69,7 +73,20 @@ private final class SchedulerSpy {
     }
 }
 
-private func plan(now: Date = utc(2026, 8, 28, 12), water: Int = 0, horizonDays: Int = 1) -> [ReminderPlan.Slot] {
+/// Whether `identifier` names a caffeine cut-off: the prefix, a day, *caffeine* and a two-digit hour (rule
+/// `80-notifications`).
+private func namesACutoff(_ identifier: String) -> Bool {
+    identifier.hasPrefix(ReminderPlan.identifierPrefix)
+        && identifier.dropFirst(ReminderPlan.identifierPrefix.count)
+            .range(of: #"^\d{8}\.caffeine\.\d{2}$"#, options: .regularExpression) != nil
+}
+
+private func plan(
+    now: Date = utc(2026, 8, 28, 12),
+    water: Int = 0,
+    caffeineCutoff: Int? = nil,
+    horizonDays: Int = 1
+) -> [ReminderPlan.Slot] {
     ReminderPlan.slots(
         enabled: true,
         currentWater: water,
@@ -77,6 +94,7 @@ private func plan(now: Date = utc(2026, 8, 28, 12), water: Int = 0, horizonDays:
         lastDrink: nil,
         now: now,
         calendar: utcDay,
+        caffeineCutoff: caffeineCutoff,
         horizonDays: horizonDays
     )
 }
@@ -402,6 +420,90 @@ struct NotificationManagerTests {
         #expect(spy.added.sorted() == filed.sorted())
         #expect(spy.removedPending.isEmpty)
         #expect(spy.held.allSatisfy { $0.category == NotificationManager.reminderCategoryIdentifier })
+    }
+
+    // MARK: The caffeine cut-off (spec 2026-11-28-caffeine-design.md §5)
+
+    /// Each kind in its own words, under the one category, so the cut-off carries *Log a Glass* too.
+    @Test func theCutoffIsFiledInItsOwnWordsUnderTheOneCategory() async throws {
+        let spy = SchedulerSpy()
+        _ = await NotificationManager.reconcile(plan(caffeineCutoff: 14), calendar: utcDay, strings: .main, using: spy.scheduler())
+
+        let cutoff = try #require(spy.held.first { namesACutoff($0.identifier) })
+        let water = try #require(spy.held.first { !namesACutoff($0.identifier) })
+        #expect(cutoff.isWorded(like: NotificationManager.reminderContent(for: .caffeineCutoff, in: .main)))
+        #expect(water.isWorded(like: NotificationManager.reminderContent(in: .main)))
+        #expect(cutoff.title != water.title)
+        #expect(cutoff.category == NotificationManager.reminderCategoryIdentifier)
+    }
+
+    @Test func theCutoffsWordsAreItsOwn() {
+        let english = AppLanguage.english.bundle
+        let cutoff = NotificationManager.reminderContent(for: .caffeineCutoff, in: english)
+        #expect(cutoff.title == "Caffeine cut-off")
+        #expect(cutoff.body == "Switch to water for the rest of the day.")
+        #expect(cutoff.interruptionLevel == .active)
+
+        // Water's words are unchanged, and `reminderContent(in:)` still files them.
+        let water = NotificationManager.reminderContent(for: .water, in: english)
+        let unchanged = NotificationManager.reminderContent(in: english)
+        #expect(water.title == "Time for water")
+        #expect(water.title == unchanged.title && water.body == unchanged.body)
+        #expect(water.categoryIdentifier == unchanged.categoryIdentifier)
+    }
+
+    /// Rule `70-privacy`: the cut-off lands on a locked screen too, so it names no figure either.
+    @Test func theCutoffCopyCarriesNoUserValues() {
+        let content = NotificationManager.reminderContent(for: .caffeineCutoff, in: .main)
+        let text = [content.title, content.body].joined(separator: " ")
+        let carriesAFigure = text.contains { $0.isNumber }
+        #expect(!carriesAFigure, "the cut-off must not carry a figure: \(text)")
+    }
+
+    /// A cut-off filed in water's words — as a reconcile that knew one wording would have filed it — is filed
+    /// again in its own, in place.
+    @Test func aCutoffInOtherWordsIsFiledAgainInPlace() async throws {
+        let spy = SchedulerSpy()
+        let slots = plan(caffeineCutoff: 14)
+        _ = await NotificationManager.reconcile(slots, calendar: utcDay, strings: .main, using: spy.scheduler())
+        let index = try #require(spy.held.firstIndex { namesACutoff($0.identifier) })
+        let identifier = spy.held[index].identifier
+        let water = NotificationManager.reminderContent(in: .main)
+        spy.held[index].title = water.title
+        spy.held[index].body = water.body
+        spy.added.removeAll()
+
+        _ = await NotificationManager.reconcile(slots, calendar: utcDay, strings: .main, using: spy.scheduler())
+
+        #expect(spy.added == [identifier])
+        #expect(spy.removedPending.isEmpty, "a re-file replaces; it never removes")
+    }
+
+    @Test func turningTheCutoffOffRemovesItByName() async {
+        let spy = SchedulerSpy()
+        _ = await NotificationManager.reconcile(plan(caffeineCutoff: 14), calendar: utcDay, strings: .main, using: spy.scheduler())
+        _ = await NotificationManager.reconcile(plan(), calendar: utcDay, strings: .main, using: spy.scheduler())
+
+        #expect(!spy.removedPending.isEmpty)
+        #expect(spy.removedPending.allSatisfy(namesACutoff))
+        #expect(spy.removedDelivered.sorted() == spy.removedPending.sorted())
+        #expect(!spy.pending.contains(where: namesACutoff))
+    }
+
+    /// The walk's find (2026-11-28): a cut-off moved to another hour fires at that hour. `reconcile` skips a request
+    /// pending under its own name in its own words, so a name that left the hour out kept the first hour's trigger —
+    /// the cut-off turned on at 14:00 and moved to 11:00 stayed at 14:00. Named by its day and hour, as a water slot is,
+    /// the old hour's request goes with the plan that dropped it and the new one is filed.
+    @Test func aCutoffMovedToAnotherHourFiresAtThatHour() async throws {
+        let spy = SchedulerSpy()
+        _ = await NotificationManager.reconcile(plan(caffeineCutoff: 14), calendar: utcDay, strings: .main, using: spy.scheduler())
+        _ = await NotificationManager.reconcile(plan(caffeineCutoff: 16), calendar: utcDay, strings: .main, using: spy.scheduler())
+
+        // Found by what it is, not by how it is named, so the test reads the hour whatever the name's shape.
+        let today = spy.pending.filter { $0.hasPrefix("\(ReminderPlan.identifierPrefix)20260828.") && $0.contains("caffeine") }
+        #expect(today.count == 1, "one cut-off a day: \(today)")
+        let identifier = try #require(today.first)
+        #expect(spy.fireHours[identifier] == 16, "today's cut-off fires at \(String(describing: spy.fireHours[identifier]))")
     }
 }
 

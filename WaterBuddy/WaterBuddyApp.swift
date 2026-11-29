@@ -126,6 +126,15 @@ struct WaterBuddyApp: App {
     /// does nothing.
     static let themeArgument = "-WaterBuddyTheme"
 
+    /// The argument `CaffeineUITests` adds beside ``freshStartArgument`` to open with caffeine's settings already
+    /// chosen — a holder's beside ``premiumHeldArgument``, a lapsed holder's without it, as ``coachingSeedArgument``
+    /// is set B's (spec `2026-11-28-caffeine-design.md` §10). Alone it does nothing.
+    static let caffeineSeedArgument = "-WaterBuddyCaffeineSeed"
+
+    /// The seed's settings: a limit and two strengths off the standard ones, so a screen that draws them shows the
+    /// seed's, and the cut-off at its suggested hour.
+    static let caffeineSeed = Caffeine.standard.with(limit: 300).with(coffee: 60)
+
     /// The seed's schedule: shares due from 05:00 to 23:00, so its pace runs as much of the day as any
     /// schedule can, and Saturday quiet, so Settings' row has a quiet day to name. Built by the sheet's own
     /// moves, so it is one the plan accepts.
@@ -158,7 +167,8 @@ struct WaterBuddyApp: App {
     /// ``DataManager/addLog(amount:at:)``, the one writer, before the manager is handed back — only
     /// here, so a seed can only ever land in this in-memory store. `now` is the manager's clock and
     /// the seed's; the app passes none. Given ``coachingSeedArgument``, ``coachingSeed`` and *Only when
-    /// behind* are set through their setters, in this run's own suite, which the next launch clears.
+    /// behind* are set through their setters, in this run's own suite, which the next launch clears; given
+    /// ``caffeineSeedArgument``, ``caffeineSeed`` and a cut-off at ``Caffeine/suggestedCutoff``, the same way.
     ///
     /// `nil`, said aloud, if the throwaway cannot be made. The run then opens on the device's own
     /// state, and the welcome's tests fail on their first look rather than writing anywhere they
@@ -193,6 +203,10 @@ struct WaterBuddyApp: App {
         if arguments.contains(coachingSeedArgument) {
             manager.reminderSchedule = coachingSeed
             manager.onlyWhenBehind = true
+        }
+        if arguments.contains(caffeineSeedArgument) {
+            manager.caffeine = caffeineSeed
+            manager.caffeineCutoff = Caffeine.suggestedCutoff
         }
         if let index = arguments.firstIndex(of: themeArgument), arguments.indices.contains(index + 1) {
             manager.theme = AppTheme(code: arguments[index + 1])

@@ -189,11 +189,28 @@ enum NotificationManager {
     ///   chosen language in either — and because `Bundle.main` in a widget process is the `.appex`,
     ///   which resolves the *device* language, not the choice.
     nonisolated static func reminderContent(in bundle: Bundle) -> UNMutableNotificationContent {
+        reminderContent(for: .water, in: bundle)
+    }
+
+    /// Each kind's words (spec `2026-11-28-caffeine-design.md` §5): water's, above, and the caffeine cut-off's, its
+    /// own fixed title and line. **Value-free on purpose, both of them**, for ``reminderContent(in:)``'s reason: the
+    /// cut-off lands on the same locked screen, so `theCutoffCopyCarriesNoUserValues` holds it to no digit too. Both
+    /// name the one category, so the cut-off carries *Log a Glass*: switching to water is the button's own act.
+    /// - Parameter bundle: **Not defaulted**, as on ``reminderContent(in:)`` and for its reason.
+    nonisolated static func reminderContent(for kind: ReminderPlan.Slot.Kind, in bundle: Bundle) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = bundle.localizedString(forKey: "Time for water", value: nil, table: nil)
-        content.body = bundle.localizedString(
-            forKey: "A glass now keeps you on track for the day.", value: nil, table: nil
-        )
+        switch kind {
+        case .water:
+            content.title = bundle.localizedString(forKey: "Time for water", value: nil, table: nil)
+            content.body = bundle.localizedString(
+                forKey: "A glass now keeps you on track for the day.", value: nil, table: nil
+            )
+        case .caffeineCutoff:
+            content.title = bundle.localizedString(forKey: "Caffeine cut-off", value: nil, table: nil)
+            content.body = bundle.localizedString(
+                forKey: "Switch to water for the rest of the day.", value: nil, table: nil
+            )
+        }
         content.sound = .default
         content.interruptionLevel = .active
         content.categoryIdentifier = reminderCategoryIdentifier
@@ -276,13 +293,16 @@ enum NotificationManager {
         // slot's fire time is a function of the day and hour its identifier names, so it cannot
         // have moved. Skipping it is what makes this safe to call on every foreground. One in other
         // words — filed before the button existed, or before a change of language — is filed again
-        // under its own identifier, which replaces it: nothing is removed, and no slot moves.
-        let current = reminderContent(in: strings)
-        let alreadyFiled = Set(ours.filter { $0.isWorded(like: current) }.map(\.identifier))
-        for slot in slots where !alreadyFiled.contains(slot.identifier) {
+        // under its own identifier, which replaces it: nothing is removed, and no slot moves. **In its
+        // own kind's words**: since the caffeine cut-off, a slot is worded as its kind is, so a cut-off
+        // pending in water's words is filed again too (spec `2026-11-28-caffeine-design.md` §5).
+        let filed = Dictionary(ours.map { ($0.identifier, $0) }, uniquingKeysWith: { first, _ in first })
+        for slot in slots {
+            let content = reminderContent(for: slot.kind, in: strings)
+            if let pending = filed[slot.identifier], pending.isWorded(like: content) { continue }
             let request = UNNotificationRequest(
                 identifier: slot.identifier,
-                content: reminderContent(in: strings),
+                content: content,
                 trigger: UNCalendarNotificationTrigger(
                     // No `timeZone` on the components, deliberately. Pinning them would carry the
                     // home zone abroad and wake a traveller at 03:00; leaving it nil means 09:00

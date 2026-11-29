@@ -15,7 +15,7 @@ import UIKit
 struct PremiumSetTests {
 
     @Test func setAListsItsFourFeaturesInOrder() {
-        #expect(PremiumSet.allCases == [.understand, .coached, .portable, .personal])
+        #expect(PremiumSet.allCases == [.understand, .coached, .portable, .personal, .mindful])
         #expect(PremiumSet.understand.features == [.monthView, .patterns, .insights, .recap])
     }
 
@@ -31,7 +31,8 @@ struct PremiumSetTests {
         #expect(PremiumSet.coached.isOnSale)
         #expect(PremiumSet.portable.isOnSale)
         #expect(PremiumSet.personal.isOnSale)
-        #expect(PremiumSet.onSale == [.understand, .coached, .portable, .personal])
+        #expect(PremiumSet.mindful.isOnSale)
+        #expect(PremiumSet.onSale == [.understand, .coached, .portable, .personal, .mindful])
     }
 
     /// D10: Settings' Premium card keeps its three previews — four abreast break at the ordinary sizes.
@@ -118,5 +119,27 @@ struct PremiumSetTests {
         #expect(PremiumSet.Feature.themes.title(in: english) == "Themes")
         #expect(PremiumSet.Feature.appIcons.title(in: english) == "App icons")
         #expect(PremiumSet.Feature.vessels.title(in: english) == "Your vessels")
+    }
+
+    /// Caffeine, a set of its own (spec `2026-11-28-caffeine-design.md` R5, D9).
+    @Test func caffeineStandsAloneOnTheList() {
+        #expect(PremiumSet.mindful.features == [.caffeine])
+        #expect(PremiumSet.Feature.caffeine.caption(in: Bundle.main) == nil, "the Settings card's three previews are taken")
+        #expect(PremiumSet.Feature.caffeine.symbol == "bolt.fill")
+    }
+
+    @Test func caffeinesRowIsWordedInEveryLanguage() {
+        let english = AppLanguage.english.bundle
+        for language in [AppLanguage.english, .russian, .uzbek, .spanish] {
+            let strings = language.bundle
+            #expect(strings.bundleURL.lastPathComponent == "\(language.code ?? "").lproj")
+            let title = PremiumSet.Feature.caffeine.title(in: strings), line = PremiumSet.Feature.caffeine.line(in: strings)
+            #expect(!title.isEmpty && !line.isEmpty)
+            #expect(!title.contains { $0.isNumber } && !line.contains { $0.isNumber })
+            #expect(language == .english || line != PremiumSet.Feature.caffeine.line(in: english),
+                    "\(language.code ?? ""): \(line) was not translated")
+        }
+        #expect(PremiumSet.Feature.caffeine.title(in: english) == "Caffeine")
+        #expect(PremiumSet.Feature.caffeine.line(in: english) == "Counted from coffee and tea, with a limit and a cut-off")
     }
 }

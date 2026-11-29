@@ -96,6 +96,9 @@ private let sharedKeys = [
     "Log a Glass",
     "Time for water",
     "A glass now keeps you on track for the day.",
+    // The caffeine cut-off, filed by the extension's reconcile too (spec 2026-11-28-caffeine-design.md §9).
+    "Caffeine cut-off",
+    "Switch to water for the rest of the day.",
     "Week",
     "Your last seven days against your goal.",
     "Open WaterBuddy to see your week.",
@@ -328,7 +331,41 @@ private let liveActivityKeys = [
 /// The app's Info.plist keys for Apple Health, localised in `InfoPlist.xcstrings` (`HealthPurposeTests`).
 private let healthPurposeKeys = ["NSHealthUpdateUsageDescription", "NSHealthShareUsageDescription"]
 
-private let reminderCopy = ["Time for water", "A glass now keeps you on track for the day."]
+private let reminderCopy = [
+    "Time for water", "A glass now keeps you on track for the day.",
+    "Caffeine cut-off", "Switch to water for the rest of the day.",
+]
+
+/// Caffeine's own strings in the app (spec `2026-11-28-caffeine-design.md` §9). Listed by name because each is
+/// resolved with `localizedString(forKey:)` or through ``Bundle/figure(_:_:locale:)``, which the build's extraction
+/// cannot see.
+private let caffeineKeys = [
+    "Caffeine",
+    "Counts caffeine from your coffee and tea, with a daily limit and a cut-off reminder.",
+    "%1$@ mg a day",
+    "%1$@ mg a day · cut-off %2$@",
+    "%1$d milligrams a day",
+    "%1$d milligrams a day, cut-off %2$@",
+    "Turn off the cut-off",
+    "Daily limit",
+    "%1$@ mg",
+    "%1$d milligrams",
+    "%1$@ mg per 100 ml",
+    "%1$d milligrams per 100 millilitres",
+    "A %1$@ ml serving: %2$@ mg",
+    "Cut-off reminder",
+    "Cut-off hour",
+    "One reminder at this hour, telling you to switch to water.",
+    "Turn on Smart reminders in Settings to get it.",
+    "The FDA and EFSA name 400 mg a day for most healthy adults, and EFSA 200 mg in pregnancy. Coffee and tea vary, so set yours above. A guide, not medical advice.",
+    "Caffeine %1$@ of %2$@ mg",
+    "Caffeine %1$@ mg, %2$@ over",
+    "%1$d of %2$d milligrams",
+    "%1$d milligrams, %2$d over your limit",
+    "%1$@ · %2$@ mg",
+    "%1$@, %2$d millilitres, %3$d milligrams of caffeine",
+    "Counted from coffee and tea, with a limit and a cut-off",
+]
 
 /// The `.lproj` for one language inside one bundle, or `nil` if that language was not shipped.
 private func localization(_ bundle: Bundle?, _ language: String) -> Bundle? {
@@ -546,6 +583,15 @@ private func specifiers(in text: String) -> Set<String> {
 
         #expect(filedByTheWidget.isWorded(like: NotificationManager.reminderContent(in: app)),
                 "\(language): the app would file the widget's reminders again")
+
+        // The caffeine cut-off, which a widget tap's reconcile files too (spec 2026-11-28-caffeine-design.md §5).
+        let cutoffByTheWidget = PendingReminder(UNNotificationRequest(
+            identifier: "\(ReminderPlan.identifierPrefix)20260828.caffeine.14",
+            content: NotificationManager.reminderContent(for: .caffeineCutoff, in: widget),
+            trigger: nil
+        ))
+        #expect(cutoffByTheWidget.isWorded(like: NotificationManager.reminderContent(for: .caffeineCutoff, in: app)),
+                "\(language): the app would file the widget's cut-off again")
     }
 
     /// **Russian and Uzbek cover exactly the same keys.**
@@ -1454,5 +1500,42 @@ struct LanguageSheetStringTests {
         let strings = try #require(localization(appBundle, language), "the app ships no \(language) table")
 
         #expect(strings.localized("Your iPhone's language: %1$@", "Español", locale: Locale(identifier: language)) == expected)
+    }
+}
+
+// MARK: - Caffeine
+
+/// Caffeine's strings, in every language the app ships (spec `2026-11-28-caffeine-design.md` §9).
+struct CaffeineStringTests {
+
+    @Test(arguments: ["en"] + translated)
+    func everyCaffeineStringExistsAndKeepsItsArguments(language: String) {
+        for key in caffeineKeys {
+            let resolved = sentences(appBundle, language, key)
+            #expect(resolved != nil, "\(language) has no value for \"\(key)\"")
+            for sentence in resolved ?? [] {
+                #expect(specifiers(in: sentence) == specifiers(in: key),
+                        "\"\(key)\" in \(language) does not carry the same format arguments: \(sentence)")
+            }
+        }
+    }
+
+    /// A spoken figure takes its noun's plural forms (rule `70-privacy`): two in English and Spanish, four in Russian,
+    /// one in Uzbek.
+    @Test func theSpokenMilligramsTakeTheirPluralForms() {
+        #expect(table(appBundle, "en")?["%1$d milligrams"]?.count == 2)
+        #expect(table(appBundle, "ru")?["%1$d milligrams"]?.count == 4)
+        #expect(table(appBundle, "uz")?["%1$d milligrams"]?.count == 1)
+        #expect(table(appBundle, "es-419")?["%1$d milligrams"]?.count == 2)
+    }
+
+    @Test func theEnglishSaysWhatTheSpecSays() throws {
+        let english = try #require(localization(appBundle, "en"))
+        #expect(english.localized("%1$d milligrams", 1, locale: Locale(identifier: "en")) == "1 milligram")
+        #expect(english.localized("%1$d of %2$d milligrams", 140, 400, locale: Locale(identifier: "en")) == "140 of 400 milligrams")
+        #expect(english.localized("%1$d milligrams, %2$d over your limit", 460, 60, locale: Locale(identifier: "en"))
+                == "460 milligrams, 60 over your limit")
+        #expect(english.localized("%1$@, %2$d millilitres, %3$d milligrams of caffeine", "Coffee", 250, 100,
+                                  locale: Locale(identifier: "en")) == "Coffee, 250 millilitres, 100 milligrams of caffeine")
     }
 }

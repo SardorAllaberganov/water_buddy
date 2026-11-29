@@ -31,12 +31,17 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
     /// Set C — themes, app icons, your vessels (spec `2026-11-22-set-c-design.md`).
     case personal
 
+    /// Caffeine, a set of its own: milligrams from coffee and tea, a daily limit and a cut-off reminder (spec
+    /// `2026-11-28-caffeine-design.md` R5, D9).
+    case mindful
+
     /// One thing a set does, as the paywall and the Settings card name it.
     nonisolated enum Feature: CaseIterable, Sendable, Hashable {
         case monthView, patterns, insights, recap
         case schedule, pace, onlyWhenBehind
         case export
         case themes, appIcons, vessels
+        case caffeine
 
         /// The paywall row's title.
         func title(in strings: Bundle) -> String {
@@ -69,6 +74,8 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .themes: "paintpalette.fill"
             case .appIcons: "apps.iphone"
             case .vessels: "waterbottle.fill"
+            // iOS 13: Home's caffeine line draws the same bolt.
+            case .caffeine: "bolt.fill"
             }
         }
 
@@ -88,6 +95,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .themes: "Themes"
             case .appIcons: "App icons"
             case .vessels: "Your vessels"
+            case .caffeine: "Caffeine"
             }
         }
 
@@ -104,6 +112,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .themes: "Four new skies for the app, its widgets and your Watch"
             case .appIcons: "An icon to match, on your Home Screen"
             case .vessels: "Your own cups and bottles, named by you"
+            case .caffeine: "Counted from coffee and tea, with a limit and a cut-off"
             }
         }
 
@@ -116,7 +125,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .recap: nil
             // D10 (spec `2026-10-30-coaching-design.md`): the card keeps set A's three previews; four abreast
             // break at the ordinary sizes. The paywall names set B's in full.
-            case .schedule, .pace, .onlyWhenBehind, .export, .themes, .appIcons, .vessels: nil
+            case .schedule, .pace, .onlyWhenBehind, .export, .themes, .appIcons, .vessels, .caffeine: nil
             }
         }
     }
@@ -128,6 +137,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
         case .coached: [.schedule, .pace, .onlyWhenBehind]
         case .portable: [.export]
         case .personal: [.themes, .appIcons, .vessels]
+        case .mindful: [.caffeine]
         }
     }
 
@@ -135,13 +145,15 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
     /// (spec `2026-10-24-monthly-recap-design.md` §3.8); a Release build offers it only once the privacy
     /// policy's address is set (`PaywallView.isOffered(arguments:)`). **Set B went on sale with the pace
     /// line**, its last feature (spec `2026-10-30-coaching-design.md`). Export went on sale as it was built.
-    /// **Set C went on sale with the icons**, its last feature (spec `2026-11-22-set-c-design.md`, D22).
+    /// **Set C went on sale with the icons**, its last feature (spec `2026-11-22-set-c-design.md`, D22). **Caffeine
+    /// goes on sale as it is built**, as export did (spec `2026-11-28-caffeine-design.md` R5).
     var isOnSale: Bool {
         switch self {
         case .understand: true
         case .coached: true
         case .portable: true
         case .personal: true
+        case .mindful: true
         }
     }
 

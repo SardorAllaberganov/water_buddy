@@ -40,6 +40,10 @@ struct SettingsView: View {
     /// (rule `50-views`).
     @State private var exporting: ServingsExport?
 
+    /// Caffeine's settings, while their sheet is open — its `.sheet(item:)` selection, set by the card's tap for a
+    /// holder (spec `2026-11-28-caffeine-design.md` §6).
+    @State private var caffeineOpen: Caffeine?
+
     /// The vessel library, while its sheet is open — its `.sheet(item:)` selection, read once by the vessels card's
     /// tap (rule `50-views`). A holder's alone: a lapse closes it, as it closes the export.
     @State private var libraryOpen: VesselLibrary?
@@ -126,14 +130,25 @@ struct SettingsView: View {
                     )
                     .arrives(arrived, order: lead + 1).scrollDepth()
                     remindersCard.arrives(arrived, order: lead + 2).scrollDepth()
+                    // Under reminders: its cut-off is one of them, and its limit is about what you drink (spec
+                    // `2026-11-28-caffeine-design.md` §6).
+                    if premiumGate != .hidden {
+                        CaffeineCard(
+                            gate: premiumGate,
+                            openSheet: { caffeineOpen = manager.caffeine },
+                            openPaywall: { paywall = .settings }
+                        )
+                        .arrives(arrived, order: lead + 3)
+                        .scrollDepth()
+                    }
                     // Under reminders: today on the Lock Screen is the other thing that reaches you between pours, and
                     // it asks iOS too (spec `2026-11-27-live-activity-design.md` §6). From iOS 18, where the widget
                     // extension has an activity to draw (`LiveWaterWidget`).
                     if #available(iOS 18.0, *) {
-                        liveActivityCard.arrives(arrived, order: lead + 3).scrollDepth()
+                        liveActivityCard.arrives(arrived, order: lead + 4).scrollDepth()
                     }
                     // Under reminders: both are about what happens between pours, and both ask iOS first.
-                    healthCard.arrives(arrived, order: lead + 4).scrollDepth()
+                    healthCard.arrives(arrived, order: lead + 5).scrollDepth()
                     // Under Apple Health: both are your water leaving the app, and neither moves until you ask.
                     if premiumGate != .hidden {
                         ExportCard(
@@ -142,15 +157,15 @@ struct SettingsView: View {
                             opens: exportOpens,
                             action: startExport
                         )
-                            .arrives(arrived, order: lead + 5)
+                            .arrives(arrived, order: lead + 6)
                             .scrollDepth()
                         // Above the language: both are how the app looks to you (spec `2026-11-22-set-c-design.md` §3.8).
                         AppearanceCard(gate: premiumGate, openPaywall: { paywall = .settings })
-                            .arrives(arrived, order: lead + 6)
+                            .arrives(arrived, order: lead + 7)
                             .scrollDepth()
                     }
-                    LanguageCard().arrives(arrived, order: lead + 7).scrollDepth()
-                    privacyPolicyLink.arrives(arrived, order: lead + 8).scrollDepth()
+                    LanguageCard().arrives(arrived, order: lead + 8).scrollDepth()
+                    privacyPolicyLink.arrives(arrived, order: lead + 9).scrollDepth()
                     Spacer(minLength: 0)
                 }
                 // The reminders card changes what it says, and with it its height: when
@@ -198,11 +213,13 @@ struct SettingsView: View {
         .sheet(item: $paywall) { entry in PaywallView(entry: entry) }
         .sheet(item: $exporting) { export in ExportSheet(export: export) }
         .sheet(item: $libraryOpen) { VesselLibrarySheet(opened: $0) }
-        // A lapse closes the sheets: the file and the library are a holder's (rule `50-views`).
+        .sheet(item: $caffeineOpen) { _ in CaffeineSheet() }
+        // A lapse closes the sheets: the file, the library and caffeine's settings are a holder's (rule `50-views`).
         .onChange(of: premiumGate) { _, gate in
             if gate != .open {
                 exporting = nil
                 libraryOpen = nil
+                caffeineOpen = nil
             }
         }
         // A watch pour, or a widget tap read on coming forward: the line that said there was nothing goes with the
@@ -974,42 +991,6 @@ private struct CoachingRows: View {
     }
 }
 
-/// A switch row's taps, taken by a clear `Button` laid over the row (#229, #232). Settings' three switches —
-/// *Smart reminders*, *Apple Health* and *Only when behind* — each carry one.
-///
-/// On iOS 27.0 a SwiftUI switch drops a quick tap its app reads only after the finger has lifted — a main thread
-/// busy for some 140 ms — and a `Button` keeps one. On 2026-11-21 three such taps on *Only when behind*, read
-/// 142–302 ms late, changed nothing; a 0.3 s press read at once opened the paywall; and in the same run a `Button`
-/// kept a tap read 151 ms late. The two UI tests that tap that switch failed exactly so under load, and the tap was
-/// a person's too, not only XCUITest's.
-///
-/// The overlay toggles the binding the `Toggle` draws, so the row runs one setter however it is reached, and it is
-/// hidden from VoiceOver: the `Toggle` stays the row's one element, spoken and activated as before. The whole row
-/// is the target now, the title included (rule `65-accessibility`).
-private struct SwitchRowTaps: ViewModifier {
-    let isOn: Binding<Bool>
-
-    func body(content: Content) -> some View {
-        content.overlay {
-            Button {
-                isOn.wrappedValue.toggle()
-            } label: {
-                Color.clear
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHidden(true)
-        }
-    }
-}
-
-private extension View {
-    /// Lays ``SwitchRowTaps`` over a switch's row.
-    func takesQuickTaps(_ isOn: Binding<Bool>) -> some View {
-        modifier(SwitchRowTaps(isOn: isOn))
-    }
-}
-
 /// Why the card's tap opened no sheet (spec `2026-11-01-export-design.md` D12).
 private enum ExportProblem {
     case nothing, unreadable
@@ -1086,6 +1067,110 @@ private struct ExportCard: View {
         .accessibilityLabel(Text("Export your servings", bundle: strings))
         .accessibilityHint(Text(line))
         .accessibilityValue(spokenValue)
+    }
+}
+
+/// *Caffeine* — open for Premium, locked where the paywall is offered (``PremiumAccess/gate(status:offered:)``), as
+/// export's card is (spec `2026-11-28-caffeine-design.md` §6). One button: the sheet for a holder, the paywall for
+/// anyone else. Beneath it, while locked with the cut-off on, *Turn off the cut-off*: a lapsed holder keeps what they
+/// set (R5), and can still stop a reminder they can no longer edit, as set B's *Use the standard schedule* lets them.
+private struct CaffeineCard: View {
+
+    let gate: PremiumAccess.Gate
+    let openSheet: () -> Void
+    let openPaywall: () -> Void
+
+    @Environment(DataManager.self) private var manager
+    @Environment(\.strings) private var strings
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var line: String {
+        strings.localizedString(
+            forKey: "Counts caffeine from your coffee and tea, with a daily limit and a cut-off reminder.",
+            value: nil, table: nil
+        )
+    }
+
+    /// The glyph beside the words, and above them at the accessibility sizes, as on export's card.
+    private var lockup: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+    }
+
+    private var cutoffLabel: String? {
+        manager.caffeineCutoff.map { ReminderScheduleSheet.hourLabel($0, locale: locale) }
+    }
+
+    /// *400 mg a day*, and *· cut-off 2:00 PM* while it is on.
+    private var summary: String {
+        let limit = manager.caffeine.limit
+        guard let cutoffLabel else { return strings.figure("%1$@ mg a day", limit, locale: locale) }
+        return strings.localized("%1$@ mg a day · cut-off %2$@", limit.formatted(.number.locale(locale)), cutoffLabel,
+                                 locale: locale)
+    }
+
+    /// The summary in milligrams, and *Premium* while locked — the schedule row's convention.
+    private var spokenValue: String {
+        let limit = manager.caffeine.limit
+        var parts = [cutoffLabel.map {
+            strings.localized("%1$d milligrams a day, cut-off %2$@", limit, $0, locale: locale)
+        } ?? strings.localized("%1$d milligrams a day", limit, locale: locale)]
+        if gate == .locked { parts.append(strings.localizedString(forKey: "Premium", value: nil, table: nil)) }
+        return parts.joined(separator: ", ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                if gate == .open { openSheet() } else { openPaywall() }
+            } label: {
+                HStack(spacing: 12) {
+                    lockup {
+                        Image(systemName: PremiumSet.Feature.caffeine.symbol)
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Caffeine", bundle: strings)
+                                .cardTitle()
+                            Text(line)
+                                .cardNote()
+                            Text(summary)
+                                .cardNote()
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: gate == .open ? "chevron.right" : "lock.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(Text("Caffeine", bundle: strings))
+            .accessibilityHint(Text(line))
+            .accessibilityValue(spokenValue)
+
+            if gate == .locked, manager.caffeineCutoff != nil {
+                Button {
+                    manager.caffeineCutoff = nil
+                } label: {
+                    Text("Turn off the cut-off", bundle: strings)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 44)
+                        .liquidGlass(in: Capsule(), density: .sheer, elevation: .resting, interactive: true)
+                }
+                .buttonStyle(PressStyle())
+                .padding(.top, 12)
+            }
+        }
+        .settingsCard()
     }
 }
 

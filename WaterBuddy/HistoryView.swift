@@ -585,6 +585,19 @@ struct HistoryView: View {
         return manager.historyLogs[day.dayOrdinal] ?? []
     }
 
+    /// The shown day's caffeine, off the model: from the same rows as ``shownLogs`` (spec
+    /// `2026-11-28-caffeine-design.md` §3).
+    private var shownCaffeine: Int {
+        shownPastDay.map { manager.caffeine(onDay: $0.dayOrdinal) } ?? manager.caffeineToday
+    }
+
+    /// A coffee's or tea's milligrams, for Premium — the model's arithmetic, never the row's (rule `50-views`); `nil`
+    /// for any other drink, and for anyone else.
+    private func caffeine(of log: WaterLog) -> Int? {
+        guard holdsPremium, log.drink == .coffee || log.drink == .tea else { return nil }
+        return manager.caffeine.milligrams(in: log.amount, of: log.drink)
+    }
+
     /// Whether the switch is drawn (``offersMonth(status:offered:)``).
     private var drawsSwitch: Bool {
         Self.offersMonth(status: premium.state.status, offered: PaywallView.isOfferedHere)
@@ -647,7 +660,8 @@ struct HistoryView: View {
 
                     // Read-only, for every day (spec §3.4): no sheet, no swipe.
                     ForEach(logs, id: \.id) { log in
-                        ServingRow(log: log, vessel: Self.vessel(forAmount: log.amount, library: manager.vessels), edit: nil)
+                        ServingRow(log: log, vessel: Self.vessel(forAmount: log.amount, library: manager.vessels),
+                                   caffeine: caffeine(of: log), edit: nil)
                             .historyRow(top: 5, bottom: 5, sides: Self.margin)
                     }
                 }
@@ -829,11 +843,19 @@ struct HistoryView: View {
             // Both figures come off the model. The list adds up to this number, and a `body`
             // that computed it for itself is how the two start disagreeing
             // (rule `10-architecture`). Grouped by the app's locale, like Home's.
-            Text(strings.figure("%1$@ of %2$@ ml", shownTotal, manager.dailyGoal, locale: locale))
-                .fontDesign(.rounded)
-                .monospacedDigit()
-                .contentTransition(.numericText(value: Double(shownTotal)))
-                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(strings.figure("%1$@ of %2$@ ml", shownTotal, manager.dailyGoal, locale: locale))
+                    .fontDesign(.rounded)
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(shownTotal)))
+                    .accessibilityHidden(true)
+                // The shown day's caffeine, for Premium on a day with some, against today's limit — as every day's
+                // total is judged against today's goal (spec `2026-11-28-caffeine-design.md` R3). Its own element:
+                // the heading keeps speaking the day and its water.
+                if holdsPremium, shownCaffeine > 0 {
+                    CaffeineLine(milligrams: shownCaffeine, limit: manager.caffeine.limit)
+                }
+            }
         } accessory: {
             // No settings gear here any more. It lived in this header while Settings was a
             // sheet, and it became the bar's third tab: one screen of preferences reached
@@ -941,7 +963,8 @@ struct HistoryView: View {
                 log: log,
                 // The amounts are read here, in a `body`, which is what registers the observation
                 // that renames a row after the vessels are edited.
-                vessel: Self.vessel(forAmount: log.amount, library: manager.vessels)
+                vessel: Self.vessel(forAmount: log.amount, library: manager.vessels),
+                caffeine: caffeine(of: log)
             ) { editor = .editing(log) }
             .arrives(arrived, order: 2)
             // The pane is the row.
@@ -3058,6 +3081,10 @@ private struct ServingRow: View {
     /// The vessel this amount is drawn as, or `nil` — ``HistoryView/vessel(forAmount:amounts:)``.
     let vessel: HomeView.Serving?
 
+    /// A coffee's or tea's milligrams, for Premium, or `nil` (spec `2026-11-28-caffeine-design.md` §7): drawn where the
+    /// drink's name stands, and spoken after the amount.
+    var caffeine: Int? = nil
+
     /// `nil` in Month mode, whose rows are read-only (spec §3.4).
     let edit: (() -> Void)?
 
@@ -3178,6 +3205,10 @@ private struct ServingRow: View {
         guard log.drink != .water else {
             return strings.localized("%1$d millilitres", log.amount, locale: locale)
         }
+        if let caffeine {
+            return strings.localized("%1$@, %2$d millilitres, %3$d milligrams of caffeine", drinkName, log.amount, caffeine,
+                                     locale: locale)
+        }
         return strings.localized("%1$@, %2$d millilitres", drinkName, log.amount, locale: locale)
     }
 
@@ -3190,7 +3221,9 @@ private struct ServingRow: View {
     @ViewBuilder
     private var name: some View {
         if log.drink != .water {
-            Text(verbatim: drinkName)
+            Text(verbatim: caffeine.map {
+                strings.localized("%1$@ · %2$@ mg", drinkName, $0.formatted(.number.locale(locale)), locale: locale)
+            } ?? drinkName)
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.9))
         } else if let vessel {

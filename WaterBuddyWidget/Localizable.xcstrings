@@ -645,6 +645,35 @@
         }
       }
     },
+    "Caffeine cut-off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caffeine cut-off"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora límite de cafeína"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пора без кофеина"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kofeinni to‘xtatish vaqti"
+          }
+        }
+      }
+    },
     "Goal met": {
       "extractionState": "manual",
       "localizations": {
@@ -921,6 +950,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "Haftangizni ko‘rish uchun WaterBuddy’ni oching."
+          }
+        }
+      }
+    },
+    "Switch to water for the rest of the day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to water for the rest of the day."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia al agua por el resto del día."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До конца дня переходите на воду."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunning qolgan qismida suv iching."
           }
         }
       }

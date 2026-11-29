@@ -133,6 +133,15 @@ final class DataManager {
         /// Set B's *Only when behind*. Absent until turned on — like ``remindersEnabled``, "missing" and "off"
         /// mean the same thing.
         static let onlyWhenBehind = prefix + "onlyWhenBehind"
+        /// Caffeine's limit and strengths, as ``Caffeine/stored`` — a positional `[Int]` of three: the daily limit,
+        /// coffee's and tea's milligrams in every 100 ml. **Absent means ``Caffeine/standard``**, so nothing
+        /// materialises it and choosing the standard values removes it. Read by the app's screens alone (spec
+        /// `2026-11-28-caffeine-design.md` §4). `nonisolated`: ``DataManager/resolveCaffeine(in:)`` names it.
+        nonisolated static let caffeine = prefix + "caffeine"
+        /// The caffeine cut-off's hour, `10...20`. **Absent means off.** Read in every process that builds a
+        /// `DataManager`, so a widget tap files the cut-off the app set, as ``reminderSchedule`` is.
+        /// `nonisolated`: ``DataManager/resolveCaffeineCutoff(in:)`` names it.
+        nonisolated static let caffeineCutoff = prefix + "caffeineCutoff"
         /// The chosen UI language, as a code like `"ru"`. **Absent means follow the device**, which
         /// is the third key whose absence carries meaning — see ``AppLanguage/system``.
         static let language = prefix + "language"
@@ -207,6 +216,7 @@ final class DataManager {
         static let all = [
             currentWater, dailyGoal, lastActiveDay, isGoalSet,
             didMigrateFromStandard, remindersEnabled, healthEnabled, liveActivity, reminderSchedule, onlyWhenBehind,
+            caffeine, caffeineCutoff,
             language, theme, servings, vessels, reviewRequestedVersion,
             weekTotals, wristOutbox, wristMirror, wristApplied,
         ]
@@ -270,6 +280,8 @@ final class DataManager {
     @ObservationIgnored private var storedLiveActivityEnabled: Bool
     @ObservationIgnored private var storedReminderSchedule: ReminderPlan.Schedule
     @ObservationIgnored private var storedOnlyWhenBehind: Bool
+    @ObservationIgnored private var storedCaffeine: Caffeine
+    @ObservationIgnored private var storedCaffeineCutoff: Int?
     @ObservationIgnored private var storedLanguage: AppLanguage
     @ObservationIgnored private var storedTheme: AppTheme
     @ObservationIgnored private var storedServings: [Int]
@@ -710,6 +722,75 @@ final class DataManager {
         }
     }
 
+    /// Caffeine's daily limit and how strong the user's coffee and tea are (spec `2026-11-28-caffeine-design.md`
+    /// §4). A preference with ``reminderSchedule``'s write-through and equality guard, and quieter still: a limit or a
+    /// strength moves no reminder, and nothing outside the app draws it, so it rings no doorbell, re-plans nothing
+    /// and reaches no watch. ``Caffeine/standard`` is the key's **absence**.
+    ///
+    /// **It knows nothing of Premium**, as set B's settings do not: Settings decides who may change it.
+    var caffeine: Caffeine {
+        get {
+            access(keyPath: \.caffeine)
+            return storedCaffeine
+        }
+        set {
+            guard newValue != storedCaffeine else { return }
+            withMutation(keyPath: \.caffeine) {
+                storedCaffeine = newValue
+                if newValue == .standard {
+                    defaults.removeObject(forKey: Key.caffeine)
+                } else {
+                    defaults.set(newValue.stored, forKey: Key.caffeine)
+                }
+            }
+        }
+    }
+
+    /// The caffeine cut-off's hour, or `nil` while it is off — a second kind of reminder, planted beside the water
+    /// grid (``ReminderPlan/slots(enabled:currentWater:dailyGoal:lastDrink:now:calendar:schedule:onlyWhenBehind:caffeineCutoff:horizonDays:)``).
+    /// ``reminderSchedule``'s shape, for its reasons: it re-plans at once, and its absence is *off*. An hour outside
+    /// ``Caffeine/cutoffHours`` is refused rather than clamped: it was never on the menu.
+    var caffeineCutoff: Int? {
+        get {
+            access(keyPath: \.caffeineCutoff)
+            return storedCaffeineCutoff
+        }
+        set {
+            let hour = newValue.flatMap { Caffeine.cutoffHours.contains($0) ? $0 : nil }
+            guard hour != storedCaffeineCutoff else { return }
+            withMutation(keyPath: \.caffeineCutoff) {
+                storedCaffeineCutoff = hour
+                if let hour {
+                    defaults.set(hour, forKey: Key.caffeineCutoff)
+                } else {
+                    defaults.removeObject(forKey: Key.caffeineCutoff)
+                }
+            }
+            rescheduleRemindersNow()
+        }
+    }
+
+    /// Today's caffeine, in milligrams: today's coffee and tea at the stored strengths (spec
+    /// `2026-11-28-caffeine-design.md` D1). Computed on read, like ``remaining``, and stored nowhere — a change of
+    /// strength reads the day again.
+    var caffeineToday: Int {
+        caffeine(in: todaysLogs)
+    }
+
+    /// A day's caffeine, in milligrams, by its day ordinal: today's from ``todaysLogs``, a past day's from
+    /// ``historyLogs`` — the rows History lists for it, so its line is the sum of its rows. A day the window does not
+    /// hold, or one with no coffee or tea, has none.
+    func caffeine(onDay ordinal: Int) -> Int {
+        if ordinal == dayOrdinal(for: now()) { return caffeineToday }
+        return caffeine(in: historyLogs[ordinal] ?? [])
+    }
+
+    /// The rows' caffeine at the stored strengths. Reads ``caffeine`` through its getter, so a view drawing the
+    /// figure redraws when a strength changes.
+    private func caffeine(in logs: [WaterLog]) -> Int {
+        caffeine.total(of: logs.map { (amount: $0.amount, drink: $0.drink) })
+    }
+
     /// The language every string in the product is resolved through.
     ///
     /// A preference, like ``remindersEnabled`` — settable, write-through, equality-guarded, and
@@ -822,9 +903,10 @@ final class DataManager {
     /// Summary, which Settings discloses (rule `80-notifications`).
     ///
     /// It is the first slot of the plan ``currentReminderSlots()`` files, cut to today, so the
-    /// line a screen draws and the request iOS holds cannot disagree. The six `access` calls
+    /// line a screen draws and the request iOS holds cannot disagree. The seven `access` calls
     /// are what make a view that reads this redraw: the plan is computed from stored values, which
-    /// register nothing by themselves.
+    /// register nothing by themselves. Since caffeine (spec `2026-11-28-caffeine-design.md` §5), the
+    /// next reminder may be the cut-off: it is the next one iOS holds.
     var nextReminder: Date? {
         access(keyPath: \.remindersEnabled)
         access(keyPath: \.currentWater)
@@ -832,6 +914,7 @@ final class DataManager {
         access(keyPath: \.todaysLogs)
         access(keyPath: \.reminderSchedule)
         access(keyPath: \.onlyWhenBehind)
+        access(keyPath: \.caffeineCutoff)
         return reminderSlots(horizonDays: 0).first?.fireDate
     }
 
@@ -879,6 +962,8 @@ final class DataManager {
         storedLiveActivityEnabled = defaults.bool(forKey: Key.liveActivity)
         storedReminderSchedule = Self.resolveReminderSchedule(in: defaults)
         storedOnlyWhenBehind = defaults.bool(forKey: Key.onlyWhenBehind)
+        storedCaffeine = Self.resolveCaffeine(in: defaults)
+        storedCaffeineCutoff = Self.resolveCaffeineCutoff(in: defaults)
         storedLanguage = Self.resolveLanguage(in: defaults)
         storedTheme = Self.resolveTheme(in: defaults)
         storedServings = Self.resolveServings(in: defaults)
@@ -1996,6 +2081,7 @@ final class DataManager {
             calendar: calendar,
             schedule: storedReminderSchedule,
             onlyWhenBehind: storedOnlyWhenBehind,
+            caffeineCutoff: storedCaffeineCutoff,
             horizonDays: horizonDays
         )
     }
@@ -2144,6 +2230,17 @@ final class DataManager {
         if behind != storedOnlyWhenBehind {
             withMutation(keyPath: \.onlyWhenBehind) { storedOnlyWhenBehind = behind }
         }
+
+        // Caffeine's two: the cut-off for set B's reason, the extension plans from it; the limit and the strengths
+        // because another instance of the app may have changed them.
+        let caffeine = Self.resolveCaffeine(in: defaults)
+        if caffeine != storedCaffeine {
+            withMutation(keyPath: \.caffeine) { storedCaffeine = caffeine }
+        }
+        let cutoff = Self.resolveCaffeineCutoff(in: defaults)
+        if cutoff != storedCaffeineCutoff {
+            withMutation(keyPath: \.caffeineCutoff) { storedCaffeineCutoff = cutoff }
+        }
     }
 
     /// Writes the zeroed total *before* stamping the day. A crash between the two leaves a
@@ -2231,6 +2328,32 @@ final class DataManager {
     static func healedServings(library: VesselLibrary?, servings: [Int], role: Role) -> [Int]? {
         guard role.ownsSharedStorage, let library, library.amounts != servings else { return nil }
         return library.amounts
+    }
+
+    /// Caffeine's settings as stored, or the standard ones — for absence, and for anything ``Caffeine/init(stored:)``
+    /// refuses, which is discarded whole, never repaired (``resolveReminderSchedule(in:)``'s rule).
+    nonisolated static func resolveCaffeine(in defaults: UserDefaults) -> Caffeine {
+        guard let value = defaults.object(forKey: Key.caffeine) else { return .standard }
+        guard let stored = value as? [Int], let caffeine = Caffeine(stored: stored) else {
+            #if DEBUG
+            print("WaterBuddy: the stored caffeine settings could not be read; the standard ones are used.")
+            #endif
+            return .standard
+        }
+        return caffeine
+    }
+
+    /// The caffeine cut-off's hour as stored, or `nil` — off — for absence and for anything that is not an hour of
+    /// ``Caffeine/cutoffHours``.
+    nonisolated static func resolveCaffeineCutoff(in defaults: UserDefaults) -> Int? {
+        guard let value = defaults.object(forKey: Key.caffeineCutoff) else { return nil }
+        guard let hour = value as? Int, Caffeine.cutoffHours.contains(hour) else {
+            #if DEBUG
+            print("WaterBuddy: the stored caffeine cut-off could not be read; it is off.")
+            #endif
+            return nil
+        }
+        return hour
     }
 
     /// Set B's schedule as stored, or the standard one — for absence, and for anything
@@ -4257,6 +4380,113 @@ struct WaterSnapshot: Sendable, Equatable {
         var next = self
         next.currentWater = 0
         return next
+    }
+}
+
+// MARK: - Caffeine
+
+/// A day's caffeine, worked out from its servings, and the three settings it is worked out with (spec
+/// `2026-11-28-caffeine-design.md` §3, R1, R2): the daily limit, and how many milligrams the user's coffee and tea
+/// carry in every 100 ml.
+///
+/// **In this file, Foundation only,** because ``DataManager`` stores it and every target compiles this file — the
+/// shared set takes no seventh file (rule `40-widget`). Only the app draws it; the widget extension, which builds a
+/// ``DataManager`` to log a serving, reads it and never uses it.
+///
+/// **Worked out, never stored** (D1): a serving's caffeine follows from its amount and its drink, so a change of
+/// strength reads every day again, and no row carries a figure the settings could contradict.
+///
+/// **Its menus are its own**, not the sheet's (rule `50-views`), for ``ReminderPlan/Schedule``'s reason: validating
+/// what the suite holds needs them.
+nonisolated struct Caffeine: Equatable, Hashable, Sendable, Identifiable {
+
+    /// Milligrams a day: the user's limit.
+    let limit: Int
+    /// Milligrams in every 100 ml of the user's coffee.
+    let coffee: Int
+    /// Milligrams in every 100 ml of the user's tea.
+    let tea: Int
+
+    /// 400 mg a day — the FDA's figure for most adults, EFSA's for healthy adults — and USDA's brewed coffee and
+    /// black tea, 40 and 20 mg in every 100 g (FoodData Central, SR Legacy 171890 and 173227).
+    static let standard = Caffeine(checkedLimit: 400, coffee: 40, tea: 20)
+
+    /// The limits the sheet offers: 50 to 600 mg, by 50 (R2).
+    static let limits = Array(stride(from: 50, through: 600, by: 50))
+    /// Coffee's strengths: none to 250 mg per 100 ml, by 5 — an espresso is 212 (FoodData Central 171891).
+    static let coffeeStrengths = Array(stride(from: 0, through: 250, by: 5))
+    /// Tea's strengths: none to 100 mg per 100 ml, by 5 — a green tea is 12 (FoodData Central 171917).
+    static let teaStrengths = Array(stride(from: 0, through: 100, by: 5))
+    /// The hours a cut-off may stand at, 10:00 to 20:00 (R4).
+    static let cutoffHours = 10...20
+    /// The hour the cut-off's switch first offers.
+    static let suggestedCutoff = 14
+
+    init?(limit: Int, coffee: Int, tea: Int) {
+        guard Self.limits.contains(limit), Self.coffeeStrengths.contains(coffee), Self.teaStrengths.contains(tea)
+        else { return nil }
+        self.init(checkedLimit: limit, coffee: coffee, tea: tea)
+    }
+
+    /// `Key.caffeine`'s form, `[limit, coffee, tea]`; `nil` for any other shape — the wrong count, or a value the menus
+    /// do not offer. Discarded whole, never repaired (rule `25-shared-storage`).
+    init?(stored: [Int]) {
+        guard stored.count == 3 else { return nil }
+        self.init(limit: stored[0], coffee: stored[1], tea: stored[2])
+    }
+
+    private init(checkedLimit limit: Int, coffee: Int, tea: Int) {
+        self.limit = limit
+        self.coffee = coffee
+        self.tea = tea
+    }
+
+    var stored: [Int] { [limit, coffee, tea] }
+
+    /// What `.sheet(item:)` tells one opening from another (rule `50-views`).
+    var id: [Int] { stored }
+
+    /// Milligrams in every 100 ml of the drink: coffee's and tea's are the user's; water, juice and milk carry none.
+    func strength(of drink: Drink) -> Int {
+        switch drink {
+        case .coffee: return coffee
+        case .tea: return tea
+        case .water, .juice, .milk: return 0
+        }
+    }
+
+    /// A serving's caffeine, to the nearest milligram, in `Int`: `(amount × strength + 50) / 100`. The amount is
+    /// clamped to what a serving may be, `0...maximumDailyIntake`, so nothing handed in can overflow.
+    func milligrams(in amount: Int, of drink: Drink) -> Int {
+        let amount = min(max(amount, 0), DataManager.maximumDailyIntake)
+        return (amount * strength(of: drink) + 50) / 100
+    }
+
+    /// A day's caffeine: each serving rounded on its own, as its row draws it, and summed saturating, as the day's
+    /// total is (rule `20-state`).
+    func total(of servings: [(amount: Int, drink: Drink)]) -> Int {
+        servings.reduce(0) { sum, serving in
+            let (next, overflow) = sum.addingReportingOverflow(milligrams(in: serving.amount, of: serving.drink))
+            return overflow ? .max : next
+        }
+    }
+
+    /// The settings with a new limit, on the menu: the step at or below it, never past either end. The sheet's
+    /// steppers move through these, so it can never hand the manager settings the suite would refuse.
+    func with(limit: Int) -> Caffeine {
+        Caffeine(checkedLimit: Self.snapped(limit, to: Self.limits), coffee: coffee, tea: tea)
+    }
+
+    func with(coffee: Int) -> Caffeine {
+        Caffeine(checkedLimit: limit, coffee: Self.snapped(coffee, to: Self.coffeeStrengths), tea: tea)
+    }
+
+    func with(tea: Int) -> Caffeine {
+        Caffeine(checkedLimit: limit, coffee: coffee, tea: Self.snapped(tea, to: Self.teaStrengths))
+    }
+
+    private static func snapped(_ value: Int, to menu: [Int]) -> Int {
+        menu.last { $0 <= value } ?? menu[0]
     }
 }
 

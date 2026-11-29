@@ -127,4 +127,25 @@ struct ReminderScheduleTests {
         #expect(checked > 100, "a sweep that checks nothing proves nothing")
         #expect(Schedule.standard.horizonDays == ReminderPlan.horizonDays)
     }
+
+    /// With the caffeine cut-off on, a day holds one request more, and the same sweep holds again (spec
+    /// `2026-11-28-caffeine-design.md` §5, D7). Off, the horizon is what it always was.
+    @Test func everyScheduleKeepsThePlanWithTheCutoffInsideTheCap() {
+        var checked = 0
+        for every in Schedule.intervals {
+            for first in Schedule.earliest...Schedule.latest {
+                for last in stride(from: first + every, through: Schedule.latest, by: every) {
+                    guard let schedule = Schedule(first: first, last: last, every: every) else { continue }
+                    let horizon = schedule.horizonDays(withCutoff: true)
+                    #expect((schedule.hours.count + 1) * (horizon + 1) <= ReminderPlan.maximumPendingRequests)
+                    #expect(horizon >= 2, "\(schedule.stored) plans under three days with the cut-off")
+                    #expect(horizon <= schedule.horizonDays(withCutoff: false))
+                    #expect(schedule.horizonDays(withCutoff: false) == schedule.horizonDays)
+                    checked += 1
+                }
+            }
+        }
+        #expect(checked > 100, "a sweep that checks nothing proves nothing")
+        #expect(Schedule.standard.horizonDays(withCutoff: true) == ReminderPlan.horizonDays)
+    }
 }

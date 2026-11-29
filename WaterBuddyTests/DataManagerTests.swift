@@ -142,6 +142,8 @@ struct DataManagerTests {
             manager.liveActivityEnabled = true        // liveActivity
             manager.reminderSchedule = ReminderPlan.Schedule.standard.with(every: 3)   // reminderSchedule
             manager.onlyWhenBehind = true             // onlyWhenBehind
+            manager.caffeine = try #require(Caffeine(limit: 300, coffee: 60, tea: 20))   // caffeine
+            manager.caffeineCutoff = 14               // caffeineCutoff
             manager.addLog(amount: 250)               // currentWater
             // Two goal days behind today and the goal reached today: the claim's own moment.
             manager.addLog(amount: 2_500, at: utc(2026, 8, 26))

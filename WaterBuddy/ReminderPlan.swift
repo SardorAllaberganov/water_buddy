@@ -73,13 +73,33 @@ enum ReminderPlan {
     /// is exactly the edit that would walk into it.
     nonisolated static let maximumPendingRequests = 64
 
-    /// One reminder: a day, an hour, and the instant they resolve to.
-    struct Slot: Equatable, Hashable, Sendable, Identifiable {
+    /// One reminder: a day, an hour, the instant they resolve to, and which kind it is.
+    ///
+    /// `nonisolated`, as ``Schedule`` is: the plan is built off the main actor (the widget extension's reconcile, the
+    /// app's queue), and an unmarked struct here took the target's default main-actor isolation, so every read of its
+    /// identifier off the main actor warned (rule `43-concurrency`).
+    nonisolated struct Slot: Equatable, Hashable, Sendable, Identifiable {
+
+        /// The two kinds of reminder (spec `2026-11-28-caffeine-design.md` §5): the water grid's, and the
+        /// caffeine cut-off, one a day at its own hour.
+        nonisolated enum Kind: Hashable, Sendable {
+            case water
+            case caffeineCutoff
+        }
 
         /// A `yyyyMMdd` ordinal, the same shape the rollover uses (rule `30-rollover`).
         let dayOrdinal: Int
         let hour: Int
         let fireDate: Date
+        /// `.water` unless the plan planted the caffeine cut-off.
+        let kind: Kind
+
+        nonisolated init(dayOrdinal: Int, hour: Int, fireDate: Date, kind: Kind = .water) {
+            self.dayOrdinal = dayOrdinal
+            self.hour = hour
+            self.fireDate = fireDate
+            self.kind = kind
+        }
 
         /// Stable for a given day and hour, which is what makes rescheduling safe: adding a request
         /// under an existing identifier **replaces** it, so an unchanged slot is re-planted rather
@@ -88,7 +108,22 @@ enum ReminderPlan {
         /// Removing by name is not a stylistic choice. `removeAllPendingNotificationRequests()`
         /// called from the widget process would clear the **app's** entire set, because the
         /// extension has no notification identity of its own.
-        var identifier: String { "\(ReminderPlan.identifierPrefix)\(dayOrdinal).\(String(format: "%02d", hour))" }
+        ///
+        /// **The cut-off is named by its day and its hour too** — `prefix + day + ".caffeine." + HH`. One a
+        /// day would be named by the day alone, but `reconcile` skips a request already pending under its
+        /// name in the words it would be filed in now, because a name fixes its fire time: a cut-off named
+        /// by the day kept the first hour's trigger when the user moved it (the walk, 2026-11-28 — turned on
+        /// at 14:00, moved to 11:00, and still pending at 14:00). Named by its hour, a moved cut-off is
+        /// another slot: the old hour's request goes as any dropped slot does, and the new one is filed.
+        /// *caffeine* between the day and the hour keeps it from ever meeting a water slot's name, and one
+        /// prefix keeps `reconcile`'s filter and its removals by name covering both kinds (rule
+        /// `80-notifications`).
+        var identifier: String {
+            switch kind {
+            case .water: return "\(ReminderPlan.identifierPrefix)\(dayOrdinal).\(String(format: "%02d", hour))"
+            case .caffeineCutoff: return "\(ReminderPlan.identifierPrefix)\(dayOrdinal).caffeine.\(String(format: "%02d", hour))"
+            }
+        }
 
         var id: String { identifier }
     }
@@ -161,8 +196,17 @@ enum ReminderPlan {
         /// How many reminder days beyond today are planted: ``ReminderPlan/horizonDays``, shortened so the plan
         /// stays inside iOS's 64 pending requests (D6). A quiet day plants nothing and counts for none of them,
         /// so the bound holds for the fullest week. `everyScheduleKeepsThePlanInsideTheCap` sweeps every schedule this type accepts.
+        ///
+        /// **While the caffeine cut-off is on, a day holds one request more** (spec `2026-11-28-caffeine-design.md`
+        /// D7), and the bound counts it. Off, the horizon is what it always was, so nothing changes for anyone who
+        /// never turns it on; `everyScheduleKeepsThePlanWithTheCutoffInsideTheCap` sweeps it on.
+        func horizonDays(withCutoff: Bool) -> Int {
+            min(ReminderPlan.horizonDays, ReminderPlan.maximumPendingRequests / (hours.count + (withCutoff ? 1 : 0)) - 1)
+        }
+
+        /// The horizon with the cut-off off.
         var horizonDays: Int {
-            min(ReminderPlan.horizonDays, ReminderPlan.maximumPendingRequests / hours.count - 1)
+            horizonDays(withCutoff: false)
         }
 
         func with(first: Int) -> Schedule {
@@ -225,8 +269,12 @@ enum ReminderPlan {
     ///   - schedule: The hours and the quiet weekdays — ``Schedule/standard`` unless the user set their own.
     ///   - onlyWhenBehind: Set B's switch. Today, a slot whose share (``due(goal:schedule:at:calendar:)``) is
     ///     already drunk is dropped — a third reason beside the goal and a drink, and still never a move.
+    ///   - caffeineCutoff: The caffeine cut-off's hour, or `nil` while it is off (spec
+    ///     `2026-11-28-caffeine-design.md` R4, §5). One a day on every day the plan plants, today's while its hour is
+    ///     ahead. It takes its hour's place — the water slot there is dropped, never moved — and nothing that answers
+    ///     water drops it: not the goal, a drink or *Only when behind*. It needs `enabled`, like every reminder.
     ///   - horizonDays: How many reminder days beyond today — a quiet day counts for none; the schedule's
-    ///     own (``Schedule/horizonDays``) unless given. `DataManager.nextReminder` passes 0.
+    ///     own (``Schedule/horizonDays(withCutoff:)``) unless given. `DataManager.nextReminder` passes 0.
     nonisolated static func slots(
         enabled: Bool,
         currentWater: Int,
@@ -236,13 +284,17 @@ enum ReminderPlan {
         calendar: Calendar,
         schedule: Schedule = .standard,
         onlyWhenBehind: Bool = false,
+        caffeineCutoff: Int? = nil,
         horizonDays: Int? = nil
     ) -> [Slot] {
         guard enabled else { return [] }
 
         let startOfToday = calendar.startOfDay(for: now)
         let goalReached = currentWater >= dailyGoal
-        let horizon = max(0, horizonDays ?? schedule.horizonDays)
+        let horizon = max(0, horizonDays ?? schedule.horizonDays(withCutoff: caffeineCutoff != nil))
+        // The cut-off's hour stands among the day's in time order, so the first slot planned is always the next
+        // one due — what `DataManager.nextReminder` reads.
+        let hours = Set(schedule.hours + (caffeineCutoff.map { [$0] } ?? [])).sorted()
         var planned: [Slot] = []
         var daysAhead = 0
 
@@ -253,26 +305,33 @@ enum ReminderPlan {
         for offset in 0...(7 * horizon) {
             if offset > 0, daysAhead == horizon { break }
 
-            // Today falls silent once the goal is met — and only today. Tomorrow starts at zero,
-            // so it is planned regardless.
-            if offset == 0, goalReached { continue }
-
             guard let day = calendar.date(byAdding: .day, value: offset, to: startOfToday) else { continue }
 
-            // A quiet weekday plants nothing — read on the plan's own calendar, so the day it silences is
-            // the day the rollover calls it (rule `30-rollover`).
+            // A quiet weekday plants nothing, of either kind — read on the plan's own calendar, so the day
+            // it silences is the day the rollover calls it (rule `30-rollover`).
             if schedule.quietWeekdays.contains(calendar.component(.weekday, from: day)) { continue }
             if offset > 0 { daysAhead += 1 }
 
             let ordinal = DataManager.dayOrdinal(for: day, in: calendar)
 
-            for hour in schedule.hours {
+            for hour in hours {
                 // `date(bySettingHour:…)` resolves through the calendar, so a DST day still puts
                 // 09:00 at 09:00 local. Adding 86,400 seconds would drift it by an hour.
                 guard let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) else { continue }
 
-                // Strictly ahead: a slot at exactly `now` has already had its moment.
+                // Strictly ahead: a slot at exactly `now` has already had its moment — of either kind.
                 if offset == 0, fire <= now { continue }
+
+                // The cut-off takes its hour's place: the water slot there is dropped, never moved. What
+                // answers water below — the goal, a drink, the pace — never answers caffeine.
+                if hour == caffeineCutoff {
+                    planned.append(Slot(dayOrdinal: ordinal, hour: hour, fireDate: fire, kind: .caffeineCutoff))
+                    continue
+                }
+
+                // Today's water falls silent once the goal is met — and only today's. Tomorrow starts
+                // at zero, so it is planned regardless.
+                if offset == 0, goalReached { continue }
 
                 // A drink in the hour before a slot answers it in advance — dropped, never moved.
                 if let lastDrink, fire.timeIntervalSince(min(lastDrink, now)) < quietAfterDrink { continue }

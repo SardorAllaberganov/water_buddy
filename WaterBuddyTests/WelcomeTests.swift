@@ -435,6 +435,29 @@ struct FreshStartTests {
         #expect(next.onlyWhenBehind == false)
     }
 
+    /// Caffeine's seed (spec `2026-11-28-caffeine-design.md` §10): beside the held purchase a holder's settings, without
+    /// it a lapsed holder's — the limit, the strengths and a cut-off at 14:00, set through the one writer in the fresh
+    /// start's own suite, and nowhere without it. `CaffeineUITests` turns the lapsed holder's cut-off off.
+    @Test func theCaffeineSeedLandsOnlyBesideTheFreshStart() throws {
+        defer { UserDefaults(suiteName: WaterBuddyApp.freshStartSuite)?.removePersistentDomain(forName: WaterBuddyApp.freshStartSuite) }
+        #expect(WaterBuddyApp.freshStartManager(arguments: ["WaterBuddy", WaterBuddyApp.caffeineSeedArgument, "YES"]) == nil)
+
+        let plain = try #require(WaterBuddyApp.freshStartManager(arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES"]))
+        #expect(plain.caffeine == .standard)
+        #expect(plain.caffeineCutoff == nil)
+
+        let seeded = try #require(WaterBuddyApp.freshStartManager(
+            arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES", WaterBuddyApp.caffeineSeedArgument, "YES"]
+        ))
+        #expect(seeded.caffeine == WaterBuddyApp.caffeineSeed)
+        #expect(WaterBuddyApp.caffeineSeed != .standard, "a seed of the standard values would draw no change")
+        #expect(seeded.caffeineCutoff == Caffeine.suggestedCutoff)
+
+        let next = try #require(WaterBuddyApp.freshStartManager(arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES"]))
+        #expect(next.caffeine == .standard, "the seed outlived its launch")
+        #expect(next.caffeineCutoff == nil)
+    }
+
     /// The theme census's argument (spec `2026-11-22-set-c-design.md` §3.9): the theme set through its setter in the
     /// fresh start's own suite, nowhere without it, and Aurora for a code this build does not know.
     @Test func theThemeArgumentActsOnlyBesideTheFreshStart() throws {
