@@ -404,6 +404,8 @@ struct FreshStartTests {
             now: { Self.afternoon }
         ))
         #expect(manager.currentWater == 1_300)
+        #expect(manager.todaysLogs.sorted { $0.timestamp < $1.timestamp }.map(\.drink) == [.water, .coffee, .water, .water, .tea],
+                "the seed's drinks did not reach the store")
         #expect(manager.streak == 5)
         let september = try #require(manager.recap(of: 20260901), "September offers no recap")
         #expect(september.daysCounted == 30)

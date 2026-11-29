@@ -37,6 +37,21 @@ struct StoreSampleTests {
                 == [(7, 40), (9, 15), (10, 50), (12, 25), (13, 30)].map { DateComponents(hour: $0.0, minute: $0.1) })
     }
 
+    /// Other drinks' store set (spec `2026-11-29-release-1-5-design.md` §4): History's shot 4 names a morning coffee
+    /// and an afternoon tea — today's two Cups, so every total stands.
+    @Test func todayHoldsAMorningCoffeeAndAnAfternoonTea() {
+        let servings = StoreSample.servings(endingAt: Self.instant(2026, 10, 25, 14), calendar: Self.calendar)
+        let today = servings.filter { DataManager.dayOrdinal(for: $0.at, in: Self.calendar) == 20261025 }
+        #expect(today.map(\.drink) == [.water, .coffee, .water, .water, .tea])
+    }
+
+    @Test func everyServingBeforeTodayIsWater() {
+        let servings = StoreSample.servings(endingAt: Self.instant(2026, 10, 25, 14), calendar: Self.calendar)
+        let before = servings.filter { DataManager.dayOrdinal(for: $0.at, in: Self.calendar) < 20261025 }
+        #expect(!before.isEmpty)
+        #expect(before.allSatisfy { $0.drink == .water })
+    }
+
     @Test func theSixDaysBeforeAreTheSetsWeek() {
         let totals = Self.totals(StoreSample.servings(endingAt: Self.instant(2026, 10, 25, 14), calendar: Self.calendar))
         #expect((19...24).map { totals[20261000 + $0] } == [1_650, 2_000, 2_250, 2_150, 2_500, 2_000])

@@ -10,7 +10,7 @@ import Foundation
 /// in-memory store and nothing else (spec `2026-10-25-store-page-design.md` §3.1).
 ///
 /// History's sheet offers seven days, so a UI test cannot enter what the month, Patterns and the recap
-/// need. `WaterBuddyApp.freshStartManager(arguments:now:)` logs these through `addLog(amount:at:)` —
+/// need. `WaterBuddyApp.freshStartManager(arguments:now:)` logs these through `addLog(amount:at:drink:)` —
 /// the one writer — only beside the fresh start's own argument, so a seed can never reach a device's
 /// App Group. Pure: no clock, no store, no `DataManager` instance.
 nonisolated enum StoreSample {
@@ -19,19 +19,27 @@ nonisolated enum StoreSample {
     struct Serving: Equatable, Sendable {
         let at: Date
         let amount: Int
+        let drink: Drink
     }
 
     /// A serving as a time of day, before it has a day.
-    private typealias Pour = (hour: Int, minute: Int, amount: Int)
+    private typealias Pour = (hour: Int, minute: Int, amount: Int, drink: Drink)
+
+    /// Water pours, for every day but today, which names its drinks.
+    private static func water(_ pours: [(Int, Int, Int)]) -> [Pour] {
+        pours.map { ($0.0, $0.1, $0.2, .water) }
+    }
 
     // The fresh start's three vessels — the store set's servings are always one of them.
     private static let cup = DataManager.defaultServings[0]
     private static let glass = DataManager.defaultServings[1]
     private static let bottle = DataManager.defaultServings[2]
 
-    /// Today: 1,300 ml, 65 % of the default goal — the set's figure since 1.1.
+    /// Today: 1,300 ml, 65 % of the default goal — the set's figure since 1.1. The 9:15 Cup is a coffee and
+    /// the 13:30 Cup a tea, so History's shot names both (spec `2026-11-29-release-1-5-design.md` §4); every
+    /// drink counts in full, so the figure stands.
     private static let today: [Pour] = [
-        (7, 40, glass), (9, 15, cup), (10, 50, bottle), (12, 25, glass), (13, 30, cup),
+        (7, 40, glass, .water), (9, 15, cup, .coffee), (10, 50, bottle, .water), (12, 25, glass, .water), (13, 30, cup, .tea),
     ]
 
     /// The six days before today, oldest first: 1,650 (short), 2,000, 2,250, 2,150, 2,500, 2,000 —
@@ -43,22 +51,22 @@ nonisolated enum StoreSample {
         [(7, 50, glass), (10, 20, bottle), (12, 30, cup), (15, 10, bottle), (17, 45, glass), (20, 30, bottle)],
         [(7, 15, glass), (9, 30, bottle), (11, 45, glass), (14, 0, bottle), (16, 15, glass), (18, 40, bottle), (20, 50, glass)],
         [(8, 5, glass), (10, 40, bottle), (13, 10, glass), (15, 50, bottle), (18, 20, glass), (20, 40, glass)],
-    ]
+    ].map(water)
 
     // Every day before those: a weekday starts early and a weekend late, so Patterns has a difference
     // to draw; one day in four is short of the goal, so the month has misses and the recap a real count.
-    private static let weekdayMet: [Pour] = [
+    private static let weekdayMet = water([
         (7, 30, glass), (9, 45, bottle), (12, 0, glass), (14, 30, bottle), (17, 0, cup), (19, 15, glass), (21, 0, cup),
-    ]
-    private static let weekdayShort: [Pour] = [
+    ])
+    private static let weekdayShort = water([
         (7, 45, glass), (10, 30, bottle), (13, 15, glass), (17, 0, bottle), (20, 30, cup),
-    ]
-    private static let weekendMet: [Pour] = [
+    ])
+    private static let weekendMet = water([
         (9, 30, cup), (11, 15, bottle), (12, 45, glass), (14, 30, glass), (17, 0, bottle), (19, 30, glass), (21, 30, cup),
-    ]
-    private static let weekendShort: [Pour] = [
+    ])
+    private static let weekendShort = water([
         (10, 0, cup), (12, 30, glass), (15, 30, bottle), (19, 0, glass), (21, 15, cup),
-    ]
+    ])
 
     /// Every serving from the 1st of the month two months before `now`'s to `now`, oldest first —
     /// none later than `now`, so a launch before 1:30 PM never holds a future serving.
@@ -79,7 +87,7 @@ nonisolated enum StoreSample {
                 guard let at = calendar.date(bySettingHour: pour.hour, minute: pour.minute, second: 0, of: day),
                       at <= now
                 else { continue }
-                servings.append(Serving(at: at, amount: pour.amount))
+                servings.append(Serving(at: at, amount: pour.amount, drink: pour.drink))
             }
         }
         return servings

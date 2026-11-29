@@ -164,7 +164,7 @@ struct WaterBuddyApp: App {
     /// `ReviewPrompt.launchArgument`; a Release build does not contain it.
     ///
     /// Given ``storeSampleArgument`` too, ``StoreSample``'s servings are logged through
-    /// ``DataManager/addLog(amount:at:)``, the one writer, before the manager is handed back — only
+    /// ``DataManager/addLog(amount:at:drink:)``, the one writer, before the manager is handed back — only
     /// here, so a seed can only ever land in this in-memory store. `now` is the manager's clock and
     /// the seed's; the app passes none. Given ``coachingSeedArgument``, ``coachingSeed`` and *Only when
     /// behind* are set through their setters, in this run's own suite, which the next launch clears; given
@@ -197,7 +197,7 @@ struct WaterBuddyApp: App {
         )
         if arguments.contains(storeSampleArgument) {
             for serving in StoreSample.servings(endingAt: now(), calendar: .waterBuddyDay) {
-                manager.addLog(amount: serving.amount, at: serving.at)
+                manager.addLog(amount: serving.amount, at: serving.at, drink: serving.drink)
             }
         }
         if arguments.contains(coachingSeedArgument) {
