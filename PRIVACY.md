@@ -12,7 +12,7 @@
 **Developer:** Sardor Allaberganov
 **Contact:** [sardorallaberganov96@gmail.com](mailto:sardorallaberganov96@gmail.com)
 **Effective date:** 24 October 2026
-**Last updated:** 27 November 2026
+**Last updated:** 28 November 2026
 
 ---
 
@@ -58,6 +58,7 @@ Everything below stays on your own devices, in WaterBuddy's own storage. The app
 | Your chosen language | English, Russian, Uzbek or Spanish, or nothing at all if the app follows your device's language. |
 | Your theme | Which of the five themes you chose, or nothing if you kept Aurora. |
 | Your reminders setting | Whether you turned reminders on, the schedule they follow if you set your own, and whether they come only when you're behind. |
+| Your caffeine settings | Your daily caffeine limit, how many milligrams your coffee and your tea carry in every 100 ml, and the hour of the caffeine cut-off reminder if you turned it on. Nothing at all while you keep the standard settings and the cut-off off. |
 | Your Apple Health setting | Whether you turned Apple Health on. |
 | Two internal flags | Whether you have chosen a goal yet, and whether a one-time move of older settings has already happened. |
 | The rating request | The app version in which WaterBuddy last asked iOS to show its rating request, so it never asks twice in one version. |
@@ -72,7 +73,7 @@ Everything below stays on your own devices, in WaterBuddy's own storage. The app
 
 **Held by iOS itself, on your iPhone:** up to 64 pending reminder notifications, if you turn reminders on. See *Notifications*.
 
-**Worked out when shown, and stored nowhere:** your streak, your month view, your patterns, your insights, your monthly recap and your pace. Each is computed from your servings on your iPhone every time it is drawn.
+**Worked out when shown, and stored nowhere:** your streak, your month view, your patterns, your insights, your monthly recap, your pace and your caffeine. Each is computed from your servings on your iPhone every time it is drawn.
 
 **Never stored:** whether you have Premium (the app asks Apple's StoreKit each time it starts and keeps the answer in memory); the weight and activity level you may enter in the first-run goal calculator (they suggest a goal on screen and are forgotten when the screen closes; only the goal you then choose is saved); the wording Apple's on-device model writes for an insight (kept in memory until the app closes); the recap image (made in memory when you open the recap); the export file (made in memory when you tap *Export your servings*); and which app icon you chose (iOS keeps that choice, and WaterBuddy stores nothing about it).
 
@@ -178,7 +179,7 @@ Widgets, complications and the Live Activity show your figures because you put t
 - The Control Center control shows a button and a name, and no figure.
 - The Live Activity, only if you turn it on in Settings, shows your percentage, today's total and your goal on the Lock Screen and in the Dynamic Island. iOS also shows it in StandBy, on your Watch, in CarPlay and on your Mac. WaterBuddy starts, updates and ends it on your iPhone, and nothing is sent to a server. To take it away, turn the switch off, or turn off Live Activities for WaterBuddy in iOS Settings.
 
-A notification never shows a figure. See *Notifications*.
+Your caffeine is shown only inside the app, on its Home and History screens. A notification never shows a figure. See *Notifications*.
 
 ---
 
@@ -188,8 +189,9 @@ Reminders are **optional, and off until you turn them on**.
 
 - They are local notifications only. WaterBuddy has no push service and no server that could message you.
 - When you turn them on, the app asks iOS for permission to show alerts and play a sound, and nothing else: no badge, no critical alerts, no provisional permission. If you decline, reminders stay off.
-- They follow the standard daily schedule, or one you set on your iPhone, and at most 64 are pending at once. A reminder due within an hour of a drink is skipped. So is one whose share of your goal you have already drunk, if you choose *only when behind*. Once you reach your goal, the rest of today's reminders are skipped.
-- **A reminder contains no number and no personal information.** Each one uses the same fixed title and line, in your language. Your total, your goal, your amounts and your times never appear in a reminder, because anyone near your iPhone can read its lock screen.
+- They follow the standard daily schedule, or one you set on your iPhone, and at most 64 are pending at once. A reminder due within an hour of a drink is skipped. So is one whose share of your goal you have already drunk, if you choose *only when behind*. Once you reach your goal, the rest of today's water reminders are skipped.
+- If you turn on the caffeine cut-off, one more reminder comes each day at the hour you chose, telling you to switch to water.
+- **A reminder contains no number and no personal information.** Each kind uses its own fixed title and line, in your language. Your total, your goal, your amounts, your caffeine and your times never appear in a reminder, because anyone near your iPhone can read its lock screen.
 - Each reminder has a *Log a Glass* button. Pressing it logs your Glass amount without opening the app or unlocking your iPhone, and shows nothing in return.
 - iOS may group reminders into its Notification Summary, and may show them on your Apple Watch. Either way, the text carries no number.
 - Turning reminders off removes WaterBuddy's pending reminders from your device.
