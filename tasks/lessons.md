@@ -6543,3 +6543,40 @@ unreadable.
 **The rule:** a walk's test asserts which app each launch gave — the welcome for a fresh start, the device's own tabs for a
 normal one — before it takes a picture, and runs with `-collect-test-diagnostics never`, as the gate's runner does. When a
 picture surprises you, read the store and the suite before reading the picture.
+
+## 2026-11-28 — A stepper speaks every text in its label
+
+**What happened.** The caffeine sheet's steppers drew their title over their figure inside the stepper's label, and carried an
+`.accessibilityLabel` of the title besides. VoiceOver — and XCUITest, which found no stepper labelled *Daily limit* — read the
+label as *Daily limit, 400 mg, Daily limit*: SwiftUI joined every text in the label and added the label laid over it. The sheet
+had opened; the test's query was right, and the element was wrong.
+
+**The rule:** a stepper's label is its title alone. A figure drawn beside it stands outside the stepper, hidden, and the stepper's
+value speaks it in its unit. When a query by label finds nothing on a screen that did open, print the tree in the failure
+message once (`app.debugDescription`) before changing the query.
+
+## 2026-11-28 — Answer a system alert where it lives, never with a blind tap
+
+**What happened.** The caffeine walk's cut-off run turned *Smart reminders* on, then called `app.tap()` so its UI-interruption
+monitor would answer iOS's notification alert. The tap landed on the middle of Settings — the *Your vessels* row — and opened
+the vessel library, and the next query, for the caffeine sheet's switch, found nothing. The failure read as the sheet's; the
+picture showed the library.
+
+**The rule:** answer a system alert through the springboard —
+`XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]`, waited for and tapped, as the store capture does —
+then assert the switch's value. Never tap a screen blind to provoke a monitor: the tap lands on whatever stands there.
+
+## 2026-11-28 — A name a reconcile skips by must fix everything the skip assumes
+
+**What happened.** The caffeine cut-off was named by its day alone, `prefix + day + ".caffeine"`: there is one a day.
+`reconcile` skips a request already pending under its name in the words it would be filed in now — safe for water, whose name
+carries its hour, so a name fixes a fire time. The walk turned the cut-off on, which filed it at the suggested 14:00, and
+moved it to 11:00: nothing arrived at 11:00, and the simulator's own `PendingNotifications.plist` still held it at hour 14.
+Every unit test had passed — none moved the hour, and the plan's tests read slots, never what was filed. A first try at 10:00
+had failed for another reason: its setup ran into the hour with the app still open, and a reminder due while the app is open
+is never shown.
+
+**The rule:** when a diff skips by identity, the identity must fix everything the skip takes as unchanged — for a reminder, its
+day and its hour, of every kind. A test that moves a setting reads what was filed — the request's trigger — not only what was
+planned. A delivery walk sets up well before the hour and sends the app home; when it finds nothing, read the device's store
+before blaming the harness.

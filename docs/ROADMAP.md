@@ -611,6 +611,8 @@ extra: a total that changed when a subscription lapsed would break *The Premium 
 `docs/superpowers/specs/2026-11-27-other-drinks-design.md`, approved as written: water, tea, coffee,
 juice and milk, every one counting in full, for every user; the one-tap doors keep logging water; Apple
 Health gets every drink as Water; the export names the drink. It ships as 1.5 (10), after 1.4.3.)*
+*(2026-11-28, noted with caffeine's records: committed on `feature/other-drinks` as `47f2dc3`–`de99d6c` and pushed,
+on the owner's `/commit` of 2026-11-27.)*
 
 **1.5.2 — Live Activity.** Today's progress on the Lock Screen and in the Dynamic Island. **With no
 server, it can only be updated when the app or one of its intents runs** — a pour from the app, a
@@ -623,7 +625,8 @@ widget's three figures and a button that logs the Glass; an empty day past the d
 for Apple Watch; rule `70-privacy` amended in the same change. The widget tap named above is the one
 case it does not follow at once: the tap runs in the widget extension, which cannot reach the app's
 activity, so the activity shows it the next time the app runs (`docs/AI_CONTEXT.md` #246). It ships as
-1.5 (10), with Other drinks.)*
+1.5 (10), with Other drinks.)* *(2026-11-28: committed on `feature/live-activity` as `005d4ca`–`d0fb112` and
+pushed, on the owner's `/commit`.)*
 
 **1.5.3 — New languages.** More App Store storefronts reached in their own language. Each one means
 all four string catalogues, the store listing, the header's phrase, and `knownRegions`
@@ -647,6 +650,15 @@ serving; how much caffeine a serving carries is its design's first question. The
 second kind of reminder beside the hydration grid — its own identifiers, inside the 64-request cap,
 and no digit in its copy. **Needs rule changes** (§8). *(Added on 2026-10-21, approved by the
 owner in that session's chat.)*
+*(2026-11-28: taken next on the owner's "go next" and their choice of *Caffeine* over a fifth language —
+1.5.3's next one waits until Spanish has had time on the store — and built on `feature/caffeine`; not
+committed, not released. Decided in `docs/superpowers/specs/2026-11-28-caffeine-design.md`, approved as
+written: a serving's caffeine worked out from its drink, coffee 40 and tea 20 mg per 100 ml unless the
+user sets their own, never stored; a 400 mg limit the user may change, drawn and never notified; Home's
+and History's line, and a coffee's or tea's milligrams on its row; the cut-off one reminder a day at a
+whole hour from 10:00 to 20:00, riding on *Smart reminders*, with *Log a Glass*; Premium's fifth set;
+nothing about caffeine outside the app's screens. It ships as 1.5 (10), with Other drinks and the Live
+Activity.)*
 
 ## 7. Release 2.0 — your data everywhere
 

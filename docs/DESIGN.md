@@ -7,6 +7,10 @@ figure here is transcribed from the source; the *arguments* are in the DocC on
 **Rule of the file:** record the measurement, not the adjective. "0.24 at 50%" survives a redesign
 argument; "looked better" does not.
 
+**Last updated:** 2026-11-28 (caffeine's own records, roadmap item 1.5.4, on `feature/caffeine` — not a `/doc_sync` pass).
+**One section is new:** *Caffeine, measured* — the caffeine line's contrast on Home and History, off the walk's own
+screenshots in four languages, under the limit and over it, every figure over its floor; the card and the sheet in the shapes they borrow. No token moved.
+
 **Last updated:** 2026-11-27 (the Live Activity's own records, roadmap item 1.5.2, on `feature/live-activity` — not a
 `/doc_sync` pass). **One section is new:** *The Live Activity, measured* — the Lock Screen view's three white figures in all
 five themes, first on the bare aurora, where seven pairs fell short, then on the widget's card, where none does; the Island's
@@ -3228,6 +3232,43 @@ At the largest size (*Accessibility XXXL*) the view and the Island's forms draw 
 the card draws its opaque fill and the aurora its gradient alone. In the light appearance the view draws as in dark, its own
 scheme; only iOS's question under it turns light. Not measured: Increase Contrast, StandBy, the watch's small layout and
 CarPlay — the last three a device's (known issue #245).
+
+## Caffeine, measured
+
+*(2026-11-28, roadmap 1.5.4, staged on `feature/caffeine` — spec `2026-11-28-caffeine-design.md` §6 and §7.)* **No token
+moved, and no new one.**
+
+**The caffeine line**, `CaffeineLine`, is the quiet line's style — footnote medium, full white, `legibleOnBackdrop()` — with
+`bolt.fill` before it, drawn for Premium on a day with caffeine. On Home it stands under the status (under the pace line where
+that is drawn); on History, under the heading's figure.
+
+**Measured** off the walk's own screenshots, iPhone 17 (27.0), 1206 × 2622, Aurora, in sRGB relative luminance, by the Live
+Activity's method: the line's box found from its glyphs, the brightest pixel inside it against the brightest pixel in a 10-px
+band round it, so each figure is the worst on its frame (the band's median in brackets):
+
+| Where | English | Russian | Uzbek | Spanish | Floor |
+|---|---|---|---|---|---|
+| Home, under the limit — *Caffeine 130 of 400 mg* | **7.26** (8.07) | **8.39** (9.52) | **7.43** (8.44) | **9.63** (10.85) | 4.5 |
+| Home, over it — *Caffeine 143 mg, 43 over* in English, *130 mg, 30 over* in the others | **8.54** (9.74) | **8.99** (9.51) | **6.53** (6.99) | **9.22** (10.70) | 4.5 |
+| History, under the limit | **5.73** (6.47) | **5.83** (6.57) | **5.76** (6.49) | **5.70** (6.47) | 4.5 |
+| History, over it | **5.75** (6.52) | **5.16** (6.56) | **5.48** (6.38) | **5.69** (6.55) | 4.5 |
+
+**Not measured:** the other four themes — on Home the line stands where the census read the status line (*700 millilitres to
+go*, 5.54 at its lowest on iOS 27.0, 6.45 on 18.6, both Lagoon), and on History where it read the heading's figure (*1,300 of
+2,000 ml*, 5.30 on 27.0, 5.60 on 18.6, both Lagoon), each beside the ink, under *Themes, measured*; iOS 18.6; Increase Contrast;
+the largest text size, read by eye — on Home and History, under the limit and over it, the line draws whole.
+
+**Settings' Caffeine card** is a `settingsCard()` row, 50 pt at least: `bolt.fill` at title 2 semibold, the title, the line and
+the summary — the limit, and the cut-off's hour once on — as card notes, and a trailing glyph, `chevron.right` when open,
+`lock.fill` when locked, footnote semibold white. While locked with the cut-off on, *Turn off the cut-off* stands under the row:
+the card's sheer capsule, subheadline semibold, 44 pt at least — set B's *Use the standard schedule*.
+
+**The caffeine sheet** stands on `AuroraBackground` with `SheetCloseButton(label: "Done")`. Its four panes are `.frosted` +
+`.raised`, Settings' card pair, each carrying sentence-length text beside its control: the daily limit; coffee and tea, each a
+stepper with its figure under it — body semibold, white, wrapping — and what the Glass holds at that strength as a card note
+(subheadline, white 0.92); the cut-off, a switch tinted the theme's `accent`, dimmed while *Smart reminders* is off, and its
+hour menu once it is on; and the footnote. **Found on the walk** at *Accessibility XXXL*: a figure kept to one line drew
+*40 mg per 10…*; it now wraps. Its labels are white on the app's own glass, read by eye, as the schedule sheet's are.
 
 ## Motion
 

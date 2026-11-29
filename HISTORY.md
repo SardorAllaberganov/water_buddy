@@ -16934,3 +16934,76 @@ Staged, explicit paths: `WaterBuddy/DataManager.swift`, `LiveActivityGlassIntent
 - The two walks, on the simulator, as above; contrast measured on their renders (`docs/DESIGN.md`). Not run here: a device —
   the button's press, a locked phone, StandBy, Apple Watch's Smart Stack, CarPlay, the Mac, the day's end, *Don't Allow*,
   VoiceOver (#245); a watch pour, a live theme change and the Island's minimal form on the simulator.
+
+## [2026-11-28] — Caffeine (roadmap 1.5.4): built, walked and gated
+
+### What happened
+
+On the owner's "go next" — *Caffeine (Recommended)*, over a fifth language — the design went to one spec,
+`docs/superpowers/specs/2026-11-28-caffeine-design.md`, approved with "Approve as is", and was built on `feature/caffeine` from
+`d0fb112` — the Live Activity, committed at 00:52 and pushed on the owner's `/commit` — in the spec's §11 order, tests first:
+- **The model:** `Caffeine` in `DataManager.swift` — the limit and the two strengths, the menus, a serving's milligrams and a
+  day's sum, worked out when drawn and never stored; `Key.caffeine` and `Key.caffeineCutoff`, their setters and resolvers;
+  `caffeineToday` and `caffeine(onDay:)`.
+- **The reminder:** the cut-off is a slot kind in the one plan (`ReminderPlan.Slot.Kind`), under the one prefix, one a day at
+  its hour, taking that hour's water slot's place; the horizon counts it; `reminderContent(for:in:)` words each kind under the
+  one category, so the cut-off carries *Log a Glass*.
+- **The screens:** Settings' *Caffeine* card and `CaffeineSheet`; `CaffeineLine` on Home and History; a coffee's or tea's
+  milligrams on its row; Premium's fifth set, `mindful`; `SwitchRowTaps` in a file of its own.
+- **The words** in four languages, the app's catalogue +27 keys and the widget's +2; the rules — `10-architecture`,
+  `15-project`, `20-state`, `25-shared-storage`, `43-concurrency`, `50-views`, `65-accessibility`, `70-privacy`,
+  `80-notifications` and `85-testing` — and `PRIVACY.md` with its page, not published.
+- Paused from 03:07 to 05:53 at another session's request, while it ran its own gate: no build and no simulator run.
+- **The walk** (06:07–06:37 and 08:07–08:17) on *WaterBuddy Gate 27*, through a walk-only copy and a temporary UI test: Home
+  and History under the limit and over it in four languages and at the largest text size, the card and the sheet, a lapsed
+  holder, the cut-off turned on, and — after the fix below — the cut-off delivered at 13:00 in its own words, under the
+  category iOS records with *Log a Glass*; the button itself was not seen drawn, a long press not expanding it on the
+  simulator.
+  It found one thing: a stepper's figure cut at the largest size, *40 mg per 10…*; it now wraps.
+- **The delivery found a bug.** A first try at 10:00 ran its setup into the hour with the app still open, and a reminder due
+  while the app is open is never shown. A second, for 11:00, set up an hour ahead: nothing arrived, and the simulator's own
+  `PendingNotifications.plist` held the cut-off at hour 14 — turned on at the suggested 14:00 and moved to 11:00, it kept its
+  first trigger, because its name was the day alone and `reconcile` skips a request pending under its name in its own words.
+  The fix: the cut-off is named by its day and its hour, `prefix + day + ".caffeine." + HH`, as a water slot is — a moved
+  cut-off is another slot. Test first: `aCutoffMovedToAnotherHourFiresAtThatHour`, RED with the cut-off moved from 14 to 16
+  still firing at 14, then GREEN.
+- **Two gates:** green before the fix and again after it (below).
+
+### The rulings
+
+- The owner's approval of the spec ("Approve as is") covered R1–R7 and D1–D12.
+- Mid-run, the recommended option taken and reported (the owner's standing preference): `SwitchRowTaps` in its own file;
+  `ReminderPlan.Slot` `nonisolated`; `CaffeineLine` its own file; Month mode's rows carrying their milligrams and its heading no
+  line; the footnote in its own pane; the cut-off's switch turned on only with *Smart reminders*; the sheet writing through the
+  manager as each change is made; *Turn off the cut-off* inside the locked card; a stepper's figure outside the stepper; the UI
+  test not reading the dimmed switch's hidden line; the figure wrapping; the cap's sweep with the cut-off on as a test of its
+  own; the delivery walked through a walk-only copy that files real reminders; the cut-off's identifier naming its hour too,
+  superseding the spec's D5, which carries a dated note. The seed's test was written with the seed and never seen RED.
+
+### Files touched
+
+Staged, explicit paths: `WaterBuddy/DataManager.swift`, `ReminderPlan.swift`, `NotificationManager.swift`, `PremiumSet.swift`,
+`SettingsView.swift`, `HomeView.swift`, `HistoryView.swift`, `WaterBuddyApp.swift`, `CaffeineLine.swift`, `CaffeineSheet.swift`,
+`SwitchRowTaps.swift` (new), `Localizable.xcstrings`; `WaterBuddyWidget/Localizable.xcstrings`; `WaterBuddyTests/CaffeineTests.swift`,
+`CaffeineModelTests.swift` (new), `DataManagerTests.swift`, `LocalizationTests.swift`, `NotificationManagerTests.swift`,
+`PremiumAccessTests.swift`, `PremiumSetTests.swift`, `ReminderPlanTests.swift`, `ReminderScheduleTests.swift`, `WelcomeTests.swift`;
+`WaterBuddyUITests/CaffeineUITests.swift` (new); the ten rules above; `CLAUDE.md`, `PRIVACY.md`, `Tools/PrivacyPolicy.html`,
+`docs/STATE.md`, `docs/WIDGET.md`, `docs/DESIGN.md`, `docs/AI_CONTEXT.md`, `docs/ROADMAP.md`, `tasks/lessons.md`, the spec and this
+file. The owner's six unstaged files are left as they were.
+
+### Verification
+
+- The gate, on an export of the staged index (tree `cd7d814`) against the warning lists of `d0fb112`'s own clean builds, pinned
+  by UDID: warnings by file and message, nothing new on any scheme — the app's 19 → 15 on 27.0 and on 18.6, both widget
+  schemes' 16 → 14, the watch's 2; the four gone, `ReminderPlan.Slot`'s isolation. Phone unit tests **1290 in 141 suites
+  passed**; UI on 27.0, 22 groups, 88 methods, **all passed, 1 skipped by its guard**, after a first attempt that ran nothing
+  (*AX loaded*) and a fresh boot; UI on 18.6, **all passed but two, 1 skipped by its guard** — `AppearanceUITests`' two
+  vessel-library tests failed at load 44 just after the boot and passed alone; watch **77 passed**; both widget schemes built.
+- The second gate, after the fix, on tree `636af40`, the same way: warnings unchanged from the first, nothing new; phone unit
+  tests **1291 in 141 suites passed**; UI on 27.0 and on 18.6, 22 groups each, **all passed, 1 skipped by its guard on each**;
+  watch **77 passed**; both widget schemes built. After it, only records changed.
+- Counted: 170 `.swift` files in the seven targets; 1291 phone `@Test`, 77 watch, 93 UI `func test`.
+- The walk, on the simulator, as above; the line's contrast measured on its renders (`docs/DESIGN.md`); the delivered cut-off,
+  its category and its action read back from the simulator's own notification store. Not run here: a device — the cut-off on a
+  locked phone and on Apple Watch, its button drawn and pressed, the Notification Summary, VoiceOver (#247); the other four
+  themes' and iOS 18.6's contrast, by measurement.

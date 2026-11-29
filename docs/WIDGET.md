@@ -3,6 +3,14 @@
 The widget's surface as it actually stands. The *reasoning* lives in the DocC on
 `WaterBuddyWidget.swift` / `AddWaterIntent.swift` and in `.claude/rules/40-widget`.
 
+**Last updated:** 2026-11-28 (caffeine's own records, roadmap item 1.5.4, on `feature/caffeine` — not a `/doc_sync`
+pass). **No widget draws caffeine, and no contract on the read path moved.** One on the write door did: `AddWaterIntent`'s
+inline reconcile files the plan `DataManager.shared.currentReminderSlots()` builds, and since caffeine that plan may hold the
+cut-off, `ReminderPlan.Slot.Kind.caffeineCutoff`, read from `Key.caffeineCutoff` like the schedule — so a widget tap keeps the
+cut-off filed in its own words rather than removing it. Its two strings, *Caffeine cut-off* and *Switch to water for the rest
+of the day.*, joined the widget's catalogue in four languages and `LocalizationTests`' `sharedKeys` (spec
+`2026-11-28-caffeine-design.md` §5, §9).
+
 **Last updated:** 2026-11-27 (the Live Activity's own records, roadmap item 1.5.2, on `feature/live-activity` — not a
 `/doc_sync` pass). **A fifth widget:** `LiveWaterWidget`, the Live Activity, iOS 18 and later — a section, *The Live Activity*,
 below the control's. The four widgets' contract is unchanged; the Lock Screen widget's spoken sentence,
