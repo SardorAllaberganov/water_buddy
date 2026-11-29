@@ -81,6 +81,9 @@ rest recommended (§11).
   columns, and a coffee reads as water in the file.
 - **R7 — the version.** Recommended: **1.5 (10), after 1.4.3 is released**, as release 1.5's first item. The alternative is
   1.4.4.
+  *(2026-11-29, superseded on the owner's "marry them and after it send for review": 1.4.3, never submitted, is folded into
+  1.5 (10) — its version page renamed in App Store Connect — and the two go to review as one. Release 1.5's spec,
+  `2026-11-29-release-1-5-design.md`, D1.)*
 
 ## 3. The drink, stored
 

@@ -109,6 +109,8 @@ one approval, as the owner prefers: seven rulings asked (§2), the rest recommen
   would have to allow first.
 - **R7 — the version.** Recommended: **1.5 (10), with Other drinks and the Live Activity, after 1.4.3 is released.** The
   alternative is a later 1.5.x.
+  *(2026-11-29, superseded on the owner's "marry them and after it send for review": 1.4.3, never submitted, is folded into
+  1.5 (10) and the two go to review as one. Release 1.5's spec, `2026-11-29-release-1-5-design.md`, D1.)*
 
 ## 3. The count
 

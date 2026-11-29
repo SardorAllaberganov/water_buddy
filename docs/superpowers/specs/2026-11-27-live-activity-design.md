@@ -102,6 +102,8 @@ sources at the end):
   alone.
 - **R7 — the version.** Recommended: **1.5 (10), with Other drinks, after 1.4.3 is released.** The alternative is a later
   1.5.x, after Other drinks is out.
+  *(2026-11-29, superseded on the owner's "marry them and after it send for review": 1.4.3, never submitted, is folded into
+  1.5 (10) and the two go to review as one. Release 1.5's spec, `2026-11-29-release-1-5-design.md`, D1.)*
 
 ## 3. The switch and the content
 
