@@ -148,6 +148,12 @@ from before this design was read, kept deliberately rather than renamed for its 
   Apple Watch's small layout, `supplementalActivityFamilies`, is iOS 18's and the bundle's builder takes an `if` with
   no `else`, so the whole activity is iOS 18's — listed inside `if #available(iOS 18.0, *)`, as the control is.
   Settings draws its card from 18 only, and `LiveWater.Source.live()` reports Live Activities not allowed below it
+- `CaffeineSheet` and `CaffeineLine` are app-only and stay out of every exception set, as is `SwitchRowTaps`, which left
+  `SettingsView.swift` for a file of its own when the caffeine sheet's switch wanted it too. `Caffeine` lives in
+  `DataManager.swift` and the cut-off in `ReminderPlan.swift`, both already in all three, so caffeine adds no shared file and no
+  membership edit.
+  `bolt.fill` and every control it uses exist on iOS 17, so it adds no version check
+  (spec `2026-11-28-caffeine-design.md` D2)
 - `StoreSample` — the store capture's seed — is app-only and DEBUG-only, its whole body inside
   `#if DEBUG`, and stays out of every exception set. `Tools/CaptureScreenshots.sh` and
   `Tools/CapturePairScreenshots.sh` drive the store capture; `CaptureWatchScreenshot.sh` is gone,

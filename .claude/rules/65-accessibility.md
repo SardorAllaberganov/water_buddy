@@ -161,6 +161,14 @@ rather than re-deriving it.
   *Today's hydration*, value the vessel's own sentence — and its button its own, *Add %1$d millilitres*, or
   *Log Water* in the quiet form. The Island's compact and minimal forms are one element each, with the same label
   and value, and the quiet form speaks no figure
+- Home's and History's caffeine line is one element — label *Caffeine*, value *140 of 400 milligrams*, or *460
+  milligrams, 60 over your limit*, from `%d` keys with plural forms. Over the limit is said in words, never by colour
+  alone. A coffee's or tea's row speaks its caffeine after its amount, for Premium: *Coffee, 250 millilitres, 100
+  milligrams of caffeine*
+- Settings' *Caffeine* is one button — label its title, value the limit and the cut-off, *Premium* added while
+  locked. In the caffeine sheet each stepper is one control, labelled with its title, its value in milligrams; the
+  cut-off is one switch with its hour control beside it, and while *Smart reminders* is off the switch is dimmed and
+  its hint says why
 - Settings' *Schedule* is one button — label *Schedule*, value the schedule in words and its quiet days
   named in full, *Premium* added while locked; *Only when behind* is one switch, its line the hint (*Opens
   Premium* while locked). In the schedule sheet each hour is one control, label its row's title and value

@@ -45,6 +45,8 @@ warning here is a Swift 6 error later.
   inside `MainActor.assumeIsolated`; each pass arms the next observation before it reads. `LiveWaterPlan` and
   `LiveWaterAttributes` are `nonisolated` and import Foundation alone, and both copies of
   `LiveActivityGlassIntent` implement `perform()` `@MainActor`
+- `Caffeine` is `nonisolated` and `Sendable` and imports Foundation alone, as `ReminderPlan.Schedule` is; the
+  cut-off's `ReminderPlan.Slot.Kind` too
 - `AppTheme`, `Aurora`, `VesselGlyph`, `Vessel`, `VesselLibrary` and `WristVessel` are `nonisolated` and
   `Sendable`; the palettes are `nonisolated static let`, and every value derived from a theme — the glass
   tint, the scrims, `Base.archived(for:)`, `AuroraBackground.lights(in:)` — is a `nonisolated static func`
@@ -167,5 +169,6 @@ warning here is a Swift 6 error later.
   `MonthLayoutTests`, `MonthPatternsTests`, `WeekInsightsTests`, `InsightCopyTests`,
   `MonthRecapTests`, `StoreSampleTests`, `HealthPlanTests`, `ReminderScheduleTests`, `ServingsExportTests`,
   `ExportSheetTests`, `LandingTests`, `RollingFigureTests`, `PremiumRimTests`, `AppThemeTests`,
-  `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests` or
-  `LiveWaterContentTests` to make them compile. They are compile-time canaries: fix the declaration they read instead
+  `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests`,
+  `LiveWaterContentTests` or `CaffeineTests` to make them compile. They are compile-time canaries: fix the declaration
+  they read instead

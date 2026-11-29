@@ -18,7 +18,7 @@ globs: ["WaterBuddy/**/*.swift", "WaterBuddyWidget/**/*.swift", "WaterBuddyWatch
     ┌─────┴─────────────────┐                                        │
     ▼                       ▼                                        │
 SwiftData                UserDefaults suite  ◄───────────────────────┘
-WaterBuddy.store         17 keys, derived cache
+WaterBuddy.store         19 keys, derived cache
 source of truth          read by the app AND the widget
 app only
 ```
@@ -34,7 +34,8 @@ ledger, lives in the 10 keys above, bringing the phone suite from 8 to 9;
 `Key.weekTotals`, the last seven days' totals the week widget draws, brings it to 11.
 `Key.healthEnabled`, the Apple Health switch, brings it to 12. `Key.reminderSchedule` and
 `Key.onlyWhenBehind`, set B's, bring it to 14. `Key.theme` and `Key.vessels`, set C's, bring it to 16.
-`Key.liveActivity`, the Live Activity's switch, brings it to 17.
+`Key.liveActivity`, the Live Activity's switch, brings it to 17. `Key.caffeine` and `Key.caffeineCutoff`,
+caffeine's, bring it to 19.
 
 ## The rulings
 - **One writer per store — the one honest weakening.** `DataManager` remains the only writer to
@@ -93,6 +94,9 @@ ledger, lives in the 10 keys above, bringing the phone suite from 8 to 9;
   `@MainActor @Observable`, decides through the pure `LiveWaterPlan` and starts, updates and ends the one
   activity through ActivityKit, from the app's process alone; `LiveWaterWidget` draws it from its content and
   nothing else. It stores only Settings' switch, `Key.liveActivity` (rule `70-privacy`)
+- **Caffeine is worked out by the app.** `Caffeine`, a pure value in `DataManager.swift`, turns a serving's amount
+  and drink into milligrams at the stored strengths when drawn; nothing stores a serving's caffeine. Its cut-off is a
+  slot kind in the one reminder plan, filed by the one queue (rule `80-notifications`, rule `70-privacy`)
 
 ## Import direction
 - The widget may import from the six shared files. **Nothing shared may import from the widget or

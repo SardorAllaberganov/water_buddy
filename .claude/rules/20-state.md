@@ -45,6 +45,10 @@ after the body above had already conceded it.
   no reschedule, no wrist publish, since nothing outside the app draws it — and only `LiveWater` sets it, after
   asking iOS. The activity's content, `LiveWaterAttributes.ContentState`, is a consequence: built from a
   `WaterSnapshot` by `ContentState(snapshot:)` and never stored (spec `2026-11-27-live-activity-design.md` D9)
+- `caffeine` and `caffeineCutoff` join that surface (spec `2026-11-28-caffeine-design.md` §4). The `caffeine` setter
+  writes `Key.caffeine` — removing it for `Caffeine.standard` — and nothing else: no doorbell, no reschedule, no
+  wrist publish, since nothing outside the app draws it. The `caffeineCutoff` setter writes `Key.caffeineCutoff` —
+  removing it for off — and reschedules, as set B's setters do. Neither knows Premium
 - `reminderSchedule` and `onlyWhenBehind` join that surface. Each setter writes its own key and
   reschedules, and rings no doorbell and publishes nothing to the wrist: nothing outside the app draws
   them. Setting `.standard` removes `Key.reminderSchedule`. Neither knows Premium — Settings decides who
@@ -156,6 +160,9 @@ after the body above had already conceded it.
   schedule — the one definition *Only when behind* drops slots by. `WaterSnapshot` carries `remaining`
   and `hasReachedGoal` too, for Siri's answer; `theSnapshotAgreesWithTheManager` pins the two pairs
   together
+- `caffeineToday` and `caffeine(onDay:)` are computed on read too: the day's coffee and tea at the stored
+  strengths, through `Caffeine`, summed with `addingReportingOverflow`. A serving's caffeine is never stored, so a
+  change of strength reads every day again (spec `2026-11-28-caffeine-design.md` D1)
 - Do **not** add an equality guard to the `todaysLogs`, `historyLogs` or `monthLogs` republish. `WaterLog` is a
   `@Model` class hashed by `persistentModelID`, so the array after an amount edit compares equal to
   the array before it — a guard would swallow exactly the change it is meant to publish

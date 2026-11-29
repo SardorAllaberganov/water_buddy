@@ -21,7 +21,8 @@ system.
   **dropped**, never moved: by the goal (today only, below), by a drink less than
   `ReminderPlan.quietAfterDrink` before it, the drink clamped to `now`, by a quiet weekday, which
   plants nothing that day, or — with *Only when behind* on, today only — by water that already covers
-  `ReminderPlan.due` at the slot's fire. A rolling "two hours after your last serving" timer moves
+  `ReminderPlan.due` at the slot's fire, or by the caffeine cut-off, which takes its own hour's place
+  (*The caffeine cut-off*, below). A rolling "two hours after your last serving" timer moves
   slots, and a moved slot fires outside the window
 - `quietAfterDrink` is one hour — `theQuietHourEndsExactlyAnHourAfterTheDrink` pins it. One drink
   drops at most one slot — `oneDrinkSilencesAtMostOneSlot` pins that, and it holds only while
@@ -36,14 +37,16 @@ system.
   counts **reminder days** beyond today — a quiet day uses none of it, so the days after a quiet stretch
   are still filed (`aQuietStretchDoesNotUseUpTheHorizon`); today always counts, so a horizon of 0 is
   today alone
-- Goal-reached silencing applies to `offset == 0` only, and a today-slot at exactly `now` is excluded
-  (`fire <= now`). Do not extend the silence to future days or relax the comparison. *Only when
-  behind* is today's alone too, and what it drops is a run at the front of today's slots, because
-  `due` never falls through a day
-- A schedule's horizon is `Schedule.horizonDays` — `ReminderPlan.horizonDays`, shortened so
-  `hours.count × (horizon + 1) ≤ maximumPendingRequests` (64).
-  `everyScheduleKeepsThePlanInsideTheCap` sweeps every schedule `Schedule` accepts; raising
-  `horizonDays` or widening `Schedule.earliest...latest` re-runs it. A caller passing its own
+- Goal-reached silencing applies to `offset == 0` only, and to water slots only, and a today-slot at
+  exactly `now` is excluded (`fire <= now`). Do not extend the silence to future days or relax the
+  comparison. *Only when behind* is today's alone too, and what it drops is a run at the front of
+  today's water slots, because `due` never falls through a day
+- A schedule's horizon is `Schedule.horizonDays(withCutoff:)` — `ReminderPlan.horizonDays`, shortened
+  so `(hours.count + 1) × (horizon + 1) ≤ maximumPendingRequests` (64) while the caffeine cut-off is on,
+  and `hours.count × (horizon + 1)` while it is off.
+  `everyScheduleKeepsThePlanInsideTheCap` sweeps every schedule `Schedule` accepts with the cut-off off, and
+  `everyScheduleKeepsThePlanWithTheCutoffInsideTheCap` with it on; raising
+  `horizonDays` or widening `Schedule.earliest...latest` re-runs them. A caller passing its own
   `horizonDays` still walks past the cap silently
 
 ## Identifiers
@@ -52,6 +55,13 @@ system.
   of day and hour. Never add a timestamp, a UUID, a total, or anything that varies between two
   computations of the same slot. A schedule is whole hours, so the identifier keeps this shape
   whichever schedule planted it
+- The caffeine cut-off's identifier is exactly
+  `"sardor.WaterBuddy.reminder." + dayOrdinal + ".caffeine." + String(format: "%02d", hour)` — a pure
+  function of day and hour, as a water slot's is. Never the day alone: `reconcile` skips a request already
+  pending under its name in the words it would be filed in now, so a name that leaves out the hour keeps a
+  moved cut-off at its old hour (the walk, 2026-11-28). It shares the prefix on purpose: `reconcile`'s
+  filter, its removals by name and the one queue cover both kinds, and *caffeine* between the day and the
+  hour means it never meets a water slot's name
 - Every request identifier is built from the `identifierPrefix` constant. Never hand-write a literal
   identifier at a call site
 - Identifiers must be unique **within one plan**: `add` replaces a request with the same identifier,
@@ -73,7 +83,7 @@ system.
   comparison, no `enabled` check. It diffs the given `[ReminderPlan.Slot]` against the pending set
   and files or unfiles
 - Skip a slot already pending **with the wording it would be filed with now** — the title, body and
-  category `reminderContent(in:)` gives it in the bundle passed. File again a pending reminder of ours
+  category `reminderContent(for:in:)` gives its kind in the bundle passed. File again a pending reminder of ours
   whose wording differs: `add` replaces it under the same identifier, so nothing is removed and no
   slot moves. That is how a reminder filed before an update gains the button, and one filed before a
   language change is put into the new language. Never unconditionally re-`add` the whole plan
@@ -110,6 +120,22 @@ system.
   `LocalizationTests.swift` — except the button's title, *Log a Glass*, which only the app resolves:
   it is the Siri phrase's title, the same act in the same words
 
+## The caffeine cut-off
+A second kind of reminder beside the water grid (roadmap 1.5.4, spec `2026-11-28-caffeine-design.md` R4, §5).
+- One a day at `Key.caffeineCutoff`'s hour, a whole hour from 10 to 20, on every day the plan plants:
+  none on a quiet weekday, and today's only while its hour is ahead. `ReminderPlan.Slot.kind` names it
+- It takes its hour's place: the water slot at the same hour is **dropped**, never moved. Nothing else
+  drops it — not the goal, not a drink in the hour before, not *Only when behind*: those answer water
+- It needs *Smart reminders*: `slots(enabled: false, …)` is `[]` for both kinds. It asks for no
+  permission of its own, so authorization keeps its two taps (*Authorization*, below)
+- The plan keeps a day's slots in time order, the cut-off among the hours, so `nextReminder`'s first
+  slot is still the next reminder iOS holds — which may be the cut-off
+- Its words are `reminderContent(for: .caffeineCutoff, in:)`'s — a fixed title and line, digit-free in
+  every language, in **both** catalogues and `sharedKeys`, read by the digit-free tests. It names the one
+  category, so it carries *Log a Glass*, and `ReminderResponder` logs the Glass for it as for any reminder
+- A lapse of Premium keeps it filed, as set B's schedule keeps working; Settings offers *Turn off the
+  cut-off* while the card is locked
+
 ## The button
 - A reminder carries one action, *Log a Glass*, in one category. Both identifiers are constants on
   `NotificationManager` — `reminderCategoryIdentifier` and `logTheGlassActionIdentifier`, never a
@@ -145,7 +171,7 @@ system.
 ## Who reschedules
 - Every state change that can move the plan calls `rescheduleRemindersNow()`: the `currentWater`
   path via `recomputeToday()`, the `dailyGoal` setter, the `remindersEnabled` setter, the
-  `reminderSchedule` and `onlyWhenBehind` setters, the `language` setter — which moves no slot, but
+  `reminderSchedule`, `onlyWhenBehind` and `caffeineCutoff` setters, the `language` setter — which moves no slot, but
   every pending reminder's wording —, a library change that moves Home's middle glyph — which moves no
   slot, but the button's icon —, `applyDailyReset(on:)` and `refresh()`. A new mutation path
   without that call is incomplete

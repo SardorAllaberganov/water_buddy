@@ -262,6 +262,24 @@ Five limits are conditions of the permission:
   iOS allows — `LiveActivityGlassIntent` is `.alwaysAllowed`, because logging water is harmless — and it is not
   discoverable: no Shortcuts action, no Siri, no Spotlight
 
+## Caffeine, on the app's own screens
+
+Premium may count the caffeine in the user's coffee and tea, set a daily limit and file a cut-off reminder (roadmap
+1.5.4, `docs/superpowers/specs/2026-11-28-caffeine-design.md`). Nothing leaves the device for it, nothing is asked,
+and no framework, entitlement or usage key is added.
+
+Five limits hold:
+- **Three settings, and nothing per serving.** The limit and the two strengths (`Key.caffeine`) and the cut-off's
+  hour (`Key.caffeineCutoff`) are stored in the App Group. A serving's caffeine is worked out from its amount and
+  its drink when drawn, and stored nowhere
+- **Drawn in the app alone.** Home's line, History's line and rows, and the caffeine sheet. Never a notification's
+  text, a widget, the Lock Screen widget, the Live Activity, the watch, Siri, Control Center, the recap, the export
+  or anything handed to Apple's model for the insights
+- **The cut-off says no figure.** Its title and line are fixed and digit-free in every language and both bundles,
+  and the digit-free tests read them (*The lock screen is a public surface*, below)
+- **Apple Health stays Water only**, and the export keeps its four columns: caffeine follows from the drink
+- **The policy first.** `PRIVACY.md` and its page name the three settings and the cut-off before 1.5 goes on sale
+
 ## The lock screen is a public surface
 - Never put a water total, a goal, a serving size, a percentage, or **any digit** into a
   notification `title` or `body`. Compose a reminder only from the fixed, digit-free keys

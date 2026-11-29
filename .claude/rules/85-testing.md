@@ -40,7 +40,7 @@ Exact counts belong in `docs/AI_CONTEXT.md`, re-derived every pass — see *Coun
   `ExportUITests`, for a holder's export, and so do `AppearanceUITests`, for set C's card and library,
   and `LanguageUITests`, so a language chosen in its test never outlives it, and `DrinksUITests`, so no
   serving poured in its test outlives it, and `LiveActivityUITests`, so the switch it turns never outlives it,
-  and the theme census. No
+  and `CaffeineUITests`, for a holder's caffeine sheet and a free user's locked card, and the theme census. No
   other UI test passes it.
   `FreshStartTests` hands it to `WaterBuddyApp.freshStartManager(arguments:)` and clears the suite
   that makes — the one fixture here that is not UUID-named, because its fixed name is what is under
@@ -78,6 +78,10 @@ Exact counts belong in `docs/AI_CONTEXT.md`, re-derived every pass — see *Coun
   sets the theme through its setter in the fresh start's own suite. Alone it does nothing.
   `AppStoreScreenshotUITests.testCaptureThemeCensus`, the theme census, passes it, and no gate test does;
   `FreshStartTests` pins it (spec `2026-11-22-set-c-design.md` §3.9)
+- `-WaterBuddyCaffeineSeed` is DEBUG's caffeine seed, and acts only beside `-WaterBuddyFreshStart`: it sets
+  `WaterBuddyApp.caffeineSeed` and a cut-off at `Caffeine.suggestedCutoff` through their setters, in the fresh start's own
+  suite. Beside `-WaterBuddyPremiumHeld` it is a holder's settings; beside `-WaterBuddyPremium` alone, a lapsed holder's.
+  `CaffeineUITests` passes it and no other UI test does. `FreshStartTests` pins it (spec `2026-11-28-caffeine-design.md` §10)
 - `AppStoreScreenshotUITests.testBuildTheLivedInWeek` is the one capture that opens a device's own
   App Group: it builds the store set's week through History's sheet for the widgets and the watch, on
   the new phone `Tools/CapturePairScreenshots.sh setup` makes — the pair it deletes and makes again by
@@ -128,7 +132,7 @@ held to the same non-negotiables, adapted for `WristModel` in place of `DataMana
   `PremiumSetTests`, `PaywallOfferTests`, `PaywallScreenTests`, `MonthHistoryTests`,
   `MonthLayoutTests`, `MonthPatternsTests`, `WeekInsightsTests`, `InsightCopyTests`,
   `MonthRecapTests`, `StoreSampleTests`, `HealthPlanTests`, `ReminderScheduleTests`, `ServingsExportTests`,
-  `ExportSheetTests`, `LandingTests`, `RollingFigureTests`, `PremiumRimTests`, `AppThemeTests`, `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests`, `LiveWaterContentTests`. They are compile-time canaries for rule `43-concurrency`: fix the declaration they read rather than
+  `ExportSheetTests`, `LandingTests`, `RollingFigureTests`, `PremiumRimTests`, `AppThemeTests`, `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests`, `LiveWaterContentTests`, `CaffeineTests`. They are compile-time canaries for rule `43-concurrency`: fix the declaration they read rather than
   annotating the suite
 - `ReminderPlanTests` deliberately does not `import UserNotifications`. That is the canary proving
   the plan stayed pure (rule `80-notifications`)
@@ -244,7 +248,9 @@ the widget and see the schedule kept, and lapse an expired monthly to see the ro
 export, share to *Save to Files* and open the file. After a change to a theme, see it on Home, History,
 Settings, the paywall and the recap's image, on the placed widgets and on the watch, and read its table again.
 After a change to the Live Activity, turn it on, see the Lock Screen and the Dynamic Island follow a pour, an
-*Undo*, the goal, the theme and the language, and turn it off. After a change to the icons, set each from
+*Undo*, the goal, the theme and the language, and turn it off. After a change to caffeine, pour a coffee and a
+tea, see Home's and History's lines under and over the limit, change the strengths and the limit, and set the
+cut-off to the coming hour and see it arrive with its button. After a change to the icons, set each from
 Settings and see its light, dark and tinted forms on the Home
 Screen — from a TestFlight install too. After a change to the library, add a vessel, put it in the middle,
 and see the widget, Control Center, the reminder's button and the watch log it and draw its glyph. The same

@@ -39,6 +39,11 @@ it is the only thing the widget can read.
 - `Key.liveActivity` is absent until the user turns the Live Activity on, as `Key.healthEnabled` is: absent and
   `false` both mean off. Only the app reads or writes it; no snapshot, mirror, notification or activity content
   carries it
+- Caffeine's two keys carry meaning in their absence (spec `2026-11-28-caffeine-design.md` §4). `Key.caffeine` absent
+  is `Caffeine.standard` — 400 mg a day, coffee 40 and tea 20 mg per 100 ml — and holds a positional `[Int]` of three,
+  `[limit, coffee, tea]`, discarded whole on any anomaly, as `Key.reminderSchedule` is. `Key.caffeineCutoff` absent is
+  off; it holds the hour, and anything outside `10...20` reads as off. Only the app writes either. Every `DataManager`
+  reads both, so a widget tap files the cut-off the app set; no snapshot, mirror or activity content carries them
 - Set B's two keys carry meaning in their absence too: `Key.reminderSchedule` absent is the standard
   schedule — choosing *Standard schedule* removes it — and `Key.onlyWhenBehind` absent is off.
   `Key.reminderSchedule` is a positional `[Int]` of four — first, last, every, the quiet-weekday mask —

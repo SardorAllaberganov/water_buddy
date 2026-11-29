@@ -93,6 +93,9 @@ persist anything.
   slot `DataManager.usualSlot` is what every one-tap door logs
 - Home's pace line is the status's middle line, between the figure and the quiet line, for Premium
   alone — never inside the quiet line, which *Undo* replaces for eight seconds
+- Home's caffeine line sits under the pace line, and History's under its heading, for Premium on a day with caffeine.
+  Both read the manager's `caffeineToday` or `caffeine(onDay:)`, and a row's milligrams `manager.caffeine`'s
+  arithmetic — never a sum in a `body` (spec `2026-11-28-caffeine-design.md` §7)
 - History is one `List`, and everything on the screen is a row of it: the header, the week card,
   the strip and the servings — in Month mode the header, the switch, the month card, an opened day,
   the figures and the patterns — each with the list's own surfaces cleared. Nothing is fixed above
@@ -147,6 +150,12 @@ persist anything.
   on — from Settings' *Language* row, for everyone. It opens at half height and can go to full, the one sheet below
   full height, so a language added later costs Settings nothing; a tap on a language chooses it and closes the sheet
   (spec `2026-11-26-spanish-and-language-selector-design.md` §4)
+- The caffeine sheet is presented with `.sheet(item:)` bound to an optional `Caffeine`, from Settings' *Caffeine*
+  card, for Premium alone — the card opens the paywall for anyone else. Each change is written through the manager as
+  it is made; the sheet has no *Save*. Its menus — the limits, the strengths' steps, the cut-off's hours — are
+  `Caffeine`'s, as `ReminderPlan.Schedule`'s are, because validating the stored values needs them. A lapse clears the
+  selection, so the sheet closes, and a locked card with the cut-off on offers *Turn off the cut-off*
+  (spec `2026-11-28-caffeine-design.md` §6)
 - The export sheet is presented with `.sheet(item:)` bound to an optional `ServingsExport`, read once by the card's
   tap and handed to `ExportSheet` through `init`, for Premium alone — the card opens the paywall for anyone else.
   With no servings, or a failed read, the sheet does not open and the card says so. A lapse clears the selection, so
