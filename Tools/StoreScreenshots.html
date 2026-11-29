@@ -127,21 +127,23 @@ const COPY = {
 const SCENE = [
   // 1 · Home: the vessel and the Glass lifted out of a phone turned left, the Glass tapped.
   { kind: 'phone', shot: 0, src: '01-home', x: 300, y: 960, width: 440, rot: -7 },
-  { kind: 'cut', name: 'home.vessel', shot: 0, src: '01-home', rect: [199, 660, 920, 920], shape: 'circle', scale: 0.45, on: true, rot: 5 },
+  { kind: 'cut', name: 'home.vessel', shot: 0, src: '01-home', rect: [199, 568, 920, 920], shape: 'circle', scale: 0.45, on: true, rot: 5 },
   { kind: 'cut', name: 'home.streak', shot: 0, src: '01-home', rect: [964, 242, 282, 115], shape: 'capsule', scale: 0.5, on: true, dx: 40, dy: -10, rot: -3 },
   { kind: 'ripple', shot: 0, at: 'home.glass', r: 70 },
-  { kind: 'cut', name: 'home.glass', shot: 0, src: '01-home', rect: [520, 2133, 280, 280], shape: 'circle', scale: 0.5, on: true, dy: -26, rot: 7 },
+  { kind: 'cut', name: 'home.glass', shot: 0, src: '01-home', rect: [520, 2133, 280, 280], shape: 'circle', scale: 0.42, on: true, dy: -4, rot: 7 },
   { kind: 'note', shot: 0, x: 548, y: 1176, rot: -8, size: 40, text: 'one tap', arrow: { from: [-20, 26], to: 'home.glass', at: [62, -18], bend: [10, 26] } },
   // 2 · The Home Screen: the small widget and the week lifted out of a phone turned right (release 1.4.1).
   { kind: 'phone', shot: 1, src: '02-widgets', x: 360, y: 960, width: 420, rot: 5 },
   // A Home Screen widget's corner is rounder than the app's panes: 116 px on this capture, plus the 4 px margin.
   { kind: 'cut', name: 'widgets.small', shot: 1, src: '02-widgets', rect: [89, 930, 538, 538], radius: 120, scale: 0.46, on: true, dx: -40, dy: 70, rot: -6 },
   { kind: 'cut', name: 'widgets.week', shot: 1, src: '02-widgets', rect: [89, 278, 1142, 538], radius: 120, scale: 0.46, on: true, dx: -10, rot: -3 },
-  // 3 · The Lock Screen: the rectangle with its button and the ring lifted out of a phone turned left (1.4.1).
+  // 3 · The Lock Screen: the rectangle with its button and the ring lifted out of a phone turned left (1.4.1), and since
+  // 1.5 the Live Activity above them. iOS rounds the activity's own pane: 85 px on this capture, plus the 4 px margin.
   { kind: 'phone', shot: 2, src: '04-lock-screen', x: 300, y: 840, width: 420, rot: -6 },
+  { kind: 'cut', name: 'lock.activity', shot: 2, src: '04-lock-screen', rect: [38, 1889, 1244, 308], radius: 89, scale: 0.42, on: true, dy: -8, rot: 4 },
   // A Lock Screen widget draws no pane: each is cut round its content, the rectangle as tall as the ring.
   { kind: 'cut', name: 'lock.rectangle', shot: 2, src: '04-lock-screen', rect: [97, 2273, 537, 188], scale: 0.5, on: true, rot: 4 },
-  { kind: 'cut', name: 'lock.ring', shot: 2, src: '04-lock-screen', rect: [1007, 2273, 188, 188], shape: 'circle', scale: 0.5, on: true, dx: 20, rot: -5 },
+  { kind: 'cut', name: 'lock.ring', shot: 2, src: '04-lock-screen', rect: [1007, 2273, 188, 188], shape: 'circle', scale: 0.5, on: true, dx: 20, dy: 10, rot: -5 },
   // 4 · History: the week lifted out; one serving row floats free inside it (into Settings it lay over the phone).
   { kind: 'phone', shot: 3, src: '03-history', x: 360, y: 960, width: 420, rot: 5 },
   { kind: 'cut', name: 'week.card', shot: 3, src: '03-history', rect: [68, 657, 1184, 825], scale: 0.46, on: true, dx: -30, rot: -6 },
@@ -161,19 +163,19 @@ const SCENE = [
   { kind: 'cut', name: 'schedule.days', shot: 5, src: '11-schedule', rect: [80, 1140, 1160, 170], scale: 0.46, on: true, dx: 50, dy: 20, rot: 9 },
   { kind: 'note', shot: 5, x: 190, y: 1250, rot: -7, size: 36, text: 'Sundays off', arrow: { from: [-40, -30], to: 'schedule.days', at: [-230, 30], bend: [-30, -10] } },
   // 7 · Month, no phone: the calendar and its three figures afloat.
-  { kind: 'cut', name: 'month.calendar', shot: 6, src: '05-month', rect: [68, 657, 1184, 1212], scale: 0.5, x: 340, y: 735, rot: 2 },
-  { kind: 'cut', name: 'month.days', shot: 6, src: '05-month', rect: [68, 1910, 379, 222], scale: 0.5, x: 150, y: 1112, rot: -6 },
-  { kind: 'cut', name: 'month.streak', shot: 6, src: '05-month', rect: [471, 1910, 379, 222], scale: 0.5, x: 345, y: 1150, rot: 3 },
-  { kind: 'cut', name: 'month.litres', shot: 6, src: '05-month', rect: [874, 1910, 379, 222], scale: 0.5, x: 540, y: 1105, rot: -3 },
+  { kind: 'cut', name: 'month.calendar', shot: 6, src: '05-month', rect: [68, 722, 1184, 1212], scale: 0.5, x: 340, y: 735, rot: 2 },
+  { kind: 'cut', name: 'month.days', shot: 6, src: '05-month', rect: [68, 1975, 379, 222], scale: 0.5, x: 150, y: 1112, rot: -6 },
+  { kind: 'cut', name: 'month.streak', shot: 6, src: '05-month', rect: [471, 1975, 379, 222], scale: 0.5, x: 345, y: 1150, rot: 3 },
+  { kind: 'cut', name: 'month.litres', shot: 6, src: '05-month', rect: [874, 1975, 379, 222], scale: 0.5, x: 540, y: 1105, rot: -3 },
   { kind: 'note', shot: 6, x: 470, y: 1300, rot: -5, size: 36, text: 'a full ring: goal met', arrow: { from: [130, -30], to: 'month.calendar', at: [250, 250], bend: [30, 0] } },
   // 8 · Insights: the lead pane lifted out of the phone; Worth knowing floats on into Patterns.
   { kind: 'phone', shot: 7, src: '06-insights', x: 300, y: 1040, width: 400, rot: -6 },
-  { kind: 'cut', name: 'insights.lead', shot: 7, src: '06-insights', rect: [68, 813, 1184, 516], scale: 0.45, on: true, dx: 40, rot: 4 },
-  { kind: 'cut', name: 'insights.knowing', shot: 7, src: '06-insights', rect: [70, 1637, 1179, 223], scale: 0.45, on: true, away: [660, 470], rot: -3, flow: true },
+  { kind: 'cut', name: 'insights.lead', shot: 7, src: '06-insights', rect: [68, 878, 1184, 432], scale: 0.45, on: true, dx: 40, rot: 4 },
+  { kind: 'cut', name: 'insights.knowing', shot: 7, src: '06-insights', rect: [70, 1618, 1179, 223], scale: 0.45, on: true, away: [660, 470], rot: -3, flow: true },
   { kind: 'note', shot: 7, x: 430, y: 1250, rot: -6, size: 36, text: 'from your own figures', arrow: { from: [70, -30], to: 'insights.lead', at: [190, 98], bend: [60, 10] } },
   // 9 · Themes: the Appearance card, in Lagoon, lifted out of a phone turned right.
   { kind: 'phone', shot: 8, src: '13-themes', x: 360, y: 960, width: 400, rot: 6 },
-  { kind: 'cut', name: 'themes.card', shot: 8, src: '13-themes', rect: [71, 509, 1178, 835], scale: 0.46, on: true, dx: -40, rot: -6 },
+  { kind: 'cut', name: 'themes.card', shot: 8, src: '13-themes', rect: [71, 1138, 1178, 835], scale: 0.46, on: true, dx: -40, rot: -6 },
   { kind: 'note', shot: 8, x: 420, y: 1290, rot: -6, size: 36, text: 'an icon to match', arrow: { from: [-60, -30], to: 'themes.card', at: [40, 150], bend: [-30, -10] } },
   // 10 · The recap, no phone: the card turned, the button and the promise under it.
   { kind: 'cut', name: 'recap.card', shot: 9, src: '08-recap', rect: [70, 434, 1178, 1254], scale: 0.5, x: 330, y: 755, rot: -5 },
