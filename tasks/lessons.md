@@ -6580,3 +6580,90 @@ is never shown.
 day and its hour, of every kind. A test that moves a setting reads what was filed — the request's trigger — not only what was
 planned. A delivery walk sets up well before the hour and sends the app home; when it finds nothing, read the device's store
 before blaming the harness.
+
+## 2026-11-29 — `xcodebuild` can sit forever after a run whose test host failed
+
+**What happened.** Three times in release 1.5's gate and walk, `xcodebuild test` printed its last result line — once after an
+expected RED, once after `StoreKitSessionTests` hit its minute and the test host restarted (#158), once after a walk's failed
+assertion — and then wrote nothing more for nine minutes and more, holding the shell. The results were already in the log;
+the process was waiting on nothing that would come.
+
+**The rule:** when a run's log has stopped moving past its last `Executed` or `Test run with` line, read the result from the log,
+then stop that one process by its own pid — `SIGINT`, then `SIGTERM` — never `pkill xcodebuild`, which reaches other sessions'
+runs. Check the log's modification time before calling a run hung; a long launch test, run once for each of 32 appearance
+configurations, is slow, not stuck.
+
+## 2026-11-29 — A walk in Release takes the unit-test target out of its copy's scheme
+
+**What happened.** The upgrade walk ran 1.4.2's and 1.5's Release builds through a temporary UI test. `xcodebuild test
+-configuration Release` built every test target in the scheme's Test action, and `WaterBuddyTests` failed to build: its
+`@testable import` needs testability, which Release does not enable. Turning `ENABLE_TESTABILITY` on would have changed the
+very binary the walk meant to prove.
+
+**The rule:** in the walk's scratchpad copy only, remove the `WaterBuddyTests` `TestableReference` from `WaterBuddy.xcscheme`
+and leave the build settings alone. The repository's schemes never change for a walk.
+
+## 2026-11-29 — XCUITest counts only the rows History has drawn
+
+**What happened.** The upgrade walk counted History's water rows before and after pouring a coffee: 3, then 2. The store held
+all four rows, the three 1.4.2 servings unchanged by id, amount and time, and Home read 1,150 ml. History is a lazy `List`; with
+four servings, one water row sat below the fold and was not in the accessibility tree at all.
+
+**The rule:** a test that counts a list's rows either keeps the count inside one screen or scrolls each row into view. A
+walk proving data survives reads the store — `sqlite3` on the simulator's own App Group container — and the figure Home draws,
+never a count of a lazy list.
+
+## 2026-11-29 — The deny list names `chmod`, and auto mode guards the outward steps
+
+**What happened.** A gate script written to the scratchpad and made executable was refused twice: `Bash(chmod:*)` is on the
+project's deny list, and a deny rule holds even after the owner says "allowed". Run as `zsh script.sh` it needed no `chmod` and
+ran. Later the upload of build 10 was refused by auto mode's classifier as an outward action; the owner ran the same command
+with `!`, and it succeeded. Their `!` push of the website, by contrast, never reached GitHub, and the clone still read
+`ahead 1`.
+
+**The rule:** run a scratchpad script through its interpreter and never `chmod` it. Hand an upload, a push or any other
+outward command to the owner as one `!` line, ready to paste. After any push, whoever ran it, read the remote with
+`git ls-remote` and the live page by its hash before calling it published.
+
+## 2026-11-29 — A capture pair can lose its app; read the device before trusting it
+
+**What happened.** Shot 3 was planned on *WaterBuddy Store iPhone*, kept since 2026-11-21 for its Lock Screen, which a person
+had arranged. Booted, its Home Screen held no WaterBuddy (`simctl listapps` named none), and the arranged Lock Screen had gone
+with it. The plan, a test that logged today's water and turned the Live Activity on, would have failed at its first launch.
+
+**The rule:** before a capture reuses a device, take its picture and list its apps. A device kept "for re-shoots" holds
+nothing it is not seen to hold.
+
+## 2026-11-29 — XCUITest can arrange the Lock Screen, by coordinates through springboard
+
+**What happened.** `CapturePairScreenshots.sh` says XCUITest cannot place a widget, a control or a complication, so a person
+arranges each surface in DeviceHub. Asked to do it alone, a capture-only test became a remote control. It read one command at a
+time from a scratchpad file (tap, hold, drag, type, lock), ran it as an `XCUICoordinate` on springboard, and saved a screenshot
+after each step. Through it the Lock Screen was arranged as on 2026-11-21: touch and hold, *Customize*, the *Color* style,
+WaterBuddy's line, its rectangle and ring, the flashlight swapped for *Log Water* found by *Search Controls*, *Done*. iOS 27.0,
+about 25 commands. `pressLockButton`, a private selector, locked and woke the phone, and springboard's *Allow* answered iOS's
+question under the first Live Activity.
+
+**The rule:** a surface only springboard draws can still be driven: coordinate taps on springboard, with a screenshot read
+after every step. Never tap an app's own button there (a widget's +, the activity's Glass, *Log Water*): each logs a serving.
+
+## 2026-11-29 — A lifted cut-out moved further than it grew shows its original
+
+**What happened.** Shot 3's `lock.activity` was lifted at 0.42 off a phone drawn at 0.318, and set `dy: -24`. The original
+activity's lower edge showed under the copy as a dark band: the copy grew about 16 CSS px each way, and it moved 24. At
+`dy: -8` with a turn of 4° it covered its original, and the ring below it moved 10 px lower so the two did not touch.
+
+**The rule:** a cut-out marked `on` may move off its place by less than it grows, half its height times the difference of the
+scales, less what its own turn lifts at its ends. Read the crop at full size after each change; a thumbnail hides the band.
+
+## 2026-11-29 — Screenshots go up through Connect's own API, from a file input the page did not have
+
+**What happened.** Connect's own wells replace their file input after every upload, and order follows the upload. Instead, a
+file input made in the page by script took the files through `file_upload`, under 10 MB a call. They were checked in the
+page against the files on disk by SHA-256. Each set was then emptied and refilled through `/iris/v1`: `DELETE` each old
+screenshot (a set holds ten, so it cannot fill first), `POST` a reservation, `PUT` its bytes to the upload operation's URL,
+`PATCH` `uploaded` with the file's MD5, then `PATCH` the set's order. All twenty read back *COMPLETE*, in order, with their MD5s.
+
+**The rule:** for a set of store assets, prefer the API from the signed-in page. Order and checksum are then exact, and every
+asset is read back by state and checksum before *Add for Review*. Write first a harmless call that changes nothing, such as
+re-sending a set's current order, to prove writes are accepted.

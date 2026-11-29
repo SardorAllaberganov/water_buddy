@@ -15,7 +15,7 @@
 > | `WaterBuddyWatchTests/` | **LIVE** — swift-testing, watch side |
 > | `Entitlements/` | the App Group entitlement, one file per signed target (four signed targets); the app's alone also carries `com.apple.developer.healthkit` (2026-10-30, with Apple Health), so its file is no longer byte-identical to the other three |
 > | `Tools/` | standalone scripts and pages, in **no** build target — the icon generator, the screenshot harness, the two pages for the owner's user site — the privacy policy and the support page (`Support.html`, the *Support URL*) — and the product page header's page with, since 1.4.1, its looping video's renderer and encoder (`RenderHeaderVideo.py`, `EncodeHeaderVideo.swift`) |
-> | `AppStore/` | the current version's store page, in no target, and nothing older (the owner's ruling, 2026-11-06, when `AppStore/1.4/` and `Screenshots/` became one folder): `README.md`'s *App Store Connect* text one file per field, and `screenshots/` — the raw captures in `captures/`, the framed upload set in `iPhone-6.9/` and the same ten scaled to 1206 × 2622 in `iPhone-6.3/` — the iPhone well App Store Connect requires since it was read on 2026-11-13, which refuses a 6.9″ shot — the watch shot and the header (the still and, since 1.4.1, its looping video, `1-one-tap.mp4`); `README.md` stays the master of the text. Since 2026-11-23 it also holds the Spanish (Mexico) page, `es-MX/`, which went up with 1.4.2, set C's version, live since its release by hand on 2026-11-26 at 22:26 (`README.md` §6), and the keyword research by date in `research/`. Since 2026-11-27, on `feature/spanish`, the folder is 1.4.3 (9)'s — Spanish's version: the language and Siri lines in four listings, What's New and the review notes; build 9 uploaded on 2026-11-27 and its version page filled in App Store Connect, on TestFlight for the owner's checks and not submitted, on their word (spec `docs/superpowers/specs/2026-11-26-spanish-and-language-selector-design.md` §6.8). The coverage run writes its census under the ignored `build/census/` |
+> | `AppStore/` | the current version's store page, in no target, and nothing older (the owner's ruling, 2026-11-06, when `AppStore/1.4/` and `Screenshots/` became one folder): `README.md`'s *App Store Connect* text one file per field, and `screenshots/` — the raw captures in `captures/`, the framed upload set in `iPhone-6.9/` and the same ten scaled to 1206 × 2622 in `iPhone-6.3/` — the iPhone well App Store Connect requires since it was read on 2026-11-13, which refuses a 6.9″ shot — the watch shot and the header (the still and, since 1.4.1, its looping video, `1-one-tap.mp4`); `README.md` stays the master of the text. Since 2026-11-23 it also holds the Spanish (Mexico) page, `es-MX/`, which went up with 1.4.2, set C's version, live since its release by hand on 2026-11-26 at 22:26 (`README.md` §6), and the keyword research by date in `research/`. Since 2026-11-29, on `release/1.5`, the folder is 1.5 (10)'s. 1.4.3 (9), Spanish's version, was never submitted and is folded in on the owner's "marry them and after it send for review": Spanish, other drinks, the Live Activity and caffeine in one version. It carries new keywords and descriptions in four listings, What's New, the review notes and every app screen taken again, with the Live Activity in shot 3. Build 10 was uploaded and attached, and the version was submitted for review on 2026-11-29 at 14:02: *Waiting for Review*, to be released by hand after the owner's TestFlight checks (spec `docs/superpowers/specs/2026-11-29-release-1-5-design.md`). The coverage run writes its census under the ignored `build/census/` |
 >
 > **Every shipping bundle also carries its own `PrivacyInfo.xcprivacy`** — four of them, byte-identical,
 > one beside each target's sources. `UserDefaults` is a required-reason API, and since 1 May 2024 an
@@ -415,7 +415,7 @@ something to record.
   (`HomeView.openingLevel`, `waterWait`); a tab turn and a return come whole. The rim stays Premium's; the rest reaches free screens too
   (`docs/superpowers/specs/2026-11-01-premium-look-design.md`; rule `60-design-system`, committed in `aa2f7ce`)
 - **Set C: a theme is a stored choice and a measured palette; the vessels are one library** (roadmap 1.4.5,
-  1.4.8; spec `2026-11-22-set-c-design.md`; built 2026-11-25, on `main` since `7adf2f1`, not yet released). `AppTheme` is stored like the language —
+  1.4.8; spec `2026-11-22-set-c-design.md`; built 2026-11-25, on `main` since `7adf2f1`, released in 1.4.2 on 2026-11-26). `AppTheme` is stored like the language —
   `Key.theme`, absent for Aurora — read by the widget's snapshot and sent to the watch; every root that draws
   the aurora injects it, and views draw the environment's `aurora`. Each theme is five colours and the values
   measured on its renders; water keeps `Aurora.classic` in every theme. `Key.vessels` holds Home's three and up
@@ -425,7 +425,7 @@ something to record.
   and the standard vessels stay free
 - **The Live Activity: the app's to move, the extension's to draw** (roadmap 1.5.2; spec
   `2026-11-27-live-activity-design.md`; built 2026-11-27, committed on `feature/live-activity` as `005d4ca`–`d0fb112` and
-  pushed, not yet released). Settings' *Live
+  pushed; in 1.5 (10), submitted for review on 2026-11-29). Settings' *Live
   Activity* switch, `Key.liveActivity`, free and absent for off, iOS 18 and later. `LiveWater`, app-only and the one app
   file importing ActivityKit, starts the one activity in the foreground, updates it on every change the app's process makes —
   it watches the manager through Observation — and ends it when the switch goes off; the pure `LiveWaterPlan` decides each
@@ -434,7 +434,7 @@ something to record.
   `logTheGlassInTheBackground()`; the extension's twin of the intent never runs. No push type, no server: a widget's pour
   reaches it the next time the app runs
 - **Caffeine: worked out from the drinks, a limit, and a second kind of reminder** (roadmap 1.5.4; spec
-  `2026-11-28-caffeine-design.md`; built 2026-11-28 on `feature/caffeine`, not committed). `Caffeine`, pure, in
+  `2026-11-28-caffeine-design.md`; built 2026-11-28 on `feature/caffeine`, committed as `eaff83f`; in 1.5 (10), submitted for review on 2026-11-29). `Caffeine`, pure, in
   `DataManager.swift`: a serving's milligrams from its amount and drink — coffee 40 and tea 20 per 100 ml unless the user set
   their own — summed per day when drawn, never stored; `Key.caffeine` holds the limit and strengths, absent for the standard
   ones. The cut-off is `ReminderPlan.Slot.Kind.caffeineCutoff`, one a day at `Key.caffeineCutoff`'s hour, in the one plan under

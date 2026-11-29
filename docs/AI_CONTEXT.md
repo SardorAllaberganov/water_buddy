@@ -4,6 +4,17 @@ Orientation for anyone (human or model) picking this repo up cold.
 Authority order is unchanged: **DocC on the type you are changing** → `.claude/rules/` →
 `CLAUDE.md` → this file. This document records *where the work stands*, never what the rules say.
 
+**Last updated:** 2026-11-29, 14:20 (hundred-and-forty-third pass: release 1.5 (10), on the owner's `/start_task` choice
+*Prepare release 1.5 (10)* and their "marry them and after it send for review". 1.4.3 (9) is folded in. The release was
+prepared, gated, uploaded, published and submitted on `release/1.5` from `eb2c8bc`; staged, not committed). What it checked
+and wrote, every figure printed:
+- 170 `.swift` files in the seven targets; **1293** phone `@Test`, 77 watch, **93** UI `func test`;
+- *Current state*'s new headline: the fold, the store's text, the seed, the gate, the walk, the archive, the upload, the
+  pages, the version page, the screenshots and the submission, and what is left;
+- `CLAUDE.md`: the `AppStore/` row is 1.5's; set C released, the Live Activity and caffeine in the submitted 1.5.
+  `docs/ROADMAP.md`: 1.5's note. `AppStore/README.md` §1 and §3, and `README.md`'s status. `tasks/lessons.md`: eight
+  entries. `HISTORY.md`: a checkpoint. The release spec's §6: a dated note.
+
 **Last updated:** 2026-11-28, 13:03 (hundred-and-forty-second pass — caffeine, roadmap 1.5.4, on the owner's "go next" —
 *Caffeine (Recommended)*, over a fifth language — and, on its spec, "Approve as is": built test-first, walked, gated; on
 `feature/caffeine` from `d0fb112`; staged, not committed). What it checked and wrote, every figure printed:
@@ -3225,6 +3236,51 @@ on 2026-09-01, as part of the watchOS plan's final documentation task (owner edi
 issue #15.
 
 ## Current state
+
+**Release 1.5 (10): submitted for review on 2026-11-29 at 14:02:33, *Waiting for Review*, release manual; on
+`release/1.5` from `eb2c8bc`, staged, not committed.** This follows the owner's `/start_task` choice *Prepare release 1.5
+(10)*. 1.4.3 (9), Spanish's version, was uploaded on 2026-11-27 and never submitted, and is folded in on their "marry
+them and after it send for review". Its page was renamed 1.5 and given build 10: Spanish, other drinks, the Live Activity
+and caffeine in one review. Spec `docs/superpowers/specs/2026-11-29-release-1-5-design.md`; caffeine was committed before
+it, as `eaff83f`–`eb2c8bc`.
+- **The version:** `MARKETING_VERSION = 1.5` and `CURRENT_PROJECT_VERSION = 10`, 14 sites each.
+- **The store's text in four listings**, research first (`AppStore/research/2026-11-29/`):
+  - the keywords swap `habit`, `streak` and `balance` for `caffeine`, `coffee` and `tea`, and Russian takes the genitive
+    «кофеина»;
+  - What's New leads with the three features;
+  - each description gains a line for drinks, the Live Activity and caffeine;
+  - the review notes say how to reach each feature;
+  - `Tools/Support.html` gains four answers. Every field was counted by `VerifyListing.sh`, whose one remark is #233.
+- **The seed:** `StoreSample`'s today holds a coffee at 9:15 and a tea at 13:30, logged through
+  `addLog(amount:at:drink:)`, so the store set shows the drinks; two tests, 1291 → 1293.
+- **The gate**, on an export of the staged index (tree `a247d464`) against a clean build of a `HEAD` export, pinned by UDID:
+  - warnings unchanged by file and message: the app 15, the phone widget 14, the watch 2, the watch widget 14;
+  - phone unit tests: 1293 in 141 suites passed;
+  - UI: 88 methods each on iOS 27.0 and 18.6, all passed but one guarded skip each;
+  - watch unit tests: 77;
+  - both widget schemes built.
+- **The upgrade walk**, Release over Release, on *WaterBuddy Upgrade 27*: 1.4.2's three servings survived 1.5's migration
+  unchanged and took a coffee after. The walk's own count of History's rows read 2 of 3, because a lazy list draws only the
+  rows on screen; the store and Home were read instead (`tasks/lessons.md`).
+- **The archive:** 1.5 (10) on all four bundles, the App Group on four and HealthKit on the app, one manifest hash,
+  `NSSupportsLiveActivities`, both Health keys, four alternate icons, `es-419` in every bundle, no capture-only symbol.
+  Uploaded by the owner at 09:20.
+- **The pages:** the policy (*28 November*) and the support page (*29 November*) pushed as `cc2a0b0`; both live pages equal
+  their files byte for byte.
+- **The version page:** in four languages, each field equals its file by SHA-256; the notes too; build 10 attached.
+- **The screenshots** (`AppStore/README.md` §3):
+  - the app's screens taken again at 13:48;
+  - shot 3 on a new pair, with the Live Activity, arranged through a capture-only remote-control UI test because the old
+    pair had lost WaterBuddy;
+  - eight cut-outs measured again, `lock.activity` added, and shot 1's Glass lifted smaller;
+  - all twenty read by eye, then uploaded through `/iris/v1` and read back *COMPLETE*, in order, with their MD5s.
+- **Left:**
+  - the owner's checks from TestFlight before *Release* (`AppStore/README.md` §1, step 11);
+  - the Russian «Эфир активности», which may not be iOS's own term (spec D13);
+  - Connect's age-rating banner, whose new answers are due by 15 January 2027;
+  - `/commit`, the push and `main`.
+  - Not staged, and not this pass's: `.claude/settings.json`; the two watch schemes, each missing a `BlueprintName`; and
+    three string catalogues in Xcode's own format, their colons spaced and some keys marked `extractionState: stale`.
 
 **Caffeine, roadmap 1.5.4: built, walked and gated on `feature/caffeine`; staged, not committed** (2026-11-28, from the
 owner's "go next" — *Caffeine (Recommended)*, over a fifth language — and, on the spec, "Approve as is"; spec

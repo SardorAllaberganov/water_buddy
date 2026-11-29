@@ -17007,3 +17007,93 @@ file. The owner's six unstaged files are left as they were.
   its category and its action read back from the simulator's own notification store. Not run here: a device — the cut-off on a
   locked phone and on Apple Watch, its button drawn and pressed, the Notification Summary, VoiceOver (#247); the other four
   themes' and iOS 18.6's contrast, by measurement.
+
+## [2026-11-29] — Release 1.5 (10): other drinks, the Live Activity and caffeine, with 1.4.3 folded in; submitted
+
+### What happened
+
+The owner ran `/start_task` and chose *Prepare release 1.5 (10)*. They chose the Live Activity in shot 3, and keywords
+researched and changed where the research won. Reading the spec, they asked whether the unsubmitted 1.4.3 could be merged
+into 1.5, then said "OK in that case marry them and after it send for review".
+- **The fold:** 1.4.3 (9) was uploaded and its page filled on 2026-11-27, but never submitted. Its version page was renamed
+  **1.5** and given **build 10**: Latin American Spanish, other drinks, the Live Activity and caffeine in one review. The three
+  feature specs' R7 carry a dated note.
+- **The version:** `MARKETING_VERSION = 1.5`, `CURRENT_PROJECT_VERSION = 10`, 14 sites each.
+- **The store's text,** after keyword research in four stores (`AppStore/research/2026-11-29/`):
+  - `habit`, `streak` and `balance` out, for `caffeine`, `coffee` and `tea`, and in Russian «кофе» and «кофеина»;
+  - What's New in four languages, the features first, and in es-MX Spanish first;
+  - each description gains its drinks, Live Activity and caffeine line, *What you drink, and nothing else*, and the Live
+    Activity among the requirements;
+  - the review notes say how to reach each feature, with caffeine on the Premium list;
+  - `Tools/Support.html` gains four answers and its fixes.
+- **The seed:** `StoreSample`'s today pours a coffee at 9:15 and a tea at 13:30, logged through `addLog(amount:at:drink:)` by
+  the fresh start; `StoreSampleTests` gains two tests, and `FreshStartTests` checks the drinks reach the store.
+- **The gate**, and a walk of 1.5's Release build installed over 1.4.2's.
+- **The archive**, read; **the upload**, run by the owner with `!` at 09:20 after auto mode refused it as an outward step.
+- **The policy and the support page:** in a scratchpad clone of the owner's site, pushed by the owner as `7002c42..cc2a0b0`;
+  their first push had not reached GitHub, which `git ls-remote` showed.
+- **The version page:** each language's keywords, What's New and description, and the review notes, set with
+  `execCommand('insertText')` and saved; build 10 attached; *Manually release this version* kept.
+- **The screenshots** (`AppStore/README.md` §3):
+  - shot 3 at 11:57, after AvtoLog's session said "done" at 11:27. The old pair's phone had lost WaterBuddy and its arranged
+    Lock Screen, so a new pair was made by `setup`'s steps, from a scratch copy of the staged tree, never `shutdown all`;
+  - the lived-in week, then a capture-only test turning the Live Activity on and answering *Allow*;
+  - on the owner's "do it by yourself", the Lock Screen arranged through a capture-only remote-control UI test driving
+    springboard by coordinates, as on 2026-11-21: Color, blue; WaterBuddy's line; the rectangle and ring; *Log Water*;
+  - the app's screens at 13:48–13:52, by `CaptureScreenshots.sh`'s steps with only the pair's phone shut down;
+  - eight cut-outs measured again (`home.vessel`, the month's four, Insights' two, `themes.card`), `lock.activity` added
+    and the ring lowered, the Glass lifted at 0.42 to clear the drinks row; framed, scaled to 6.3″, verified;
+  - both iPhone wells emptied and refilled through Connect's `/iris/v1` from the signed-in page; the watch's shot kept.
+- ***Submit for Review* at 14:02:33: *Waiting for Review*,** release manual.
+
+### The rulings
+
+- The owner's: the fold of 1.4.3 into 1.5; the Live Activity in shot 3; keywords changed where the research won; "allowed do
+  it now" for the gate script; "start on Connect now"; "OK, submit the screenshots and send for the review"; "Wait until
+  ~2:30 PM" over submitting with 1.4.2's screenshots; "I'll arrange it" for shot 3, then "do it by yourself".
+- Mine, stated in the spec and its notes:
+  - the upload ran before the version page was filled, against §11's order, because the owner ran it then;
+  - each description keeps its opening, which is above the fold, and loses the reminder-text sentence;
+  - the Russian «Эфир активности» is kept and flagged as maybe not iOS's own term (D13);
+  - *Send for review* means the policy and the page, the upload, the fields and *Submit*, with release manual (D14).
+- Connect's age-rating banner, which asks for new answers on location sharing and dating, was not answered: it says they are
+  not required until 15 January 2027 unless other answers in that section change, and the submission did not ask for them.
+- Heavy runs were held while AvtoLog's and Roadster Drive's sessions ran their gates, on their request; iOS 18.6 was left
+  to them.
+
+### Files touched
+
+`WaterBuddy.xcodeproj/project.pbxproj`; `WaterBuddy/StoreSample.swift`, `WaterBuddy/WaterBuddyApp.swift`,
+`WaterBuddyTests/StoreSampleTests.swift`, `WaterBuddyTests/WelcomeTests.swift`; `Tools/Support.html`,
+`Tools/StoreScreenshots.html`; `AppStore/README.md`, `AppStore/review-notes.txt`, the four listings' `keywords.txt`,
+`whats-new.txt` and `description.txt`, `AppStore/research/2026-11-29/`; the app's captures in
+`AppStore/screenshots/captures/iPhone-6.9/` and `04-lock-screen.png`; both upload sets, `iPhone-6.9/` and `iPhone-6.3/`;
+`README.md`, `CLAUDE.md`, `docs/AI_CONTEXT.md`, `docs/ROADMAP.md`, the release spec and the three feature specs,
+`tasks/lessons.md` and this file. In the ignored `build/release-1.5/`: the archive, its export settings and logs. Outside
+the repository: the owner's site, `waterbuddy/privacy/` and `waterbuddy/support/`.
+
+### Verification
+
+- The gate on an export of the staged index (tree `a247d464`) against a clean build of a `HEAD` export, pinned by UDID:
+  - warnings by file and message unchanged, the app 15, the phone widget 14, the watch 2, the watch widget 14;
+  - phone unit tests: 1293 in 141 suites passed;
+  - UI: 88 methods each on iOS 27.0 and 18.6, all passed but one guarded skip each;
+  - watch unit tests: 77 passed;
+  - both widget schemes built.
+- The upgrade walk on *WaterBuddy Upgrade 27*: 1.4.2's three servings kept unchanged and a coffee logged after, read in
+  the store and on Home (57 %, 1,150 of 2,000 ml). The walk's own last count of History's rows read 2 where the store held
+  3, because the list is lazy, and was not weakened.
+- The archive: 1.5 (10) on four bundles, its entitlements, one manifest hash, `NSSupportsLiveActivities`, both Health keys,
+  four alternate icons, `es-419` everywhere, no capture-only symbol, 14 warning messages all known.
+- The live pages, each equal byte for byte to its file.
+- Connect's API: each field in four languages equal to its file by SHA-256, and the notes too; build 10 `VALID`.
+- The capture: `testCaptureAppStoreScreenshots` and `testCaptureThemesShot` passed; the lived-in week and the
+  Live Activity's capture test passed.
+- The screenshots: `VerifyScreenshots.sh` printed *35 file(s) checked — all acceptable*; all twenty read by eye.
+- Every upload checked against its file by SHA-256 in the page first, then read back from Connect *COMPLETE*, in order,
+  with its MD5 and size.
+- The version: `WAITING_FOR_REVIEW`, `MANUAL`, and its review submission *Waiting for Review*, submitted
+  `2026-11-29T09:02:33Z`.
+
+Not done: the owner's checks of build 10 from TestFlight (`AppStore/README.md` §1, step 11) and *Release*, both the owner's;
+`/commit`, the push and `main`.

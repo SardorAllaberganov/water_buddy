@@ -660,6 +660,11 @@ whole hour from 10:00 to 20:00, riding on *Smart reminders*, with *Log a Glass*;
 nothing about caffeine outside the app's screens. It ships as 1.5 (10), with Other drinks and the Live
 Activity.)*
 
+*(2026-11-29: **release 1.5 (10) submitted** at 14:02, *Waiting for Review*, to be released by hand. It carries
+1.5.1, 1.5.2 and 1.5.4, and 1.4.3's Latin American Spanish, 1.5.3's first language: 1.4.3 (9) was never submitted, and
+on the owner's "marry them and after it send for review" it was folded in. Spec
+`docs/superpowers/specs/2026-11-29-release-1-5-design.md`.)*
+
 ## 7. Release 2.0 — your data everywhere
 
 | # | Item | Free / Premium | Size |
