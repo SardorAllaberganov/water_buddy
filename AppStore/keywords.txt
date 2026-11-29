@@ -1,1 +1,1 @@
-drink,hydration,intake,watch,daily,diary,log,fluid,habit,h2o,goal,streak,bottle,counter,balance,cup
+drink,hydration,intake,watch,daily,diary,log,fluid,caffeine,coffee,tea,h2o,goal,bottle,counter,cup

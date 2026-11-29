@@ -1,7 +1,7 @@
-# WaterBuddy 1.4.3 (build 9) — the App Store upload
+# WaterBuddy 1.5 (build 10) — the App Store upload
 
-Everything the 1.4.3 version page asks for, in one place: the text, one file per field and per language, and
-every screenshot. This folder holds **the current version only** (the owner's ruling, 2026-11-06). **The main
+Everything the 1.5 version page asks for, in one place: the text, one file per field and per language, and every
+screenshot. This folder holds **the current version only** (the owner's ruling, 2026-11-06). **The main
 `README.md` stays the master copy of the en-US text** — change both, or neither. `en-GB/`, `ru/` and `es-MX/` are
 their own: English (U.K.) is en-US's text word for word but for its keywords and its name, and Russian and Spanish
 (Mexico) are written for their own searches. After any change to any field, run `bash Tools/VerifyListing.sh`: it
@@ -9,49 +9,50 @@ counts every field in every language, checks the keyword rules, and compares en-
 en-US.
 
 Each `.txt` file is exactly what goes in its field: open it, select all, copy, paste. The files end without a
-newline, so the paste is exact. Every count below is the one `VerifyListing.sh` printed on 2026-11-27.
+newline, so the paste is exact. Every count below is the one `VerifyListing.sh` printed on 2026-11-29.
 
 The search research the words come from is in [`research/2026-11-20/`](research/2026-11-20) — the report, the
-terms tried, and the ranks read in the US, Russian and Uzbek stores — and, for Spanish (Mexico), in
-[`research/2026-11-23/`](research/2026-11-23).
+terms tried, and the ranks read in the US, Russian and Uzbek stores — for Spanish (Mexico) in
+[`research/2026-11-23/`](research/2026-11-23), and for 1.5's caffeine and coffee words in
+[`research/2026-11-29/`](research/2026-11-29).
 
-## 1. Before you submit — in order, and yours
+## 1. To review — in order
 
-1.4.2 (8) is live since 2026-11-26: approved at 21:47 and released by hand at 22:26. How its upload and submission
-went is in this file's history in git. 1.4.3 is Spanish's version
-(`docs/superpowers/specs/2026-11-26-spanish-and-language-selector-design.md` §5 and §6.8): Latin American Spanish in
-the app, its widgets, reminders, Siri and the Watch, and Settings' *Language* as one row that opens a sheet. It changes
-no product, screenshot, name, subtitle, keyword or promotional text.
+1.4.2 (8) is live since 2026-11-26. 1.4.3 (9), Spanish's version, was uploaded and its page filled on 2026-11-27 but never
+submitted; on the owner's "marry them and after it send for review" (2026-11-29) it is **folded into 1.5**
+(`docs/superpowers/specs/2026-11-29-release-1-5-design.md`): Latin American Spanish and the language sheet, other drinks,
+the Live Activity and caffeine, in one version and one review. 1.4.3's version page is renamed 1.5, so no new version is
+made. How 1.4.3's upload and page went is in this file's history in git.
 
-1. **Upload build 9**, on your word: the archive in `build/release-1.4.3/`, with 1.4.2's export settings.
-2. **Publish the policy again.** 1.4.3 names Spanish among the app's languages (`2f2da53`): publish
-   `Tools/PrivacyPolicy.html` as `waterbuddy/privacy/index.html` in the `SardorAllaberganov.github.io` repository,
-   then check that `https://sardorallaberganov.github.io/waterbuddy/privacy/` reads *Last updated 26 November 2026*
-   and *English, Russian, Uzbek or Spanish*. On 2026-11-27 the live page still read 25 November's, without Spanish.
-   The policy promises it changes before or with the app.
-3. **A new version.** 1.4.2 is live, so Connect offers **+ Version**: make **1.4.3**. Connect copies 1.4.2's text,
-   header and screenshots into it.
-4. **The version page, language by language** (the language menu at the top right): Description and What's New,
-   from section 2 and, for Spanish (Mexico), section 6. Promotional Text, Keywords and Support URL stay as copied.
-5. **The screenshots** — section 3: nothing to upload; check that each well still holds its set.
-6. **Build 9** — *1.4.3 (9)*, once Connect has processed it.
+1. **Publish the policy and the support page.** `Tools/PrivacyPolicy.html` as `waterbuddy/privacy/index.html` and
+   `Tools/Support.html` as `waterbuddy/support/index.html` in the `SardorAllaberganov.github.io` repository; then check
+   that the policy reads *Last updated 28 November 2026* and the support page *Last updated 29 November 2026*. The policy
+   promises it changes before or with the app.
+2. **Upload build 10**: the archive in `build/release-1.5/`, with 1.4.3's export settings.
+3. **The version page.** In the sidebar, 1.4.3 (*Prepare for Submission*): its version number becomes **1.5**.
+4. **Language by language** (the menu at the top right): Description, What's New and **Keywords** — all three change —
+   from section 2 and, for Spanish (Mexico), section 6. Promotional Text and Support URL stay as they are.
+5. **The screenshots** — section 3: both iPhone wells take the new ten; the watch well keeps its one.
+6. **Build 10** — *1.5 (10)* in place of *1.4.3 (9)*, once Connect has processed it.
 7. **The three purchases** read *Approved*, as they have since 1.4.
-8. **App Review notes** — [`review-notes.txt`](review-notes.txt), which now opens with 1.4.3's Spanish.
-9. **Manually release this version**, so step 11 comes before the release.
-10. **Submit for Review**, on your word.
-11. **On your iPhone and Apple Watch, from TestFlight, before the release:** the app in Spanish; the Lock Screen
-    widgets; the watch following the phone's *Español*, and its three faces; and Siri in Spanish — *"Registra agua en
-    WaterBuddy"* with Siri set to Spanish (the spec's R3). The simulators could not show these
-    (`docs/AI_CONTEXT.md`, *Current state*). If Siri does not answer in Spanish, the description's Siri lines change
-    before the release.
+8. **App Review notes** — [`review-notes.txt`](review-notes.txt), which now opens with 1.5's Spanish and its three
+   features.
+9. **Manually release this version**, kept, so step 11 comes before the release.
+10. **Submit for Review.** If Connect asks the new age-rating questions (#234), answer on 1.4's facts: no medical or
+    treatment advice.
+11. **On your iPhone and Apple Watch, from TestFlight, before you press *Release*:** build 10 over build 9 — your history
+    kept across the upgrade; the app in Spanish, the Lock Screen widgets, the watch following the phone's *Español* and its
+    three faces, and Siri in Spanish (*"Registra agua en WaterBuddy"*) — if Siri does not answer in Spanish, the
+    descriptions' Siri lines change before the release; a coffee from Home; the Live Activity — its button, on a locked
+    phone, in StandBy and the Smart Stack, iOS's *Allow*, and past midnight; the caffeine cut-off on a locked phone and on
+    the Watch, with *Log a Glass*; VoiceOver reading a drink.
 
-*(2026-11-27, on your "do all of it except sending it to review for now only testflight the end point, i need to test it out
-first": step 1 at 02:19–02:23, *Upload succeeded*; step 2 as `7002c42` on your site, live at 02:34 and byte for byte
-`Tools/PrivacyPolicy.html`; step 3 in your Chrome, Connect copying 1.4.2's text, header, screenshots and *Manually release*;
-step 4, the four languages' Description and What's New and the review notes, typed in and read back from Connect's API, each
-equal to its file by SHA-256, with the promotional text and keywords as copied also equal to theirs; step 6, build 9 attached
-once Connect had processed it (02:35), *In beta testing* for the internal group; steps 7 and 9 as copied. **Step 10 is not done,
-on your word**: the end point is TestFlight, for step 11.)*
+*(2026-11-29: steps 1–10 done. The policy and the support page went live at 09:31, build 10 was uploaded at 09:20 and
+attached, and the four languages' fields were read back from Connect. Both iPhone wells were emptied and refilled with the
+new ten at 14:00, each shot read back *COMPLETE* in order with its MD5. **Submit for Review at 14:02:33: *Waiting for
+Review*,** release manual. Connect did not ask the age-rating questions (#234); its banner says the new location-sharing
+and dating answers are not required until 15 January 2027, unless other answers in that section change. Step 11 is
+yours, before you press *Release*.)*
 
 The prices by country stay as set on 2026-11-24 (section 5). Still open from 1.4: **one real purchase** (#156) — a
 sandbox purchase, a restore and a refund on a real iPhone. Still open from 1.4.2, unless you saw them before its
@@ -65,16 +66,19 @@ The name and subtitle are on *App Information*; the rest is on the version page.
 |---|---|---|---|---|
 | Name | 30 characters | [`name.txt`](name.txt) — 26 | [`name.txt`](en-GB/name.txt) — 25 | [`name.txt`](ru/name.txt) — 24 |
 | Subtitle | 30 characters | [`subtitle.txt`](subtitle.txt) — 30 | [`subtitle.txt`](en-GB/subtitle.txt) — 30 | [`subtitle.txt`](ru/subtitle.txt) — 29 |
-| Keywords | 100 bytes | [`keywords.txt`](keywords.txt) — 99 | [`keywords.txt`](en-GB/keywords.txt) — 98 | [`keywords.txt`](ru/keywords.txt) — 100 |
+| Keywords | 100 bytes | [`keywords.txt`](keywords.txt) — 98 | [`keywords.txt`](en-GB/keywords.txt) — 97 | [`keywords.txt`](ru/keywords.txt) — 98 |
 | Promotional Text | 170 characters | [`promotional-text.txt`](promotional-text.txt) — 136 | [`promotional-text.txt`](en-GB/promotional-text.txt) — 136 | [`promotional-text.txt`](ru/promotional-text.txt) — 168 |
-| What's New | 4000 characters | [`whats-new.txt`](whats-new.txt) — 320 | [`whats-new.txt`](en-GB/whats-new.txt) — 320 | [`whats-new.txt`](ru/whats-new.txt) — 364 |
-| Description | 4000 characters | [`description.txt`](description.txt) — 3994 | [`description.txt`](en-GB/description.txt) — 3994 | [`description.txt`](ru/description.txt) — 3990 |
+| What's New | 4000 characters | [`whats-new.txt`](whats-new.txt) — 817 | [`whats-new.txt`](en-GB/whats-new.txt) — 817 | [`whats-new.txt`](ru/whats-new.txt) — 913 |
+| Description | 4000 characters | [`description.txt`](description.txt) — 3942 | [`description.txt`](en-GB/description.txt) — 3942 | [`description.txt`](ru/description.txt) — 3986 |
 
-What's New is written against **1.4.2**, which is live: Latin American Spanish, and Settings' *Language* as one row.
-The descriptions name Spanish among the app's languages and Siri's; in English the vessels' line becomes *Put any on
-Home.* so the description stays inside 4,000 characters. The name, subtitle, keywords and promotional text are
-1.4.1's in all three languages. Promotional Text can be changed later without a new build; the name, subtitle and
-keywords cannot.
+What's New is written against **1.4.2**, which is live: other drinks, the Live Activity and caffeine, then 1.4.3's
+Latin American Spanish and Settings' *Language* as one row — Spanish first in Spanish (Mexico). Each description gains
+three lines — the drinks, the Live Activity and caffeine — says *What you drink, and nothing else* where it said water
+alone, and *stays on your own devices* where it said *only between your own iPhone and Apple Watch*, because iOS also
+shows the Live Activity in CarPlay and on the Mac; to stay inside 4,000 characters, each loses the line about the
+vessel of moving water and the sentence on reminder text, and English and Russian their second paragraph (spec §5.4).
+**The keywords change** for caffeine and coffee (spec §5.2); the name, subtitle and promotional text stay 1.4.1's.
+Promotional Text can be changed later without a new build; the name, subtitle and keywords cannot.
 
 *(2026-11-22: Connect saved en-US's new name, then refused the same name for English (U.K.) as "already being used",
 most likely because en-US's was still pending. It then refused *Трекер воды: WaterBuddy* for Russian. Each language
@@ -88,17 +92,19 @@ The rest of the page, as 1.4 had it:
 | Support URL | `https://sardorallaberganov.github.io/waterbuddy/support/` — the same in every language |
 | Marketing URL | optional |
 | Copyright | `2026 Sardor Allaberganov` |
-| Build | **1.4.3 (9)** |
+| Build | **1.5 (10)** |
 | In-App Purchases and Subscriptions | the three of section 5, approved with 1.4 |
-| App Review notes | [`review-notes.txt`](review-notes.txt) — 3094 / 4000 bytes, a 1.4.3 paragraph on Spanish first and Siri's other languages last; sign-in **not** required, no demo account |
+| App Review notes | [`review-notes.txt`](review-notes.txt) — 3975 / 4000 bytes, 1.5's paragraphs on Spanish and on its three features first, and Siri's other languages last; sign-in **not** required, no demo account |
 | App Review contact | Sardor Allaberganov, `sardorallaberganov96@gmail.com`, 🔴 your phone |
 
-## 3. Screenshots — 1.4.2's ten, kept
+## 3. Screenshots — 1.5's ten, taken again
 
-1.4.3 changes no screenshot: the set and the header stay English in every language, as for Russian (spec §5), and
-Connect copies 1.4.2's into the new version. Open **View All Sizes in Media Manager** from the version page and check
-that each iPhone well holds the ten below and the watch well its one. Should a well be empty, drag in its folder's ten
-in name order:
+1.5 takes every app screen again, because Home gained its drinks row and a holder's Settings the Live Activity's and
+caffeine's cards, and shot 3 gains the Live Activity (the owner's choice; spec
+`docs/superpowers/specs/2026-11-29-release-1-5-design.md` §6). The headlines, the order and the header video are
+unchanged, and the set stays English in every language. Open **View All Sizes in Media Manager** from the version page
+and check that each iPhone well holds the ten below and the watch well its one. Should a well be empty, drag in its
+folder's ten in name order:
 
 1. *iPhone with Dynamic Island (medium display)*, the one Connect requires — `screenshots/iPhone-6.3/`. It
    takes only 1206 × 2622 or 1179 × 2556 and refuses a 6.9″ shot (read 2026-11-13).
@@ -114,9 +120,9 @@ back to 1,050 with the figures counting down (a fade back read as a swap, the ow
 
 | # | File | Headline | Shows |
 |---|---|---|---|
-| 1 | `1-home.png` | One tap. Watch it fill. | Home at 65 %, *1,300 of 2,000 ml*, a five-day streak; the vessel lifted out |
+| 1 | `1-home.png` | One tap. Watch it fill. | Home at 65 %, *1,300 of 2,000 ml*, a five-day streak, the five drinks; the vessel lifted out |
 | 2 | `2-widgets.png` | Log without opening the app | the Home Screen: WaterBuddy's small widget and the week widget |
-| 3 | `3-lock-screen.png` | Right on your Lock Screen | the Lock Screen: the line, the ring, the rectangle, *Log Water* |
+| 3 | `3-lock-screen.png` | Right on your Lock Screen | the Lock Screen: the line, the Live Activity, the ring, the rectangle, *Log Water*; the activity lifted out |
 | 4 | `4-history.png` | Your week, day by day | History's week, *Month* and *Insights* locked for a free user |
 | 5 | `5-settings.png` | Set your own serving sizes | Settings, the quick-add vessels lifted out |
 | 6 | `6-schedule.png` | Reminders on your hours | Premium: your own reminder schedule, a quiet day |
@@ -137,11 +143,27 @@ ten are gone from both folders.)*
 two of 2026-11-21 are kept. Insights' two cut-outs were measured again on the new capture, and the ten framed and
 read; `9-patterns.png` is gone from both folders.)*
 
+*(2026-11-29, 1.5: the app's own screens were taken again at 13:48–13:52 on *WaterBuddy Screenshots 6.9*, by
+`CaptureScreenshots.sh`'s steps with only the store pair's phone shut down. `04-lock-screen` was taken at 11:57 on a new
+pair: WaterBuddy had gone from the old pair's phone, and its arranged Lock Screen with it. After `setup`'s lived-in week,
+the Live Activity was turned on and iOS's *Allow* answered, and the Lock Screen was arranged as on 2026-11-21 (Color, blue;
+WaterBuddy's line; the rectangle and ring; *Log Water*). All of it was done through two capture-only UI tests in a scratch
+copy of the code: one drove the switch, and one was a remote control driving springboard by coordinates, with a
+screenshot after each step. `02-widgets` and the watch's shot are 2026-11-21's. Measured again, with the outlines read in
+`measure=`:
+- `home.vessel`: 92 px higher, above the drinks row;
+- the month's four cut-outs: 65 px lower, under a holder's caffeine line;
+- Insights' lead: 64 px lower and a line shorter; *Worth knowing*: 19 px higher;
+- `themes.card`: 629 px lower, under the new cards.
+Shot 3 gained `lock.activity`, and the ring moved 10 px lower so it clears it. The Glass in shot 1 is lifted smaller, at
+0.42, so it clears the *Coffee* capsule above it and keeps *250 ml · Glass* readable beneath. All twenty were read by eye,
+then uploaded through Connect's own API, each read back *COMPLETE* in order with its MD5.)*
+
 How each set is made:
 
 - `bash Tools/CaptureScreenshots.sh` (1:45–11:45 PM) writes the app's own screens into
   `screenshots/captures/iPhone-6.9/`, on a throwaway store seeded with three months of servings, and Settings'
-  Appearance card in Lagoon as `13-themes`. The capture of 2026-11-25 is kept there. The script begins with
+  Appearance card in Lagoon as `13-themes`. The capture of 2026-11-29 is kept there. The script begins with
   `xcrun simctl shutdown all`; while other projects' sessions hold simulators on this Mac, run its steps by hand
   instead, shutting down only the capture phone.
 - `bash Tools/CapturePairScreenshots.sh setup` makes the capture pair, *WaterBuddy Store iPhone* and *WaterBuddy
@@ -229,10 +251,10 @@ language.
 |---|---|---|
 | Name | 30 characters | [`name.txt`](es-MX/name.txt) — 23 |
 | Subtitle | 30 characters | [`subtitle.txt`](es-MX/subtitle.txt) — 30 |
-| Keywords | 100 bytes | [`keywords.txt`](es-MX/keywords.txt) — 96 |
+| Keywords | 100 bytes | [`keywords.txt`](es-MX/keywords.txt) — 97 |
 | Promotional Text | 170 characters | [`promotional-text.txt`](es-MX/promotional-text.txt) — 168 |
-| Description | 4000 characters | [`description.txt`](es-MX/description.txt) — 3953 |
-| What's New | 4000 characters | [`whats-new.txt`](es-MX/whats-new.txt) — 397 |
+| Description | 4000 characters | [`description.txt`](es-MX/description.txt) — 3999 |
+| What's New | 4000 characters | [`whats-new.txt`](es-MX/whats-new.txt) — 917 |
 | Support URL, Privacy Policy URL | — | en-US's addresses: Connect leaves a new language's empty (section 1) |
 
 - **The description is 1.4.1's in Spanish, shortened to fit,** because Spanish runs longer: its second paragraph is

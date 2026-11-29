@@ -252,12 +252,14 @@ Not yet chosen. All rights reserved until one is added.
 
 # App Store Connect
 
-Everything needed to fill in the listing for **version 1.4.3 (build 9)** — rewritten on 2026-10-25 from
+Everything needed to fill in the listing for **version 1.5 (build 10)** — rewritten on 2026-10-25 from
 the 1.0 listing, against the app as built, again on 2026-11-04 for Apple Health, set B and export, on
 2026-11-20 for search: the name, the subtitle and the keywords, with English (U.K.) and Russian listings
 beside the en-US one (spec `docs/superpowers/specs/2026-11-20-release-1-4-1-design.md`), and on 2026-11-25 for
 set C, with a Spanish (Mexico) listing (spec `docs/superpowers/specs/2026-11-25-release-set-c-design.md`), and
-on 2026-11-27 for Spanish in the app (spec `docs/superpowers/specs/2026-11-26-spanish-and-language-selector-design.md`).
+on 2026-11-27 for Spanish in the app (spec `docs/superpowers/specs/2026-11-26-spanish-and-language-selector-design.md`),
+and on 2026-11-29 for release 1.5 — other drinks, the Live Activity and caffeine, with 1.4.3 folded in (spec
+`docs/superpowers/specs/2026-11-29-release-1-5-design.md`).
 **Character counts were verified programmatically**, not
 estimated (`bash Tools/VerifyListing.sh`): every field is inside Apple's limit, and one, the subtitle, is
 exactly at it.
@@ -276,8 +278,11 @@ goal day; it is live since 2026-11-22. 1.4.2 brings set C: four more themes, an 
 of the user's own vessels, with the quick-add vessels going up to 2,000 ml for everyone, and the Spanish (Mexico)
 page; 1.4.2 (8) was approved on 2026-11-26 at 21:47 and released by hand at 22:26. 1.4.3 brings Latin American
 Spanish into the app, its widgets, reminders, Siri and the Watch, and makes Settings' *Language* one row that opens
-a sheet. 1.4.3 (9) was uploaded on 2026-11-27 and its page filled in four languages; it waits on TestFlight for your
-checks, not yet submitted.
+a sheet. 1.4.3 (9) was uploaded on 2026-11-27 and its page filled in four languages, but never submitted: on
+2026-11-29 it was folded into **1.5**, which adds other drinks — tea, coffee, juice and milk, each counting toward the
+goal — a Live Activity on the Lock Screen and in the Dynamic Island, and caffeine for Premium. 1.4.3's version page is
+renamed 1.5 and given build 10, with every app screen taken again and the Live Activity in shot 3; it was submitted for
+review on 2026-11-29 at 14:02 and is *Waiting for Review*, to be released by hand.
 
 ## App Information
 
@@ -314,21 +319,24 @@ Editable any time without submitting a new build.
 One tap logs a glass from your widget, Lock Screen, Control Center or Apple Watch. Logging is always free: no ads, no account, no cloud.
 ```
 
-## Keywords (≤100) — **99/100**
+## Keywords (≤100) — **98/100**
 
 No spaces after the commas — a space costs a byte. No word repeats the name or subtitle, because Apple
 already indexes those. Against 1.4's list (spec §5.1): `reminder` and `widget` out, now in the subtitle;
 `glass`, `private` and `health` out; `hydration`, `diary`, `fluid`, `counter` and `balance` in. The
-measurements behind each word are in [`AppStore/research/2026-11-20/`](AppStore/research/2026-11-20).
+measurements behind each word are in [`AppStore/research/2026-11-20/`](AppStore/research/2026-11-20). For 1.5
+(spec `2026-11-29-release-1-5-design.md` §5.2): `habit`, `streak` and `balance` out, for `caffeine`, `coffee` and
+`tea` — every caffeine and coffee search's top ten held a median of 0 to 9 ratings on 2026-11-29
+([`AppStore/research/2026-11-29/`](AppStore/research/2026-11-29)).
 
 ```
-drink,hydration,intake,watch,daily,diary,log,fluid,habit,h2o,goal,streak,bottle,counter,balance,cup
+drink,hydration,intake,watch,daily,diary,log,fluid,caffeine,coffee,tea,h2o,goal,bottle,counter,cup
 ```
 
 > If you change the **name** or the **subtitle**, run `bash Tools/VerifyListing.sh`: it checks this list for
 > overlap and counts every field.
 
-## Description (≤4000) — **3994/4000**
+## Description (≤4000) — **3942/4000**
 
 The first ~170 characters are all that show before the "more" link, so the opening sentence carries
 the whole pitch on its own (it is 170). The *WaterBuddy Premium* paragraph is what guideline 2.3.2
@@ -338,17 +346,16 @@ the store page spec's (§3.7). The renewal sentence and the Terms of Use link ar
 ```
 One tap logs a glass - from your Home Screen, your Lock Screen, Control Center or your Apple Watch - and you watch it fill. No account, no server, nothing to sign up for.
 
-A water tracker only earns its place if you are still using it in week three, and the surest way to keep using one is never having to stop what you are doing.
-
 LOGGING
 - Three quick-add vessels: Cup 150 ml, Glass 250 ml, Bottle 500 ml, each editable from 50 to 2,000 ml.
+- Water, tea, coffee, juice or milk: each counts toward your goal.
 - A daily goal from 1,000 to 4,000 ml - or let WaterBuddy suggest one from your weight and how active you are. It keeps neither.
-- A vessel of moving water shows today's percentage and the exact millilitres.
 - Undo a pour with one tap. Reach your goal and the screen celebrates, and a day streak counts along.
 
 WITHOUT OPENING THE APP
 - Home Screen widgets: small and medium, with a button that logs your Glass, and a week widget of your last seven days. The small one also works in StandBy.
 - Lock Screen widgets: a ring, a line, and a rectangle with its own button.
+- A Live Activity on your Lock Screen and in the Dynamic Island, with a button that logs your Glass.
 - A Log Water control for Control Center, the Lock Screen and the Action Button (iOS 18 and later).
 - Siri: say "Log water in WaterBuddy", or ask "How much water today in WaterBuddy". In English, Russian and Spanish.
 - Log a Glass straight from a reminder, without opening the app.
@@ -362,7 +369,7 @@ LOOKING BACK
 - Every serving with its time. Change an amount or a time, delete a mistap, or add one you forgot.
 
 REMINDERS THAT KNOW WHEN TO STOP
-Optional, and off until you turn them on: a nudge every two hours from 9 AM to 9 PM, skipped if you drank in the hour before it, and quiet once you reach your goal. Reminder text contains no numbers: a lock screen is a public surface.
+Optional, and off until you turn them on: a nudge every two hours from 9 AM to 9 PM, skipped if you drank in the hour before it, and quiet once you reach your goal.
 
 APPLE HEALTH
 Optional, and off until you turn it on in Settings: each serving is written to Apple Health as Water, and corrected or deleted there when you change it here. WaterBuddy reads nothing from Health.
@@ -375,12 +382,13 @@ WATERBUDDY PREMIUM
 - Your own reminder schedule: hours, interval and quiet days.
 - A pace line on Home, and reminders only when you are behind.
 - Export every serving as a CSV file.
+- Caffeine from your coffee and tea, against a daily limit, with an optional cut-off reminder.
 - Four more themes beside Aurora, with an app icon to match each.
 - Your own vessels, up to nine, each with a name and an icon. Put any on Home.
 Premium is a monthly or yearly subscription - the yearly plan starts with a free week - or a one-time lifetime purchase. Logging water is always free.
 
 PRIVATE BY CONSTRUCTION
-No account, no sign-up, no server, no cloud. No analytics, no tracking, no ads, no third-party code and no networking code. What you log travels only between your own iPhone and Apple Watch, into Apple Health if you turn it on, and out as a recap image or an export file only when you share one.
+No account, no sign-up, no server, no cloud. No analytics, no tracking, no ads and no third-party code. What you log stays on your own devices, goes to Apple Health only if you turn it on, and leaves as a recap image or an export file only when you share one.
 
 MADE TO LIVE WITH
 - A dark liquid-glass design over a slowly moving aurora.
@@ -388,20 +396,27 @@ MADE TO LIVE WITH
 - VoiceOver, Dynamic Type, Reduce Motion and Reduce Transparency.
 
 WHAT IT IS NOT
-It is not a medical app and makes no health claims. No friends, no feeds, no leaderboards. Water, and nothing else.
+It is not a medical app and makes no health claims. No friends, no feeds, no leaderboards. What you drink, and nothing else.
 
 Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, in your Apple Account settings. Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
-Requires iOS 17 or later on iPhone; the Log Water control needs iOS 18, and the Apple Watch app watchOS 26.
+Requires iOS 17 or later on iPhone; the Log Water control and the Live Activity need iOS 18, and the Apple Watch app watchOS 26.
 ```
 
-## What's New — version 1.4.3 — **320/4000**
+## What's New — version 1.5 — **817/4000**
 
-Written against **1.4.2**, which is live (released by hand on 2026-11-26 at 22:26, read in App Store Connect): Latin
-American Spanish, roadmap item 1.5.3 brought forward (`docs/superpowers/specs/2026-11-26-spanish-and-language-selector-design.md`
-§5). Siri's phrases in Spanish are the spec's R3; they are proved only by hand, with Siri set to Spanish.
+Written against **1.4.2**, which is live (released by hand on 2026-11-26 at 22:26, read in App Store Connect): 1.5's
+other drinks, Live Activity and caffeine, then 1.4.3's Latin American Spanish, folded in
+(`docs/superpowers/specs/2026-11-29-release-1-5-design.md` §5.3). Siri's phrases in Spanish are the Spanish spec's R3;
+they are proved only by hand, with Siri set to Spanish, from TestFlight before the release.
 
 ```
+Log more than water. Tea, coffee, juice and milk now count toward your goal: choose the drink above your vessels on Home before you pour, or change a serving's drink in History.
+
+Keep today on your Lock Screen and in the Dynamic Island with a Live Activity, with a button that logs your Glass. Turn it on in Settings (iOS 18 and later).
+
+New in Premium: caffeine. WaterBuddy counts it from your coffee and tea against a daily limit you set, and can remind you when it is time to switch to water.
+
 WaterBuddy is now in Spanish. It starts in Spanish on an iPhone set to Spanish, and you can choose Español in Settings > Language. The widgets, Control Center, reminders and the Apple Watch app switch with it, and Siri's phrases work in Spanish too.
 
 Language in Settings is now one row that opens the list of languages.
@@ -547,9 +562,11 @@ frames folder> AppStore/screenshots/ProductPageHeader/1-one-tap.mp4` renders the
 ```
 No account or login is required. On first launch a short welcome asks for a daily goal (it can suggest one from weight and activity level, which it does not keep); the app is fully usable straight after. No demo credentials are needed.
 
-New in 1.4.3: Latin American Spanish. Settings > Language opens a list of the app's languages (English, Russian, Uzbek, Spanish and Follow device); choosing Español switches the app, its widgets, reminders and the Apple Watch app at once. On a device set to Spanish, the app starts in Spanish.
+New in 1.5: Latin American Spanish. Settings > Language opens a list of the app's languages (English, Russian, Uzbek, Spanish and Follow device); choosing Español switches the app, its widgets, reminders and the Apple Watch app at once. On a device set to Spanish, the app starts in Spanish.
 
-WaterBuddy Premium unlocks Month view, Patterns, Insights and the Monthly recap in the History tab; a custom reminder schedule, "Only when behind", "Export your servings", "Your vessels" and four themes beyond Aurora with their app icons in Settings; and a pace line on Home. "Your vessels" adds up to nine vessels of the user's own and puts any of them on Home; the themes and icons are in Settings > Appearance, where Aurora and the standard icon stay free. Changing the app icon shows iOS's own alert. It is sold through StoreKit as a monthly or yearly auto-renewable subscription (the yearly with a one-week free trial) or a one-time lifetime purchase. Open the paywall from Settings > See Premium, from any locked Premium row in Settings, or from History's locked Month or Insights; Restore Purchases is on the same screen. Logging water is free and never locked.
+Also new in 1.5: other drinks, a Live Activity and caffeine. On Home, a row of five drinks above the vessels (Water, Tea, Coffee, Juice, Milk) sets what the next pours are; every drink counts in full toward the goal, and History's serving sheet changes a serving's drink. Settings > Live Activity (iOS 18 and later, off until turned on) shows today's percentage, total and goal on the Lock Screen and in the Dynamic Island, with a button that logs the Glass; the app starts, updates and ends it itself, with no push and no server. Caffeine is Premium: Settings > Caffeine sets a daily limit (400 mg by default) and the caffeine per 100 ml of coffee and tea; Home and History then show the day's caffeine. An optional cut-off reminder, which needs Smart reminders on, arrives at a chosen hour with no figure in it. These figures are general averages, not medical advice.
+
+WaterBuddy Premium unlocks Month view, Patterns, Insights and the Monthly recap in the History tab; a custom reminder schedule, "Only when behind", "Export your servings", "Your vessels", "Caffeine" and four themes beyond Aurora with their app icons in Settings; and a pace line on Home. "Your vessels" adds up to nine vessels of the user's own and puts any of them on Home; the themes and icons are in Settings > Appearance, where Aurora and the standard icon stay free. Changing the app icon shows iOS's own alert. It is sold through StoreKit as a monthly or yearly auto-renewable subscription (the yearly with a one-week free trial) or a one-time lifetime purchase. Open the paywall from Settings > See Premium, from any locked Premium row in Settings, or from History's locked Month or Insights; Restore Purchases is on the same screen. Logging water is free and never locked.
 
 Premium's screens need some history before they show content. Month view shows at once; Insights and Patterns each say how many days of water they need until they have them. Servings can be added to today and the six days before it with the + in History. Insights appear once the last finished week holds four days with water, Patterns once the month holds seven finished days with water (today is not counted), and the Monthly recap for a finished month with seven days of water - so a new install shows no recap.
 
