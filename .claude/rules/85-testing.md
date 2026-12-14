@@ -244,11 +244,14 @@ through the local StoreKit configuration. After a change to Apple Health, turn i
 in Health's sheet, then *Allow* — pour, correct, delete and *Undo*, and read the Health app's Water;
 refuse it on a fresh install; withdraw it in Settings › Privacy & Security › Health and come back. After a
 change to set B, set a schedule, a quiet day and *Only when behind*, see *Next reminder* follow, pour from
-the widget and see the schedule kept, and lapse an expired monthly to see the rows lock. After a change to
+the widget and see the schedule kept, and lapse an expired monthly to see the quiet days and *Only when
+behind* lock while the hours and interval stay free. After a change to
 export, share to *Save to Files* and open the file. After a change to a theme, see it on Home, History,
 Settings, the paywall and the recap's image, on the placed widgets and on the watch, and read its table again.
 After a change to the Live Activity, turn it on, see the Lock Screen and the Dynamic Island follow a pour, an
-*Undo*, the goal, the theme and the language, and turn it off. After a change to caffeine, pour a coffee and a
+*Undo*, the goal, the theme and the language, and turn it off. After a change to the one-tap pour, press each
+widget's button, the rectangle's and the control with the app closed and on a locked phone, and see the Live
+Activity and the watch follow at once. After a change to caffeine, pour a coffee and a
 tea, see Home's and History's lines under and over the limit, change the strengths and the limit, and set the
 cut-off to the coming hour and see it arrive with its button. After a change to the icons, set each from
 Settings and see its light, dark and tinted forms on the Home

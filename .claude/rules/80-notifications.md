@@ -195,7 +195,8 @@ A second kind of reminder beside the water grid (roadmap 1.5.4, spec `2026-11-28
 - `refresh()`'s unconditional reconcile on every foreground is the backstop for a widget tap the
   extension sandbox may not have permitted. Do not remove it as redundant
 - `LogServingIntent.logTheGlassInTheBackground()` — what `perform()` and the reminder's button both
-  run — holds the app process open until the reminder queue has run what its mutation asked for — `await DataManager.remindersSettled()` — never by calling `reconcile` itself,
+  run — and, since 1.6, the one-tap pour's path in the app (`OneTapPourIntent`, rule `40-widget`) hold the
+  app process open until the reminder queue has run what their mutation asked for — `await DataManager.remindersSettled()` — never by calling `reconcile` itself,
   which would run outside the queue
 
 ## Tests

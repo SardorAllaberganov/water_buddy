@@ -143,9 +143,13 @@ persist anything.
   when the recap is news, and the finished month's own page is where it lives. A lapse clears the
   selection, so the sheet closes
 - The schedule is presented with `.sheet(item:)` bound to an optional `ReminderPlan.Schedule`, from
-  Settings' *Schedule* row, for Premium alone — the row opens the paywall for anyone else. Each change
-  is written through `manager.reminderSchedule` as it is made; the sheet has no *Save*. Set B's rows are
-  drawn where `PremiumAccess.gate(status:offered:)` says, as History's switch is
+  Settings' *Schedule* row, for everyone: its first hour, last hour and interval are free since 1.6 (spec
+  `2026-12-14-after-the-competitor-report-design.md` §5.1). Its quiet days are Premium's, drawn where
+  `PremiumAccess.gate(status:offered:)` says — open, locked or absent — as *Only when behind* is; a tap on a
+  locked day opens the paywall over the sheet. A locked user whose schedule keeps quiet days is offered
+  *Remind me every day*, which clears them and keeps the hours. Each change is written through
+  `manager.reminderSchedule` as it is made; the sheet has no *Save*. *Only when behind* is drawn where the
+  gate says, as History's switch is
 - The language sheet is presented with `.sheet(item:)` bound to an optional `AppLanguage` — the language it opened
   on — from Settings' *Language* row, for everyone. It opens at half height and can go to full, the one sheet below
   full height, so a language added later costs Settings nothing; a tap on a language chooses it and closes the sheet

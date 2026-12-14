@@ -141,7 +141,9 @@ from before this design was read, kept deliberately rather than renamed for its 
   already in all three, so Spanish adds no shared file and no membership edit
   (spec `2026-11-26-spanish-and-language-selector-design.md`)
 - `LiveWater`, `LiveWaterPlan` and the app's `LiveActivityGlassIntent` are app-only and stay out of every exception
-  set; `LiveWaterWidget` and the extension's own `LiveActivityGlassIntent` are the widget extension's.
+  set; `LiveWaterWidget` and the extension's own `LiveActivityGlassIntent` are the widget extension's. Since 1.6
+  `OneTapPourIntent` is declared the same way: the app's copy app-only, the extension's its own (rule `40-widget`,
+  *The one-tap pour*).
   `LiveWaterAttributes` lives in `DataManager.swift`, already in all three, Foundation only: its `ActivityAttributes`
   conformance is declared in each of the two files that import ActivityKit, so the Live Activity adds no shared file
   and no membership edit (spec `2026-11-27-live-activity-design.md`). **The fourth version check is the activity's**:

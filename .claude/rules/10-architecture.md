@@ -44,8 +44,10 @@ caffeine's, bring it to 19.
   watch's own local suite, a disjoint key set on a disjoint physical container. This weakening is
   stated in **both** this file and rule `20-state` deliberately — an earlier draft of this rule
   conceded it in `20-state` while this file's own list below still asserted the stronger sentence
-- **Two front doors, one serving.** The app's quick-add row and the widget's `AddWaterIntent` both go
-  through `DataManager`, and the standard serving has exactly one spelling
+- **Two front doors, one serving.** The app's quick-add row and the widget's buttons both go
+  through `DataManager`, and the standard serving has exactly one spelling. Since 1.6 the buttons run
+  `OneTapPourIntent` in the app's process, so the app's own manager writes their pour; `AddWaterIntent`
+  stays the extension's write door, for Shortcuts (rule `40-widget`, *The one-tap pour*)
 - **Today's total is derived, never authored.** It is the sum of today's logs, recomputed after every
   mutation and written through the `currentWater` setter
 - **The widget's draw path never opens SwiftData.** A `TimelineProvider` is `nonisolated` and a

@@ -71,7 +71,7 @@ rather than re-deriving it.
 
 ## Tap targets
 - Every tappable row carries an explicit `.frame(minHeight:)` of at least 44 — 44 for a tab slot, a drink's
-  capsule and Settings' *Privacy Policy* link, 50 for Settings' *Language* row, 56 for a serving row, a choice in
+  capsule and Settings' *Privacy Policy* and *Rate WaterBuddy* links, 50 for Settings' *Language* row, 56 for a serving row, a choice in
   the language sheet and the primary buttons. Never a fixed `height`
 - Make the whole slot the target, not the glyph: `.frame(maxWidth: .infinity, minHeight: 44)` plus
   `.contentShape(Rectangle())` where the label does not already fill the row
@@ -170,10 +170,13 @@ rather than re-deriving it.
   cut-off is one switch with its hour control beside it, and while *Smart reminders* is off the switch is dimmed and
   its hint says why
 - Settings' *Schedule* is one button — label *Schedule*, value the schedule in words and its quiet days
-  named in full, *Premium* added while locked; *Only when behind* is one switch, its line the hint (*Opens
-  Premium* while locked). In the schedule sheet each hour is one control, label its row's title and value
-  the hour; each interval one button, `.isSelected` on the chosen; each day one button, label the weekday's
-  full name, `.isSelected` while it keeps its reminders. The last day keeping its reminders is dimmed, its
+  named in full; since 1.6 it opens the sheet for everyone and says no *Premium* (spec
+  `2026-12-14-after-the-competitor-report-design.md` §5.1). *Only when behind* is one switch, its line the
+  hint (*Opens Premium* while locked). In the schedule sheet each hour is one control, label its row's title
+  and value the hour; each interval one button, `.isSelected` on the chosen; each day one button, label the
+  weekday's full name, `.isSelected` while it keeps its reminders, and while the days are locked, value
+  *Premium* and hint *Opens Premium*; *Remind me every day* one button, its label the words it draws. The
+  last day keeping its reminders is dimmed, its
   hint the reason, and the line drawn under the days says it too, hidden from VoiceOver. Home's pace line is one element — label *Pace*, value
   *On track* or the millilitres behind, from a `%d` key with plural forms, while it draws a `%@` figure
 - Settings' *Export your servings* is one button — label the title it draws, its line the hint, value *Premium* while
@@ -224,7 +227,8 @@ rather than re-deriving it.
   the label's count before it opens, subtracted from the count after, must be one (the owner's ruling,
   2026-10-24). Never narrow the query to hittable elements, which drops a sheet's own controls below
   its fold
-- Settings' *Privacy Policy* is one link, its label the paywall's string
+- Settings' *Privacy Policy* is one link, its label the paywall's string; since 1.6 *Rate WaterBuddy* is
+  one link too, its label the words it draws
 - Every VoiceOver string resolves through the `strings` environment bundle, and the shared ones are
   listed in `LocalizationTests` so every bundle that draws them is checked (rule `70-privacy`)
 - Never write a probe that queries an element the product deliberately hides, and when verifying at a

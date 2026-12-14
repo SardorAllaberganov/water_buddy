@@ -98,20 +98,26 @@ Six limits are conditions of the permission:
   `Product.price`, `Product.displayPrice` and `Product.priceFormatStyle` (the price shown, read back
   for the yearly's saving since 1.4.1, #162), `Product.SubscriptionInfo.isEligibleForIntroOffer`, `finish()`,
   `AppStore.sync()` and `AppStore.showManageSubscriptions(in:)`. No offer codes, promoted purchases,
-  app account tokens or consumables until an amendment here names them. A *Rate WaterBuddy* link to
-  the App Store is not part of this permission
-- **The review request's moment.** Asked only after the user's own pour on Home reaches the day's
-  goal, at most once per app version, after the confetti lands — never at launch,
-  never from a button whose answer is the request, never from the widget, Siri, the control, a
-  reminder's button, the watch or History
+  app account tokens or consumables until an amendment here names them. Settings' *Rate WaterBuddy* is
+  a link, not a StoreKit call (*Three links*, below)
+- **The review request's moment.** Asked at most once per app version, and only on Home, at one of two
+  moments: after the user's own pour there reaches the day's goal, once the confetti lands; or, since 1.6,
+  when Home next appears on a day whose goal another door reached — the widget, Siri, the control, a
+  reminder's button, the Live Activity or the watch — once Home has stood the request's pause
+  (`ReviewPrompt.pause`; spec `2026-12-14-after-the-competitor-report-design.md` §5.3). Never in the
+  welcome, never over a sheet or the paywall, never from a button whose answer is the request, and never
+  from the widget, Siri, the control, a reminder's button, the Live Activity, the watch or History
+  themselves
 - **The paywall's moment.** Shown only when the user opens it — Settings' *See Premium*, or a later
   item's own locked state — never at launch, never in the welcome, never after a pour, and never
   from the widget, Siri, the control, a reminder's button or the watch. A Release build offers it
   only while a set is on sale and the privacy policy link is set
   (`PaywallView.isOffered(arguments:)`)
-- **Two links, on the user's own tap.** *Terms of Use* (Apple's standard licence) and *Privacy
-  Policy* open in Safari. The app fetches neither. Settings carries the second for every user, Premium
-  or not (*Nothing leaves the device*)
+- **Three links, on the user's own tap.** *Terms of Use* (Apple's standard licence) and *Privacy
+  Policy* open in Safari, and *Rate WaterBuddy*, since 1.6, opens the App Store's page for writing a
+  review of this app (spec `2026-12-14-after-the-competitor-report-design.md` §5.3). The app fetches none
+  of them and learns nothing back. Settings carries the second and the third for every user, Premium or
+  not (*Nothing leaves the device*)
 - **What never moves behind it.** No way of logging, and nothing a free user can do today —
   *The Premium line*, `docs/ROADMAP.md` §1
 
@@ -329,9 +335,9 @@ Five limits hold:
 - **The control draws no figure.** `LogWaterControl` — in Control Center, in the Lock Screen's
   control slots and on the Action Button, all of them reachable on a locked iPhone — shows its title
   and the Glass's glyph only, so it needs no `.privacySensitive()` and no quiet form. Its press is
-  allowed without unlocking — `AddWaterIntent` declares `.alwaysAllowed`, as the Siri phrase does:
-  logging water is harmless, and nothing is said back. What iOS does with that press on a locked
-  iPhone, and before the first unlock after a restart, is proved only on a device. A figure added to
+  allowed without unlocking — `OneTapPourIntent`, which it runs since 1.6, declares `.alwaysAllowed`, as
+  `AddWaterIntent` and the Siri phrase do: logging water is harmless, and nothing is said back. What iOS
+  does with that press on a locked iPhone, and before the first unlock after a restart, is proved only on a device. A figure added to
   the control later needs its own ruling here first
 - **The reminder's button says nothing either.** *Log a Glass* carries no digit in any shipped
   language — the reminder copy's tests read it too — and its press says nothing back. It runs without
@@ -349,7 +355,8 @@ Five limits hold:
 ## The user's data is theirs
 - Delete a serving through `DataManager.deleteLog(_:)` — or `resetDailyProgress()` for today — never
   by writing the cache directly, and keep `resetDailyProgress()` scoped to today's rows only
-- The welcome's goal calculator takes a weight and an activity level and keeps neither: they live in
+- The welcome's goal calculator takes a weight, an activity level and, since 1.6, whether the weather is
+  hot (spec `2026-12-14-after-the-competitor-report-design.md` §5.5), and keeps none of them: they live in
   `WelcomeView`'s state and are gone when it closes — never written to either store, never sent to
   the watch, never in a diagnostic. Only the goal the user then chooses is stored. Reading a weight
   from Apple Health is not this feature (`docs/ROADMAP.md` 1.3.3)

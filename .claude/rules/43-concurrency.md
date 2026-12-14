@@ -44,7 +44,7 @@ warning here is a Swift 6 error later.
   synchronously on the thread of the mutation — the main actor's, since `DataManager` is — and asks for a pass
   inside `MainActor.assumeIsolated`; each pass arms the next observation before it reads. `LiveWaterPlan` and
   `LiveWaterAttributes` are `nonisolated` and import Foundation alone, and both copies of
-  `LiveActivityGlassIntent` implement `perform()` `@MainActor`
+  `LiveActivityGlassIntent` and, since 1.6, of `OneTapPourIntent` implement `perform()` `@MainActor`
 - `Caffeine` is `nonisolated` and `Sendable` and imports Foundation alone, as `ReminderPlan.Schedule` is; the
   cut-off's `ReminderPlan.Slot.Kind` too
 - `AppTheme`, `Aurora`, `VesselGlyph`, `Vessel`, `VesselLibrary` and `WristVessel` are `nonisolated` and

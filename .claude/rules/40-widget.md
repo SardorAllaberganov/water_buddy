@@ -90,7 +90,8 @@ target the file joins.
 - `AddWaterIntent` is the one place the extension writes, and it is legal because `perform()` is
   `@MainActor`: it goes through `DataManager.shared.addWater(amount:)`, which re-reads first
 - The button logs **`entry.snapshot.serving`** — the user's middle quick-add vessel — through
-  `AddWaterIntent(amount:)`. It does **not** go through `init()`, and it does not compile a constant
+  `OneTapPourIntent(amount:)` since 1.6, no longer `AddWaterIntent(amount:)` (*The one-tap pour*, below).
+  It does **not** go through `init()`, and it does not compile a constant
   in: the vessels are editable, so the two front doors agree by reading one key rather than by
   spelling one literal. Take the amount from the snapshot rather than resolving it live here, so the
   figure drawn on the face and the amount the tap logs come from the same archive and cannot
@@ -122,6 +123,25 @@ target the file joins.
   extension does: `ReminderPlan.Slot.identifier` is a pure function of day and hour, so a second
   notification centre filing the identical plan cannot dedupe against the first — a watch buzzing
   twice per slot, or 28 silent `add` failures into a discarded `ReconcileOutcome`
+
+## The one-tap pour
+- Since 1.6 (spec `2026-12-14-after-the-competitor-report-design.md` §5.4) the Home Screen widget's pour
+  button, the Lock Screen rectangle's and the Control Center control run `OneTapPourIntent(amount:)` with
+  the snapshot's serving — a `LiveActivityIntent`, which iOS performs in the app's process, as it performs
+  the Live Activity's own button. The app's own manager writes the pour, so the Live Activity, the watch
+  and an open Home follow at once (#246, #53, #74). `AddWaterIntent` stays the extension's write door, for
+  Shortcuts, Back Tap and automations, whose pours keep today's limits
+- It is declared twice under one name, as `LiveActivityGlassIntent` is. The app's copy runs and logs the
+  decoded amount through `LogServingIntent`'s background path: the watch link first, then the pour, the
+  Live Activity and the reminder queue, each waited for before it returns (rule `80-notifications`). The
+  extension's copy is there for the buttons to name and never runs. The two keep one title, one
+  `@Parameter`, `isDiscoverable = false`, `openAppWhenRun = false` and `.alwaysAllowed`
+- Its `@Parameter` literals are `AddWaterIntent`'s, for the same reason, and `perform()` logs the decoded
+  amount and never re-resolves it from the suite
+- Not discoverable: no Shortcuts action, no Siri, no Spotlight. `AddWaterIntent` is the amount's action there
+- It ships only once a device has shown a widget's press and the control's reaching the Live Activity and
+  the watch with the app closed, and on a locked phone (*Proving it*); until then the buttons keep
+  `AddWaterIntent`
 
 ## Glass and rendering
 - **Never pass a `Material` as the `base` of a glass pane drawn in the widget** — use
@@ -175,7 +195,8 @@ target the file joins.
 - Its percentage is `WaterSnapshot.percentage` formatted with `.percent` under the snapshot's
   locale — never a second rounding, and never a `%` key
 - Every figure carries `.privacySensitive()`, and every shape has its quiet form (rule `70-privacy`)
-- The rectangle's button is `Button(intent: AddWaterIntent(amount: entry.snapshot.serving))`,
+- The rectangle's button is `Button(intent: OneTapPourIntent(amount: entry.snapshot.serving))` (since 1.6,
+  *The one-tap pour*),
   `.buttonStyle(.plain)`, framed to `PourButton.minimumTarget` — the one definition both widgets
   read. The circle and the line carry no button: two 44pt targets do not fit in the circle, and the
   line is a single tap target that only opens the app
@@ -189,8 +210,8 @@ target the file joins.
 - Its `ControlValueProvider` reads only through `DataManager.snapshot(...)` — never
   `DataManager.shared`, and never by constructing a `DataManager`, for the reason the timeline
   provider may not. `currentValue()` is `async` because the protocol is; it awaits nothing
-- The button is `ControlWidgetButton(action: AddWaterIntent(amount: snapshot.serving))` — the Glass
-  from the snapshot, as both widgets' buttons take it. Never `AddWaterIntent()`, whose `init()` seeds
+- The button is `ControlWidgetButton(action: OneTapPourIntent(amount: snapshot.serving))` — the Glass
+  from the snapshot, as both widgets' buttons take it (since 1.6, *The one-tap pour*). Never `AddWaterIntent()`, whose `init()` seeds
   `defaultServing`, and never an amount resolved when the control is pressed
 - It draws no figure — its title and Home's middle glyph, `snapshot.servingGlyph`, and nothing else
   (rule `70-privacy`). `usualSlot` is the one name for the slot the one-tap doors log; the snapshot and
@@ -236,7 +257,9 @@ target the file joins.
   `openAppWhenRun = false` and `.alwaysAllowed`
 - It injects the content's language bundle and locale and its theme at its root, as every widget does
 - Nothing in the extension starts, updates or ends it: ActivityKit does not show the extension the app's
-  activities. A pour from a widget's button or the control reaches it the next time the app runs
+  activities. Since 1.6 a pour from a widget's button or the control runs in the app's process (*The one-tap
+  pour*) and reaches it at once; one through `AddWaterIntent` — a Shortcut, Back Tap — reaches it the next
+  time the app runs
 
 ## Proving it
 - The app scheme does not compile the widget's sources. Build the extension separately after any
@@ -248,6 +271,10 @@ target the file joins.
   Screen slot and on the Action Button. Its press does run on a simulator — `chronod` performs it,
   where `linkd` refuses the widgets' buttons — so prove there that it logs the stored Glass; a locked
   phone, the Lock Screen slot, the Action Button and VoiceOver need a device
+- The one-tap pour's press has no automated coverage: with the app closed, press the small and medium
+  widgets' buttons, the rectangle's and the control, unlocked and on a locked phone, and see the Live
+  Activity and the watch follow at once. The control's press runs on a simulator; the widgets' need a
+  device
 - The simulator has no StandBy: draw the bare layout through its `#Preview`, and take the small
   widget into StandBy on a device, by day and at night. Place the week widget, tap it, and see
   History open
