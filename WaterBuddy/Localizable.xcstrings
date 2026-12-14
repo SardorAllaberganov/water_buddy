@@ -1355,35 +1355,6 @@
         }
       }
     },
-    "See how you really drink, and what would help.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "See how you really drink, and what would help."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descubre cómo tomas agua en realidad y qué te ayudaría."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Узнайте, как вы на самом деле пьёте и что вам поможет."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qanday ichishingizni va sizga nima yordam berishini bilib oling."
-          }
-        }
-      }
-    },
     "Month view and full history": {
       "extractionState": "manual",
       "localizations": {
@@ -8789,64 +8760,6 @@
         }
       }
     },
-    "Your own reminder schedule": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your own reminder schedule"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu propio horario de recordatorios"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Своё расписание напоминаний"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O‘z eslatma jadvalingiz"
-          }
-        }
-      }
-    },
-    "Your hours, your interval, your quiet days": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your hours, your interval, your quiet days"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus horas, tu intervalo, tus días sin avisos"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваши часы, ваш интервал, ваши тихие дни"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soatlaringiz, oralig‘ingiz, tinch kunlaringiz"
-          }
-        }
-      }
-    },
     "A pace line": {
       "extractionState": "manual",
       "localizations": {
@@ -9287,35 +9200,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ — eslatmasiz"
-          }
-        }
-      }
-    },
-    "Use the standard schedule": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use the standard schedule"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar el horario estándar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вернуть стандартное расписание"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standart jadvalga qaytish"
           }
         }
       }
@@ -12444,6 +12328,180 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kunning qolgan qismida suv iching."
+          }
+        }
+      }
+    },
+    "Quiet days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet days"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días sin avisos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тихие дни"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinch kunlar"
+          }
+        }
+      }
+    },
+    "No reminders on the days you choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No reminders on the days you choose"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin recordatorios los días que elijas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без напоминаний в выбранные вами дни"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz tanlagan kunlarda eslatma yo‘q"
+          }
+        }
+      }
+    },
+    "Remind me every day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me every day"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordarme todos los días"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминать каждый день"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har kuni eslatish"
+          }
+        }
+      }
+    },
+    "Make WaterBuddy yours, and drink with a plan.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make WaterBuddy yours, and drink with a plan."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz tuyo WaterBuddy y toma agua con un plan."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделайте WaterBuddy своим и пейте по плану."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WaterBuddy’ni o‘zingizniki qiling va reja bilan iching."
+          }
+        }
+      }
+    },
+    "Rate WaterBuddy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate WaterBuddy"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calificar WaterBuddy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценить WaterBuddy"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WaterBuddy’ni baholash"
+          }
+        }
+      }
+    },
+    "Hot weather or heavy sweating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot weather or heavy sweating"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor o sudor intenso"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жара или сильная потливость"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issiq havo yoki kuchli terlash"
           }
         }
       }

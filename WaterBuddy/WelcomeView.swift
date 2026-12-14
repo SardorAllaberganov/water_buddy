@@ -153,6 +153,10 @@ struct WelcomeView: View {
     /// How active a day is: *Moderate* to start with (decision W2).
     @State private var activity = GoalSuggestion.Activity.moderate
 
+    /// Whether the days are hot or the sweating heavy: off to start with. Written nowhere, and gone with the welcome
+    /// (rule `70-privacy`; spec `2026-12-14-after-the-competitor-report-design.md` §5.5).
+    @State private var hot = false
+
     /// Whether *Work it out for me* is open.
     @State private var calculatorOpen = false
 
@@ -439,7 +443,7 @@ struct WelcomeView: View {
             .buttonStyle(PressStyle())
 
             if calculatorOpen {
-                CalculatorPanel(weight: $weight, unit: $unit, activity: $activity, goal: goal) { suggestion in
+                CalculatorPanel(weight: $weight, unit: $unit, activity: $activity, hot: $hot, goal: goal) { suggestion in
                     goal = suggestion
                     uses += 1
                 }
@@ -878,21 +882,22 @@ private struct HelloVessel: View {
 
 // MARK: - The calculator
 
-/// The calculator under *Work it out for me*: a weight on a wheel, its unit, how active, and the
-/// suggestion they make (spec 2026-10-14 §4).
+/// The calculator under *Work it out for me*: a weight on a wheel, its unit, how active, since 1.6 whether it is hot,
+/// and the suggestion they make (spec 2026-10-14 §4).
 ///
 /// **Nothing above it moves until *Use* is tapped** (decision W1). The wheel, the unit and the
 /// activity change only the figure on the button, and *Use* hands it to the goal. While the goal
 /// already is the suggestion, the button says so and does nothing; it comes back as soon as either
 /// moves.
 ///
-/// It holds nothing of its own but a haptic counter. The weight, unit and activity are the welcome's
+/// It holds nothing of its own but a haptic counter. The weight, unit, activity and heat are the welcome's
 /// state, bound here, and go with it — written nowhere (rule `70-privacy`).
 private struct CalculatorPanel: View {
 
     @Binding var weight: Int
     @Binding var unit: GoalSuggestion.Unit
     @Binding var activity: GoalSuggestion.Activity
+    @Binding var hot: Bool
 
     /// The goal step's goal, to tell whether the suggestion is already it.
     let goal: Int
@@ -908,7 +913,7 @@ private struct CalculatorPanel: View {
     @State private var picks = 0
 
     private var suggestion: Int {
-        GoalSuggestion.goal(weight: weight, unit: unit, activity: activity)
+        GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: hot)
     }
 
     var body: some View {
@@ -926,6 +931,9 @@ private struct CalculatorPanel: View {
                     activityColumn
                 }
             }
+
+            hotButton
+                .padding(.top, WelcomeStyle.cardGap)
 
             useRow
                 .padding(.top, WelcomeStyle.cardGap)
@@ -1083,6 +1091,39 @@ private struct CalculatorPanel: View {
         case .moderate: Text("Exercise some days", bundle: strings)
         case .active: Text("Exercise most days", bundle: strings)
         }
+    }
+
+    // MARK: The heat
+
+    /// *Hot weather or heavy sweating*: on or off, a choice like the activity's — one button, its words its label, the
+    /// selected trait while on (rule `65-accessibility`). Under both columns, at the panel's full width, so its words
+    /// fit on one line at the ordinary sizes in every language.
+    private var hotButton: some View {
+        Button {
+            hot.toggle()
+            picks += 1
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "sun.max.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(hot ? aurora.accent : .white.opacity(WelcomeStyle.footnoteOpacity))
+                    .accessibilityHidden(true)
+                Text("Hot weather or heavy sweating", bundle: strings)
+                    .font(.subheadline.weight(hot ? .bold : .semibold))
+                    .foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: WelcomeStyle.choiceHeight, alignment: .leading)
+            .background {
+                selectionMark(hot, in: RoundedRectangle(cornerRadius: LiquidGlass.innerCornerRadius, style: .continuous))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityAddTraits(hot ? [.isSelected] : [])
     }
 
     // MARK: Use

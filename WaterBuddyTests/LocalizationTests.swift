@@ -244,6 +244,8 @@ private let welcomeKeys = [
     "Use %1$d millilitres",
     "Your goal is %1$@ ml",
     "A starting point, not medical advice.",
+    // The calculator's heat, since 1.6 (spec `2026-12-14-after-the-competitor-report-design.md` §5.5).
+    "Hot weather or heavy sweating",
 ]
 
 /// The paywall's and the Premium card's strings (spec 2026-10-21 §3.8). Most are resolved by name in
@@ -288,7 +290,8 @@ private let premiumKeys = [
     "Yours for good",
     "%1$@ is charged each month until you cancel. Cancel at least 24 hours before it renews, in your Apple Account settings.",
     "Monthly, until %1$@",
-    "See how you really drink, and what would help.",
+    // The paywall's lead line since 1.6 (spec `2026-12-14-after-the-competitor-report-design.md` §5.2).
+    "Make WaterBuddy yours, and drink with a plan.",
     "Month view and full history",
     "Every day you have logged, a month at a glance",
     "Your patterns",
@@ -312,6 +315,15 @@ private let premiumKeys = [
     "Your servings could not be read. Try again.",
     "Servings in this file",
     "and %1$d more",
+    // Set B since 1.6: the quiet days are Premium's, and a lapse's way back (spec
+    // `2026-12-14-after-the-competitor-report-design.md` §5.1).
+    "Quiet days",
+    "No reminders on the days you choose",
+    "Remind me every day",
+    "Opens Premium",
+    // Settings' link beside *Privacy Policy*, for everyone since 1.6 (spec
+    // `2026-12-14-after-the-competitor-report-design.md` §5.3).
+    "Rate WaterBuddy",
 ]
 
 /// Settings' *Apple Health* card (spec `2026-10-29-apple-health-design.md` §6).

@@ -16,11 +16,15 @@ import Foundation
 /// table cell by cell. It is an estimate for a hydration app's daily target, not advice about
 /// anyone's health, and the screen says so under it.
 ///
+/// **Since 1.6, 500 ml more for hot weather or heavy sweating** (spec
+/// `2026-12-14-after-the-competitor-report-design.md` §5.5, D6), rounded and held to the slider with the rest. The
+/// table's hot column follows from it, and `GoalSuggestionTests` holds that cell by cell too.
+///
 /// **In whole numbers only.** A pound is exactly 0.45359237 kg, so a weight in pounds becomes
 /// millilitres as a fraction of integers, rounded once to the whole millilitre. No `Double` ever
 /// holds a volume (`CLAUDE.md`, *No floating-point millilitres*).
 ///
-/// **It keeps nothing.** A weight goes in and a goal comes out. Neither the weight nor its unit is
+/// **It keeps nothing.** A weight goes in and a goal comes out. Neither the weight, its unit nor the heat is
 /// stored anywhere (rule `70-privacy`).
 ///
 /// A plain value at file scope and `nonisolated`, so its suite reads it off the main actor (rule
@@ -35,10 +39,13 @@ nonisolated enum GoalSuggestion {
     static let poundNumerator = 45_359_237
     static let poundDenominator = 100_000_000
 
-    /// The goal for `weight` in `unit` at `activity`, on the slider's step and inside its range.
-    static func goal(weight: Int, unit: Unit, activity: Activity) -> Int {
+    /// What hot weather or heavy sweating adds (D6).
+    static let hotWeatherMillilitres = 500
+
+    /// The goal for `weight` in `unit` at `activity`, in the heat or not, on the slider's step and inside its range.
+    static func goal(weight: Int, unit: Unit, activity: Activity, hot: Bool) -> Int {
         let step = WelcomeView.goalStep
-        let total = millilitres(for: weight, in: unit) + activity.millilitres
+        let total = millilitres(for: weight, in: unit) + activity.millilitres + (hot ? hotWeatherMillilitres : 0)
         // Half-up to the nearest step: a total exactly between two takes the higher.
         let rounded = (total + step / 2) / step * step
         return min(max(rounded, WelcomeView.goalRange.lowerBound), WelcomeView.goalRange.upperBound)

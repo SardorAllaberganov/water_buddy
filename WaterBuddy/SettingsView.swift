@@ -165,7 +165,8 @@ struct SettingsView: View {
                             .scrollDepth()
                     }
                     LanguageCard().arrives(arrived, order: lead + 8).scrollDepth()
-                    privacyPolicyLink.arrives(arrived, order: lead + 9).scrollDepth()
+                    rateLink.arrives(arrived, order: lead + 9).scrollDepth()
+                    privacyPolicyLink.arrives(arrived, order: lead + 10).scrollDepth()
                     Spacer(minLength: 0)
                 }
                 // The reminders card changes what it says, and with it its height: when
@@ -266,9 +267,9 @@ struct SettingsView: View {
                     .transition(.opacity)
             }
 
-            if premiumGate != .hidden {
-                CoachingRows(gate: premiumGate) { paywall = .settings }
-            }
+            // The schedule is anyone's since 1.6; *Only when behind* stays where the gate says (spec
+            // `2026-12-14-after-the-competitor-report-design.md` §5.1).
+            CoachingRows(gate: premiumGate) { paywall = .settings }
         }
         // `.frosted`, not `.sheer`: this pane carries sentence-length text, and the density scale
         // exists because tint and blur compete (rule `60-design-system`).
@@ -284,12 +285,6 @@ struct SettingsView: View {
     /// Whether a theme's tap opens the paywall rather than choosing it: Aurora never does (D5).
     nonisolated static func themeOpens(_ theme: AppTheme, gate: PremiumAccess.Gate) -> Bool {
         theme != .aurora && gate != .open
-    }
-
-    /// After a lapse, the free way back: *Use the standard schedule*, under a locked custom schedule
-    /// (spec `2026-10-30-coaching-design.md` D2). An open row's sheet has its own.
-    nonisolated static func offersStandardReset(gate: PremiumAccess.Gate, schedule: ReminderPlan.Schedule) -> Bool {
-        gate == .locked && schedule != .standard
     }
 
     /// The free way back for a locked holder: Cup, Glass and Bottle on Home again, every vessel kept (D5, D14).
@@ -532,6 +527,25 @@ struct SettingsView: View {
         if let policy = PaywallView.privacyPolicy, policy.scheme == "https" {
             Link(destination: policy) {
                 Text("Privacy Policy", bundle: strings)
+                    .font(SettingsStyle.link)
+                    .foregroundStyle(.white.opacity(SettingsStyle.noteOpacity))
+                    .multilineTextAlignment(.center)
+                    .legibleOnBackdrop()
+                    .frame(maxWidth: .infinity, minHeight: SettingsStyle.linkHeight)
+                    .contentShape(Rectangle())
+            }
+        }
+    }
+
+    /// *Rate WaterBuddy*, for every user since 1.6: the App Store's page for writing a review, opened on the user's
+    /// tap (spec `2026-12-14-after-the-competitor-report-design.md` §5.3). A `Link`, not StoreKit's request, which iOS
+    /// may decline to show; the app learns nothing back (rule `70-privacy`, *Three links*). Drawn as the privacy
+    /// policy's link is, above it.
+    @ViewBuilder
+    private var rateLink: some View {
+        if let review = ReviewPrompt.writeAReview {
+            Link(destination: review) {
+                Text("Rate WaterBuddy", bundle: strings)
                     .font(SettingsStyle.link)
                     .foregroundStyle(.white.opacity(SettingsStyle.noteOpacity))
                     .multilineTextAlignment(.center)
@@ -849,10 +863,12 @@ private struct LanguageCard: View {
 // MARK: - Set B
 
 /// Set B's two rows on the reminders card (spec `2026-10-30-coaching-design.md` §3.1, D4, D8): the schedule and
-/// *Only when behind* — open for Premium, locked where the paywall is offered (``PremiumAccess/gate(status:offered:)``).
+/// *Only when behind*. **Since 1.6 the schedule is anyone's** (spec `2026-12-14-after-the-competitor-report-design.md`
+/// §5.1): its row opens the sheet for everyone, and only the sheet's quiet days are Premium's. *Only when behind* is
+/// open for Premium, locked where the paywall is offered, absent where it is not (``PremiumAccess/gate(status:offered:)``).
 ///
-/// **What the user set keeps working on a lapse** (D2): the rows lock, the stored values stay, and going back is
-/// free — *Use the standard schedule*, and the switch's off.
+/// **What the user set keeps working on a lapse** (D2): the quiet days and the switch lock, the stored values stay,
+/// and going back is free — *Remind me every day* in the sheet, and the switch's off.
 private struct CoachingRows: View {
 
     let gate: PremiumAccess.Gate
@@ -870,18 +886,18 @@ private struct CoachingRows: View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
             scheduleRow
-            if SettingsView.offersStandardReset(gate: gate, schedule: manager.reminderSchedule) {
-                standardButton
+            if gate != .hidden {
+                Hairline()
+                behindToggle
+                    .padding(.top, 8)
+                Text(behindLine)
+                    .cardNote()
+                    .padding(.top, 4)
             }
-            Hairline()
-            behindToggle
-                .padding(.top, 8)
-            Text(behindLine)
-                .cardNote()
-                .padding(.top, 4)
         }
+        // The gate goes in with the schedule, so a purchase made over the sheet opens its days where they stand.
         .sheet(item: $editing) { schedule in
-            ReminderScheduleSheet(schedule: schedule)
+            ReminderScheduleSheet(schedule: schedule, gate: gate)
         }
     }
 
@@ -891,11 +907,7 @@ private struct CoachingRows: View {
 
     private var scheduleRow: some View {
         Button {
-            if gate == .open {
-                editing = manager.reminderSchedule
-            } else {
-                openPaywall()
-            }
+            editing = manager.reminderSchedule
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -909,7 +921,7 @@ private struct CoachingRows: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Image(systemName: gate == .open ? "chevron.right" : "lock.fill")
+                Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
@@ -923,28 +935,12 @@ private struct CoachingRows: View {
         .accessibilityValue(spokenValue)
     }
 
-    /// The schedule in words, its quiet days named in full, and *Premium* while locked — History's switch's
-    /// convention.
+    /// The schedule in words and its quiet days named in full. No *Premium* since 1.6: the row opens the sheet for
+    /// anyone, and the sheet's quiet days say it themselves.
     private var spokenValue: String {
         var parts = [summary.spoken]
         if let quiet = summary.spokenQuiet { parts.append(quiet) }
-        if gate == .locked { parts.append(strings.localizedString(forKey: "Premium", value: nil, table: nil)) }
         return parts.joined(separator: ", ")
-    }
-
-    private var standardButton: some View {
-        Button {
-            manager.reminderSchedule = .standard
-        } label: {
-            Text("Use the standard schedule", bundle: strings)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .liquidGlass(in: Capsule(), density: .sheer, elevation: .resting, interactive: true)
-        }
-        .buttonStyle(PressStyle())
-        .padding(.vertical, 8)
     }
 
     /// The switch draws and speaks; ``SwitchRowTaps`` takes its row's taps (#229).
@@ -1073,7 +1069,7 @@ private struct ExportCard: View {
 /// *Caffeine* — open for Premium, locked where the paywall is offered (``PremiumAccess/gate(status:offered:)``), as
 /// export's card is (spec `2026-11-28-caffeine-design.md` §6). One button: the sheet for a holder, the paywall for
 /// anyone else. Beneath it, while locked with the cut-off on, *Turn off the cut-off*: a lapsed holder keeps what they
-/// set (R5), and can still stop a reminder they can no longer edit, as set B's *Use the standard schedule* lets them.
+/// set (R5), and can still stop a reminder they can no longer edit, as set B's *Remind me every day* lets them.
 private struct CaffeineCard: View {
 
     let gate: PremiumAccess.Gate

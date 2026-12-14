@@ -175,6 +175,32 @@ struct ReviewPromptTests {
         #endif
     }
 
+    /// Since 1.6 Home also waits when it is shown on a day already at its goal, whichever door reached it — the
+    /// widget, Siri, the control, a reminder's button, the Live Activity or the Watch (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.3): only the page the user sees, in an active app.
+    @Test func homeWaitsWhenItIsShownOnADayAtItsGoal() {
+        let table: [(shown: Bool, active: Bool, reached: Bool, waits: Bool)] = [
+            (true, true, true, true),
+            (true, true, false, false),
+            (true, false, true, false),
+            (false, true, true, false),
+            (false, false, true, false),
+            (false, true, false, false),
+            (true, false, false, false),
+            (false, false, false, false),
+        ]
+        for row in table {
+            #expect(ReviewPrompt.waitsOnAppearance(pageShown: row.shown, active: row.active, reachedGoal: row.reached)
+                    == row.waits, "shown \(row.shown), active \(row.active), reached \(row.reached)")
+        }
+    }
+
+    /// Settings' *Rate WaterBuddy*: the App Store's page for writing a review of this app, on the user's tap (rule
+    /// `70-privacy`, *Three links*).
+    @Test func theRateLinkIsTheAppStoresReviewPage() {
+        #expect(ReviewPrompt.writeAReview?.absoluteString == "https://apps.apple.com/app/id6807675132?action=write-review")
+    }
+
     /// The request meets a screen at rest: the confetti has landed first.
     @Test func theRequestWaitsForTheConfettiToLand() {
         #expect(ReviewPrompt.pause > .seconds(Confetti.duration))

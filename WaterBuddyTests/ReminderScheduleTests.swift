@@ -22,6 +22,17 @@ struct ReminderScheduleTests {
         #expect(ReminderPlan.hours == Schedule.standard.hours, "the welcome's bells read the standard grid")
     }
 
+    /// *Remind me every day*, a locked user's free way back since 1.6: the quiet days go, the hours stay (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.1).
+    @Test func everyDayClearsTheQuietDaysAndKeepsTheHours() throws {
+        let quiet = try #require(Schedule(first: 5, last: 23, every: 2, quietWeekdays: [1, 7]))
+        let everyDay = quiet.everyDay
+        #expect(everyDay.quietWeekdays.isEmpty)
+        #expect(everyDay.first == 5 && everyDay.last == 23 && everyDay.every == 2)
+        #expect(Schedule(stored: everyDay.stored) == everyDay, "the plan reads it back")
+        #expect(Schedule.standard.everyDay == .standard)
+    }
+
     @Test func aScheduleIsAcceptedAtEachEdgeOfTheDay() {
         #expect(Schedule(first: 5, last: 23, every: 1) != nil)
         #expect(Schedule(first: 5, last: 23, every: 2) != nil)

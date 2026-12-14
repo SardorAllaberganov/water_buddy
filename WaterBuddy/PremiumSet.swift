@@ -18,15 +18,10 @@ import Foundation
 /// `nonisolated`, so the switch reads it from off the main actor (rule `43-concurrency`).
 nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
 
-    /// Set A — month view and full history, patterns, personal insights, the monthly recap.
-    case understand
-
-    /// Set B — your own reminder schedule, the pace line, reminders only when behind (spec
-    /// `2026-10-30-coaching-design.md`).
-    case coached
-
-    /// Export, sold beside the sets (`docs/ROADMAP.md` §5; spec `2026-11-01-export-design.md` D11).
-    case portable
+    // **Declared in the paywall's order**, which lists the sets as they are declared (``onSale``): since 1.6, by what
+    // people pay for — make it yours, caffeine, coached, understand, export (spec
+    // `2026-12-14-after-the-competitor-report-design.md` §5.2, D3). The competitor report found people pay for a look
+    // of their own and a plan to drink by, and least for history.
 
     /// Set C — themes, app icons, your vessels (spec `2026-11-22-set-c-design.md`).
     case personal
@@ -35,10 +30,21 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
     /// `2026-11-28-caffeine-design.md` R5, D9).
     case mindful
 
+    /// Set B — the quiet days, the pace line, reminders only when behind (spec `2026-10-30-coaching-design.md`).
+    /// Since 1.6 the schedule's hours and interval are free and its quiet days are the set's (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.1).
+    case coached
+
+    /// Set A — month view and full history, patterns, personal insights, the monthly recap.
+    case understand
+
+    /// Export, sold beside the sets (`docs/ROADMAP.md` §5; spec `2026-11-01-export-design.md` D11).
+    case portable
+
     /// One thing a set does, as the paywall and the Settings card name it.
     nonisolated enum Feature: CaseIterable, Sendable, Hashable {
         case monthView, patterns, insights, recap
-        case schedule, pace, onlyWhenBehind
+        case quietDays, pace, onlyWhenBehind
         case export
         case themes, appIcons, vessels
         case caffeine
@@ -66,7 +72,8 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .patterns: "chart.bar.fill"
             case .insights: "sparkles"
             case .recap: "doc.text.image"
-            case .schedule: "calendar.badge.clock"
+            // iOS 14: a day without its reminders.
+            case .quietDays: "moon.zzz.fill"
             case .pace: "speedometer"
             case .onlyWhenBehind: "bell.badge"
             case .export: "square.and.arrow.up"
@@ -88,7 +95,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             // `2026-10-23-insights-design.md` §3.9, the owner's ruling closing #164's naming half).
             case .insights: "Personal insights"
             case .recap: "A monthly recap"
-            case .schedule: "Your own reminder schedule"
+            case .quietDays: "Quiet days"
             case .pace: "A pace line"
             case .onlyWhenBehind: "Reminders only when behind"
             case .export: "Export your servings"
@@ -105,7 +112,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .patterns: "When you drink, weekdays against weekends"
             case .insights: "Each week, from your own figures, on your iPhone"
             case .recap: "Your month in one card, yours to share"
-            case .schedule: "Your hours, your interval, your quiet days"
+            case .quietDays: "No reminders on the days you choose"
             case .pace: "Where you should be by now, on Home"
             case .onlyWhenBehind: "A nudge only when you need one"
             case .export: "Every serving as a CSV file, yours to keep"
@@ -125,7 +132,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
             case .recap: nil
             // D10 (spec `2026-10-30-coaching-design.md`): the card keeps set A's three previews; four abreast
             // break at the ordinary sizes. The paywall names set B's in full.
-            case .schedule, .pace, .onlyWhenBehind, .export, .themes, .appIcons, .vessels, .caffeine: nil
+            case .quietDays, .pace, .onlyWhenBehind, .export, .themes, .appIcons, .vessels, .caffeine: nil
             }
         }
     }
@@ -134,7 +141,7 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
     var features: [Feature] {
         switch self {
         case .understand: [.monthView, .patterns, .insights, .recap]
-        case .coached: [.schedule, .pace, .onlyWhenBehind]
+        case .coached: [.quietDays, .pace, .onlyWhenBehind]
         case .portable: [.export]
         case .personal: [.themes, .appIcons, .vessels]
         case .mindful: [.caffeine]
@@ -157,6 +164,6 @@ nonisolated enum PremiumSet: CaseIterable, Sendable, Equatable {
         }
     }
 
-    /// The sets on sale, in declaration order.
+    /// The sets on sale, in declaration order: the paywall's.
     static let onSale: [PremiumSet] = allCases.filter(\.isOnSale)
 }

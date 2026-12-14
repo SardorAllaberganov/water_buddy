@@ -14,7 +14,7 @@ import XCTest
 final class CaffeineUITests: XCTestCase {
 
     private static let card = "Caffeine"
-    private static let offer = "See how you really drink, and what would help."
+    private static let offer = "Make WaterBuddy yours, and drink with a plan."
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -113,7 +113,7 @@ final class CaffeineUITests: XCTestCase {
     }
 
     /// R5: a lapsed holder keeps what they set, locked, and can still turn the cut-off off — the one change a locked
-    /// card offers, as set B's *Use the standard schedule* is.
+    /// card offers, as set B's *Remind me every day* is.
     @MainActor
     func testALapsedHolderKeepsTheirSettingsAndCanTurnTheCutoffOff() throws {
         let app = launch(holding: false, seeded: true)

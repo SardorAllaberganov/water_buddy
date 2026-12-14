@@ -22,8 +22,10 @@ final class PremiumUITests: XCTestCase {
         app.buttons.matching(identifier: label).count + app.links.matching(identifier: label).count
     }
 
-    /// Set B's locked rows (spec `2026-10-30-coaching-design.md` D4): each one element, each opening the
-    /// paywall; turning *Only when behind* on leaves it off.
+    /// Set B's locked parts (spec `2026-10-30-coaching-design.md` D4): each one element, each opening the paywall;
+    /// turning *Only when behind* on leaves it off. Since 1.6 the schedule itself is free and its quiet days are
+    /// the locked part, opening the paywall over the sheet (spec `2026-12-14-after-the-competitor-report-design.md`
+    /// §5.1). A locked tap writes nothing, so this run, on the device's own data, changes none of it.
     @MainActor
     func testAFreeUsersCoachingRowsAreLockedAndOpenThePaywall() throws {
         let app = XCUIApplication()
@@ -36,22 +38,32 @@ final class PremiumUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10), "no Schedule row")
         for _ in 0..<5 where !row.isHittable { app.swipeUp() }
         XCTAssertEqual(app.buttons.matching(identifier: "Schedule").count, 1)
-        XCTAssertTrue((row.value as? String ?? "").contains("Premium"), "the lock is not spoken")
+        XCTAssertFalse((row.value as? String ?? "").contains("Premium"), "the free row is spoken as locked")
         tapWhenReady(row)
-        XCTAssertTrue(app.staticTexts["See how you really drink, and what would help."].waitForExistence(timeout: 5),
-                      "Schedule did not open the paywall")
+        let sunday = app.buttons["Sunday"]
+        XCTAssertTrue(sunday.waitForExistence(timeout: 5), "Schedule opened no sheet")
+        XCTAssertEqual(sunday.value as? String, "Premium", "the locked day is not spoken as locked")
+        let kept = sunday.isSelected
+        tapWhenReady(sunday)
+        XCTAssertTrue(app.staticTexts["Make WaterBuddy yours, and drink with a plan."].waitForExistence(timeout: 5),
+                      "a quiet day did not open the paywall")
         app.buttons["Not now"].tap()
+        XCTAssertEqual(app.buttons["Sunday"].isSelected, kept, "a locked tap changed the day")
+        app.buttons["Done"].tap()
 
         let behind = app.switches["Only when behind"]
         XCTAssertTrue(behind.waitForExistence(timeout: 5))
         XCTAssertEqual(app.switches.matching(identifier: "Only when behind").count, 1)
         tapWhenReady(behind)
-        XCTAssertTrue(app.staticTexts["See how you really drink, and what would help."].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Make WaterBuddy yours, and drink with a plan."].waitForExistence(timeout: 5),
                       "the switch did not open the paywall")
         app.buttons["Not now"].tap()
         XCTAssertEqual(app.switches["Only when behind"].value as? String, "0", "a free user's switch turned on")
     }
 
+    /// A run not offering the paywall draws nothing of Premium's, but since 1.6 the schedule is free: its row and its
+    /// hours, with no quiet days and no *Only when behind* (spec `2026-12-14-after-the-competitor-report-design.md`
+    /// §5.1).
     @MainActor
     func testAnOrdinaryRunHasNoCoachingRows() throws {
         let app = XCUIApplication()
@@ -59,8 +71,14 @@ final class PremiumUITests: XCTestCase {
         completeWelcomeIfShown(app)
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.sliders["Daily water goal"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Schedule"].waitForExistence(timeout: 3),
-                       "a run not offering the paywall drew a locked row")
+        let row = app.buttons["Schedule"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the free schedule has no row")
+        XCTAssertFalse(app.switches["Only when behind"].exists, "a run not offering the paywall drew a locked row")
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+        tapWhenReady(row)
+        XCTAssertTrue(app.buttons["Every hour"].waitForExistence(timeout: 5), "Schedule opened no sheet")
+        XCTAssertFalse(app.buttons["Sunday"].exists, "the quiet days were drawn with no Premium on offer")
+        app.buttons["Done"].tap()
     }
 
     /// The export card for a free user (spec `2026-11-01-export-design.md` D10): one element, locked, opening the
@@ -83,7 +101,7 @@ final class PremiumUITests: XCTestCase {
             .matching(NSPredicate(format: "label == %@", "Export your servings, Every serving as a CSV file, yours to keep"))
         XCTAssertEqual(row.count, 0, "the row is already on screen")
         tapWhenReady(card)
-        XCTAssertTrue(app.staticTexts["See how you really drink, and what would help."].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Make WaterBuddy yours, and drink with a plan."].waitForExistence(timeout: 5),
                       "the card did not open the paywall")
         XCTAssertEqual(row.count, 1, "the paywall does not list export once")
     }
@@ -135,14 +153,14 @@ final class PremiumUITests: XCTestCase {
         let onSettings = Dictionary(uniqueKeysWithValues: footer.map { ($0, count($0, in: app)) })
         tapWhenReady(see)
 
-        XCTAssertTrue(app.staticTexts["See how you really drink, and what would help."].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Make WaterBuddy yours, and drink with a plan."].waitForExistence(timeout: 5),
                       "no paywall")
         XCTAssertTrue(app.staticTexts["Logging water is free, always."].exists)
         // Each row is one element carrying its title and its line. Counted by the whole row's label:
         // XCUITest also lists the row's own title beneath it, which VoiceOver does not stop on
         // (`tasks/lessons.md`, 2026-10-17; the owner's ruling, 2026-10-22).
         for title in ["Month view and full history", "Your patterns", "Personal insights", "A monthly recap",
-                      "Your own reminder schedule", "A pace line", "Reminders only when behind"] {
+                      "Quiet days", "A pace line", "Reminders only when behind"] {
             let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", title + ", "))
             XCTAssertEqual(row.count, 1, "\(title) is not one element")
         }
@@ -196,7 +214,7 @@ final class PremiumUITests: XCTestCase {
         XCTAssertEqual(count("Back to this week", in: app), 1, "Back to this week is not one element")
         tapWhenReady(app.buttons["See Premium"])
 
-        let paywall = app.staticTexts["See how you really drink, and what would help."]
+        let paywall = app.staticTexts["Make WaterBuddy yours, and drink with a plan."]
         XCTAssertTrue(paywall.waitForExistence(timeout: 5), "See Premium opened no paywall")
         app.buttons["Not now"].tap()
         XCTAssertTrue(paywall.waitForNonExistence(timeout: 5), "Not now did not close the paywall")
@@ -233,7 +251,7 @@ final class PremiumUITests: XCTestCase {
         XCTAssertEqual(count("See Premium", in: app), 1, "See Premium is not one element")
         tapWhenReady(app.buttons["See Premium"])
 
-        let paywall = app.staticTexts["See how you really drink, and what would help."]
+        let paywall = app.staticTexts["Make WaterBuddy yours, and drink with a plan."]
         XCTAssertTrue(paywall.waitForExistence(timeout: 5), "See Premium opened no paywall")
         app.buttons["Not now"].tap()
         XCTAssertTrue(paywall.waitForNonExistence(timeout: 5), "Not now did not close the paywall")

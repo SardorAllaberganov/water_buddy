@@ -442,7 +442,8 @@ struct PaywallOfferTests {
         // Set B joined set A on sale with the pace line (spec `2026-10-30-coaching-design.md`), export joined
         // both as it was built (spec `2026-11-01-export-design.md` D11), set C joined them with the icons
         // (spec `2026-11-22-set-c-design.md` D22), and caffeine as it was built (spec `2026-11-28-caffeine-design.md` R5).
-        #expect(PaywallView.shownSets(debug: false) == [.understand, .coached, .portable, .personal, .mindful])
+        // Listed since 1.6 by what people pay for (spec `2026-12-14-after-the-competitor-report-design.md` §5.2).
+        #expect(PaywallView.shownSets(debug: false) == [.personal, .mindful, .coached, .understand, .portable])
     }
 
     /// The policy's page is the owner's GitHub user site, pinned whole as Apple's terms are: a scheme

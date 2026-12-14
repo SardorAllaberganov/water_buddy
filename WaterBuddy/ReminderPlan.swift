@@ -137,7 +137,7 @@ enum ReminderPlan {
     ///
     /// **Validated whole, never repaired** — `DataManager.resolveServings(in:)`'s reason: a schedule nobody
     /// chose is worse than the standard one. Every move the sheet makes (`with(first:)`, `with(last:)`,
-    /// `with(every:)`, `toggling(weekday:)`) returns one this accepts.
+    /// `with(every:)`, `toggling(weekday:)`, `everyDay`) returns one this accepts.
     nonisolated struct Schedule: Equatable, Hashable, Sendable, Identifiable {
 
         let first: Int
@@ -238,6 +238,12 @@ enum ReminderPlan {
                 quiet.insert(weekday)
             }
             return Schedule(checkedFirst: first, last: last, every: every, quietWeekdays: quiet)
+        }
+
+        /// The same hours on every day: *Remind me every day*, a locked user's free way back from the quiet days, which
+        /// are Premium's while the hours are anyone's (spec `2026-12-14-after-the-competitor-report-design.md` §5.1).
+        var everyDay: Schedule {
+            Schedule(checkedFirst: first, last: last, every: every, quietWeekdays: [])
         }
 
         /// The nearest valid schedule: the interval one the menu offers, the first early enough to leave one

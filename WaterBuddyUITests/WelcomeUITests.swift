@@ -235,7 +235,8 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "Back").count, 1)
         XCTAssertEqual(app.buttons.matching(identifier: "Work it out for me").count, 1)
         app.buttons["Work it out for me"].tap()
-        for name in ["Light, Mostly sitting", "Moderate, Exercise some days", "Active, Exercise most days", "kg", "lb"] {
+        for name in ["Light, Mostly sitting", "Moderate, Exercise some days", "Active, Exercise most days", "kg", "lb",
+                     "Hot weather or heavy sweating"] {
             XCTAssertEqual(app.buttons.matching(identifier: name).count, 1, "\(name) is not one button")
         }
         XCTAssertEqual(app.pickerWheels.count, 1, "the weight wheel is not one element")
@@ -436,6 +437,26 @@ final class WelcomeUITests: XCTestCase {
         app.buttons["Light, Mostly sitting"].tap()
         XCTAssertTrue(app.buttons["Use \(spoken(2_100))"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.sliders["Daily water goal"].value as? String, spoken(2_000), "picking an activity moved the goal")
+    }
+
+    /// Since 1.6 the heat adds half a litre to the suggestion, and nothing else (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.5): both units' starts agree at *Moderate* — 70 kg in the
+    /// heat is 2,950 and 155 lb 2,959, both 3,000 — and the choice turns back off.
+    @MainActor
+    func testHotWeatherMovesOnlyTheSuggestion() throws {
+        let app = calculatorOpen()
+        let hot = app.buttons["Hot weather or heavy sweating"]
+        XCTAssertTrue(hot.waitForExistence(timeout: 5), "the calculator has no hot-weather choice")
+        XCTAssertFalse(hot.isSelected, "the calculator starts in the heat")
+
+        hot.tap()
+        XCTAssertTrue(app.buttons["Use \(spoken(3_000))"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Hot weather or heavy sweating"].isSelected)
+        XCTAssertEqual(app.sliders["Daily water goal"].value as? String, spoken(2_000), "the heat moved the goal")
+
+        app.buttons["Hot weather or heavy sweating"].tap()
+        XCTAssertTrue(app.buttons["Use \(spoken(2_500))"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Hot weather or heavy sweating"].isSelected)
     }
 
     /// The unit switch converts the weight shown, whichever unit the region started in: kilograms

@@ -1284,6 +1284,24 @@ final class GoalSetupUITests: XCTestCase {
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10), "the Privacy Policy link did not open Safari")
     }
 
+    /// Settings links the App Store's page for writing a review, for every user, since 1.6 (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.3; rule `70-privacy`, *Three links*). One link, found as
+    /// the privacy policy's is. Not tapped: a simulator has no App Store, and the address is pinned by
+    /// `theRateLinkIsTheAppStoresReviewPage`.
+    @MainActor
+    func testSettingsLinksARatingForEveryone() throws {
+        let app = launchedOnHome()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.sliders["Daily water goal"].waitForExistence(timeout: 5), "Settings did not appear")
+
+        let row = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND (elementType == %d OR elementType == %d)",
+            "Rate WaterBuddy", XCUIElement.ElementType.link.rawValue, XCUIElement.ElementType.button.rawValue
+        ))
+        XCTAssertTrue(row.firstMatch.waitForExistence(timeout: 5), "Settings carries no Rate WaterBuddy link")
+        XCTAssertEqual(row.count, 1, "Settings' Rate WaterBuddy row is not one element")
+    }
+
     /// Guards the extraction of `AuroraBackground` and `PressStyle` out of `HomeView.swift`:
     /// the vessel is a single accessibility element, and it is the thing that would go missing
     /// if the view tree came apart.

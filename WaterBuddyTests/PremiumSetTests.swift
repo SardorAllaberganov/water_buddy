@@ -14,14 +14,17 @@ import UIKit
 /// §3.6). The suite is not `@MainActor`: the switch reads the sets from off it.
 struct PremiumSetTests {
 
+    /// The paywall's order since 1.6, by what people pay for: make it yours, caffeine, coached, understand, export (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.2, D3).
     @Test func setAListsItsFourFeaturesInOrder() {
-        #expect(PremiumSet.allCases == [.understand, .coached, .portable, .personal, .mindful])
+        #expect(PremiumSet.allCases == [.personal, .mindful, .coached, .understand, .portable])
         #expect(PremiumSet.understand.features == [.monthView, .patterns, .insights, .recap])
     }
 
-    /// Set B (spec `2026-10-30-coaching-design.md` §3.4).
+    /// Set B (spec `2026-10-30-coaching-design.md` §3.4). Since 1.6 its first row is the quiet days: the hours and the
+    /// interval are free (spec `2026-12-14-after-the-competitor-report-design.md` §5.1).
     @Test func setBListsItsThreeFeaturesInOrder() {
-        #expect(PremiumSet.coached.features == [.schedule, .pace, .onlyWhenBehind])
+        #expect(PremiumSet.coached.features == [.quietDays, .pace, .onlyWhenBehind])
     }
 
     /// Set A went on sale with the recap (spec `2026-10-24-monthly-recap-design.md` §3.8), set B with its last
@@ -32,7 +35,7 @@ struct PremiumSetTests {
         #expect(PremiumSet.portable.isOnSale)
         #expect(PremiumSet.personal.isOnSale)
         #expect(PremiumSet.mindful.isOnSale)
-        #expect(PremiumSet.onSale == [.understand, .coached, .portable, .personal, .mindful])
+        #expect(PremiumSet.onSale == [.personal, .mindful, .coached, .understand, .portable])
     }
 
     /// D10: Settings' Premium card keeps its three previews — four abreast break at the ordinary sizes.
@@ -43,7 +46,7 @@ struct PremiumSetTests {
     }
 
     @Test func setBsRowsAreWordedInEveryLanguage() {
-        for language in [AppLanguage.english, .russian, .uzbek] {
+        for language in [AppLanguage.english, .russian, .uzbek, .spanish] {
             let strings = language.bundle
             #expect(strings.bundleURL.lastPathComponent == "\(language.code ?? "").lproj")
             for feature in PremiumSet.coached.features {
@@ -54,7 +57,9 @@ struct PremiumSetTests {
                         "\(language.code ?? ""): \(title) was not translated")
             }
         }
-        #expect(PremiumSet.Feature.schedule.title(in: AppLanguage.english.bundle) == "Your own reminder schedule")
+        let english = AppLanguage.english.bundle
+        #expect(PremiumSet.Feature.quietDays.title(in: english) == "Quiet days")
+        #expect(PremiumSet.Feature.quietDays.line(in: english) == "No reminders on the days you choose")
     }
 
     /// Sold beside the sets (`docs/ROADMAP.md` §5; spec `2026-11-01-export-design.md` D11).

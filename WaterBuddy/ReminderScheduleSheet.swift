@@ -15,15 +15,25 @@ import SwiftUI
 /// there is no *Save* to forget. Every move goes through ``ReminderPlan/Schedule``'s own, so the sheet can only
 /// write a schedule the plan accepts (`theSheetsMenusOfferOnlySchedulesThePlanAccepts`).
 ///
-/// Opened only for a Premium holder: Settings' row opens the paywall for anyone else (D4).
+/// **Opened for everyone since 1.6** (spec `2026-12-14-after-the-competitor-report-design.md` §5.1): the hours and the
+/// interval are anyone's. The quiet days are Premium's, drawn where ``gate`` says — open, locked or absent, as Settings'
+/// *Only when behind* is. A locked day opens the paywall over the sheet and changes nothing; a locked user whose schedule
+/// keeps quiet days, set before a lapse, is offered *Remind me every day*, which clears them and keeps the hours.
 struct ReminderScheduleSheet: View {
 
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
 
+    /// Where the quiet days stand: Settings' gate, handed in again as it changes, so a purchase made over the sheet
+    /// opens them where they are.
+    let gate: PremiumAccess.Gate
+
     /// What the sheet shows, seeded from the schedule it was opened on (rule `50-views`).
     @State private var draft: ReminderPlan.Schedule
+
+    /// The paywall, opened over the sheet by a locked day (rule `50-views`). The entry is Settings': the sheet is its.
+    @State private var paywall: PaywallView.Entry?
 
     /// Bumped by every choice, for the selection tick (rule `60-design-system`).
     @State private var picks = 0
@@ -31,7 +41,8 @@ struct ReminderScheduleSheet: View {
     /// Whether the sheet has landed (``Landing``). Presentation state, gone with the sheet.
     @State private var landed = false
 
-    init(schedule: ReminderPlan.Schedule) {
+    init(schedule: ReminderPlan.Schedule, gate: PremiumAccess.Gate) {
+        self.gate = gate
         _draft = State(initialValue: schedule)
     }
 
@@ -55,7 +66,9 @@ struct ReminderScheduleSheet: View {
                         }
                         .lands(landed, order: 1)
                         intervals.lands(landed, order: 2)
-                        days.lands(landed, order: 3)
+                        if Self.drawsDays(gate: gate) {
+                            days.lands(landed, order: 3)
+                        }
                         if draft != .standard {
                             standardButton.lands(landed, order: 4)
                         }
@@ -78,6 +91,7 @@ struct ReminderScheduleSheet: View {
         .onChange(of: manager.reminderSchedule) { _, schedule in
             draft = schedule
         }
+        .sheet(item: $paywall) { entry in PaywallView(entry: entry) }
     }
 
     private func commit(_ schedule: ReminderPlan.Schedule) {
@@ -210,14 +224,21 @@ struct ReminderScheduleSheet: View {
     /// The seven days in the locale's order, each a disc: lit while it keeps its reminders. Across the row
     /// where it fits; where it does not — seven 44-pt discs need 308 pt, and a 320-pt Display Zoom screen
     /// leaves 272 inside the margins — the discs scroll rather than shrink below the floor (rule
-    /// `65-accessibility`). Under the row, while one day is left, why it will not turn off.
+    /// `65-accessibility`). Under the row, while one day is left, why it will not turn off; and while the days are
+    /// locked with a quiet one among them, the free way back.
     private var days: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Days", bundle: strings)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white)
-                .legibleOnBackdrop()
-                .accessibilityHidden(true)
+            HStack(spacing: 6) {
+                Text("Days", bundle: strings)
+                    .font(.footnote.weight(.semibold))
+                if Self.dayOpensPaywall(gate: gate) {
+                    Image(systemName: "lock.fill")
+                        .font(.caption2.weight(.semibold))
+                }
+            }
+            .foregroundStyle(.white)
+            .legibleOnBackdrop()
+            .accessibilityHidden(true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
                     ForEach(Self.weekdays(in: locale), id: \.self) { weekday in
@@ -245,6 +266,10 @@ struct ReminderScheduleSheet: View {
                     .legibleOnBackdrop()
                     .accessibilityHidden(true)
             }
+            if Self.offersEveryDay(gate: gate, schedule: draft) {
+                everyDayButton
+                    .padding(.top, 4)
+            }
         }
         .animation(.smooth(duration: 0.3), value: lastDayKept)
     }
@@ -259,8 +284,13 @@ struct ReminderScheduleSheet: View {
         let mayToggle = draft.mayToggle(weekday: weekday)
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = locale
+        let locked = Self.dayOpensPaywall(gate: gate)
         return Button {
-            commit(draft.toggling(weekday: weekday))
+            if locked {
+                paywall = .settings
+            } else {
+                commit(draft.toggling(weekday: weekday))
+            }
         } label: {
             Text(calendar.veryShortStandaloneWeekdaySymbols[weekday - 1])
                 // A share of its circle, never a text style: the disc is a fixed 44-pt target (rule `65-accessibility`).
@@ -274,8 +304,26 @@ struct ReminderScheduleSheet: View {
         // The last day keeping reminders: VoiceOver says *dimmed*, and the hint says why (D6).
         .disabled(!mayToggle)
         .accessibilityLabel(calendar.standaloneWeekdaySymbols[weekday - 1])
-        .accessibilityHint(mayToggle ? Text(verbatim: "") : Text("One day always keeps its reminders.", bundle: strings))
+        // While locked, *Premium* and what a tap does, as Settings' locked rows say it (rule `65-accessibility`).
+        .accessibilityValue(locked ? Text("Premium", bundle: strings) : Text(verbatim: ""))
+        .accessibilityHint(!mayToggle ? Text("One day always keeps its reminders.", bundle: strings)
+            : locked ? Text("Opens Premium", bundle: strings) : Text(verbatim: ""))
         .accessibilityAddTraits(keeps ? [.isSelected] : [])
+    }
+
+    /// The quiet days off, the hours kept: a locked user's free way back (``ReminderPlan/Schedule/everyDay``).
+    private var everyDayButton: some View {
+        Button {
+            commit(draft.everyDay)
+        } label: {
+            Text("Remind me every day", bundle: strings)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
+                .liquidGlass(in: Capsule(), density: .sheer, elevation: .resting, interactive: true)
+        }
+        .buttonStyle(PressStyle())
     }
 
     private var standardButton: some View {
@@ -313,6 +361,22 @@ struct ReminderScheduleSheet: View {
     private static let letter: CGFloat = 17.0 / 44.0
     /// A quiet day's letter — still 4.5:1 on its glass, to be measured on the walk.
     private static let quietOpacity = 0.7
+
+    /// Whether the quiet days are drawn: where Premium is held or offered, as *Only when behind* is.
+    nonisolated static func drawsDays(gate: PremiumAccess.Gate) -> Bool {
+        gate != .hidden
+    }
+
+    /// Whether a day's tap opens the paywall rather than turning it: while Premium is offered and not held.
+    nonisolated static func dayOpensPaywall(gate: PremiumAccess.Gate) -> Bool {
+        gate == .locked
+    }
+
+    /// *Remind me every day*: for a locked user whose schedule keeps a quiet day. A holder turns a day back with its
+    /// disc, and custom hours need no way back: anyone may change them.
+    nonisolated static func offersEveryDay(gate: PremiumAccess.Gate, schedule: ReminderPlan.Schedule) -> Bool {
+        gate == .locked && !schedule.quietWeekdays.isEmpty
+    }
 
     /// The first hours on offer: early enough to leave one interval before 23:00.
     nonisolated static func firstHours(every: Int) -> [Int] {
@@ -391,5 +455,5 @@ struct ReminderScheduleSheet: View {
         rescheduleReminders: { _ in },
         publishWrist: { _ in }
     )
-    return ReminderScheduleSheet(schedule: .standard).environment(manager)
+    return ReminderScheduleSheet(schedule: .standard, gate: .open).environment(manager)
 }

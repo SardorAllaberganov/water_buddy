@@ -273,7 +273,9 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: PaywallStyle.rowGap) {
             // Full white: by the card's lit corner it read 4.32:1 at 0.92, 4.54 at 0.96 and 4.77 at
             // 1.0 (Task 8) — as the welcome's card line went to full white.
-            Text("See how you really drink, and what would help.", bundle: strings)
+            // Both kinds of extra people pay for, since 1.6: a look of their own and a plan (spec
+            // `2026-12-14-after-the-competitor-report-design.md` §5.2, D3).
+            Text("Make WaterBuddy yours, and drink with a plan.", bundle: strings)
                 .font(.body)
                 .foregroundStyle(.white)
             ForEach(Array(Self.shownSets(debug: Self.isDebug).flatMap(\.features).enumerated()), id: \.element) { index, feature in

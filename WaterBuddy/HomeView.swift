@@ -254,10 +254,13 @@ struct HomeView: View {
     /// Bumped each time the goal is crossed **upward**, and used as the confetti's seed as well as
     /// its trigger — so two celebrations in one day are two different bursts, not a replay.
     @State private var goalBursts = 0
-    /// Bumped when a pour **on this screen** takes today across the goal — and only then. A crossing
-    /// `refresh()` picks up as the app comes forward is right after launch, which is no time to ask
-    /// for a rating (spec D5). Keys the wait before the request (``askForARating(after:)``).
-    @State private var goalPours = 0
+    /// Bumped at each moment a rating may be asked for: a pour **on this screen** that takes today across the
+    /// goal, and, since 1.6, Home shown on a day already at its goal, whichever door reached it
+    /// (``considerARating()``). Until 1.6 a crossing `refresh()` picked up as the app came forward was no time to
+    /// ask (spec D5); someone who logs from the widgets and the Watch was then almost never asked (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.3). Keys the wait before the request
+    /// (``askForARating(after:)``).
+    @State private var ratingMoments = 0
     /// The crossing whose rating request is still waiting; `nil` once its pause has ended, whatever
     /// came of it, or as soon as Home stops being the page shown or the app stops being active
     /// (plan P2).
@@ -337,10 +340,14 @@ struct HomeView: View {
         // Same edge, a second consumer. `sensoryFeedback`'s closure cannot mutate state, so the
         // burst counter is bumped here rather than folded into the modifier above.
         .onChange(of: manager.hasReachedGoal) { wasReached, isReached in
-            if isReached && !wasReached { goalBursts += 1 }
+            if isReached && !wasReached {
+                goalBursts += 1
+                // A crossing another door made, read as the app comes forward or as the Watch's pour lands.
+                considerARating()
+            }
         }
         .task(id: undoClock) { await expire(undoClock) }
-        .task(id: goalPours) { await askForARating(after: goalPours) }
+        .task(id: ratingMoments) { await askForARating(after: ratingMoments) }
         // Leaving the app ends the offer, as leaving the tab does. Under VoiceOver an offer has no
         // deadline, and one made in the morning would otherwise still be standing in the
         // afternoon. Only the background: Control Center or a notification pulled over the screen
@@ -353,19 +360,22 @@ struct HomeView: View {
             }
             // Anything that takes the app out of `.active` ends a rating's wait — Control Center
             // too, which the offer survives: the request would otherwise meet the user on their
-            // way back.
-            if phase != .active { ratingWait = nil }
+            // way back. Coming back is a moment of its own, on a day already at its goal.
+            if phase != .active { ratingWait = nil } else { considerARating() }
         }
         // A change of tab ends it at the turn. The page stays in the tree while it slides out, so
         // the wait's own task is not cancelled until the slide has ended — and a request asked in
         // that time lands on the page sliding in (``EnvironmentValues/pageIsShown``).
         .onChange(of: pageIsShown) { _, shown in
-            if !shown { ratingWait = nil }
+            if !shown { ratingWait = nil } else { considerARating() }
         }
         .onChange(of: manager.streak) { was, now in
             if now > was { streakRises += 1 }
         }
-        .onAppear { manager.refresh() }
+        .onAppear {
+            manager.refresh()
+            considerARating()
+        }
         // Leaving the tab ends the offer, and nothing here has to say so: a page is rebuilt when
         // its tab is shown, and its state with it (`testAnUndoOfferDoesNotOutliveItsScreen`).
         // The one page that is not is one returned to before it had finished sliding out — it
@@ -995,8 +1005,8 @@ struct HomeView: View {
         // Two reads around the one call, not a second call: the pour that reached the goal is the
         // one moment a rating may be asked for.
         if !wasReached, manager.hasReachedGoal {
-            goalPours += 1
-            ratingWait = goalPours
+            ratingMoments += 1
+            ratingWait = ratingMoments
         }
         // A drop for a pour that was logged, and none under Reduce Motion: it is travel across
         // the screen (rule `65-accessibility`). The serving is in the store already; the drop
@@ -1017,7 +1027,7 @@ struct HomeView: View {
     /// model says this is the moment (rule `70-privacy`, *StoreKit, for the review request and for
     /// Premium*).
     ///
-    /// Keyed on ``goalPours``, so the next crossing starts the wait again. After the pause it asks
+    /// Keyed on ``ratingMoments``, so the next moment starts the wait again. After the pause it asks
     /// only if the wait still stands — Home stayed the page shown and the app stayed active, either
     /// of which clears ``ratingWait`` the moment it changes — and today is still at the goal, so an
     /// *Undo* inside the pause asks nothing. The task's own cancellation is not relied on: a page
@@ -1033,6 +1043,17 @@ struct HomeView: View {
               manager.claimReviewRequest(version: ReviewPrompt.version)
         else { return }
         requestReview()
+    }
+
+    /// Home shown on a day already at its goal, whichever door reached it: a moment to ask, after the same pause
+    /// as a pour's (``ReviewPrompt/waitsOnAppearance(pageShown:active:reachedGoal:)``). Called as the page appears,
+    /// comes forward, is turned to, and sees today reach its goal; a moment that starts a wait while another stands
+    /// only starts it again. The model still asks once a version.
+    private func considerARating() {
+        guard ReviewPrompt.waitsOnAppearance(pageShown: pageIsShown, active: scenePhase == .active,
+                                             reachedGoal: manager.hasReachedGoal) else { return }
+        ratingMoments += 1
+        ratingWait = ratingMoments
     }
 }
 

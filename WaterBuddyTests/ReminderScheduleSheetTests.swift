@@ -74,13 +74,26 @@ struct ReminderScheduleSheetTests {
         #expect(!SettingsView.behindTapOpensPaywall(gate: .open, isOn: true))
     }
 
-    /// Review Focus 4 — after a lapse, the free way back to the standard schedule.
-    @Test func theStandardResetIsOfferedOnlyToALockedCustomSchedule() throws {
+    /// Since 1.6 the hours and the interval are free, and the quiet days Premium's (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.1): drawn where the gate says, *Only when behind*'s way,
+    /// and opening the paywall while locked.
+    @Test func theQuietDaysAreDrawnWhereTheGateSaysAndOpenThePaywallWhileLocked() {
+        #expect(ReminderScheduleSheet.drawsDays(gate: .open))
+        #expect(ReminderScheduleSheet.drawsDays(gate: .locked))
+        #expect(!ReminderScheduleSheet.drawsDays(gate: .hidden), "no Premium offered, no Premium's days")
+        #expect(ReminderScheduleSheet.dayOpensPaywall(gate: .locked))
+        #expect(!ReminderScheduleSheet.dayOpensPaywall(gate: .open))
+    }
+
+    /// A lapse's free way back: *Remind me every day*, for a locked user whose schedule keeps quiet days. Custom
+    /// hours need no way back any more: anyone may change them.
+    @Test func remindMeEveryDayIsOfferedOnlyToALockedScheduleWithQuietDays() throws {
+        let quiet = try #require(ReminderPlan.Schedule(first: 7, last: 22, every: 3, quietWeekdays: [7]))
         let custom = try #require(ReminderPlan.Schedule(first: 7, last: 22, every: 3))
-        #expect(SettingsView.offersStandardReset(gate: .locked, schedule: custom))
-        #expect(!SettingsView.offersStandardReset(gate: .locked, schedule: .standard))
-        #expect(!SettingsView.offersStandardReset(gate: .open, schedule: custom), "the sheet has its own")
-        #expect(!SettingsView.offersStandardReset(gate: .hidden, schedule: custom))
+        #expect(ReminderScheduleSheet.offersEveryDay(gate: .locked, schedule: quiet))
+        #expect(!ReminderScheduleSheet.offersEveryDay(gate: .locked, schedule: custom), "custom hours are free")
+        #expect(!ReminderScheduleSheet.offersEveryDay(gate: .open, schedule: quiet), "a holder turns the days back on")
+        #expect(!ReminderScheduleSheet.offersEveryDay(gate: .hidden, schedule: quiet), "no days are drawn")
     }
 
     /// Review Focus 4: the free way back is offered to a locked holder whose Home is not the standard three.

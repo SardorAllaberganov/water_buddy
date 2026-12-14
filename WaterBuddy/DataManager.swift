@@ -1986,7 +1986,9 @@ final class DataManager {
     /// and the Watch almost never reaches. It still reads ``streak``, so it costs no count of its own.
     /// What one allows, put to the owner by the release's final review and kept (2026-11-21): a new user
     /// may be asked in the first session, and a pour that crosses the goal and is undone after the
-    /// request's pause (`ReviewPrompt.pause`) has still spent the version's one ask (#138).
+    /// request's pause (`ReviewPrompt.pause`) has still spent the version's one ask (#138). Since 1.6 Home also asks
+    /// when it is shown on a day another door brought to the goal (`ReviewPrompt.waitsOnAppearance`, spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.3); this decision is unchanged by it.
     nonisolated static let reviewStreak = 1
 
     /// Whether the app may ask for a rating now — the whole decision, pure, so a test can hold it.

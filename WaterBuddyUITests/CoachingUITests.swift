@@ -15,7 +15,7 @@ import XCTest
 final class CoachingUITests: XCTestCase {
 
     /// The paywall's headline: it is open while this is on screen.
-    private static let paywallHeadline = "See how you really drink, and what would help."
+    private static let paywallHeadline = "Make WaterBuddy yours, and drink with a plan."
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -81,9 +81,11 @@ final class CoachingUITests: XCTestCase {
             XCTAssertEqual(app.buttons.matching(identifier: label).count, 1, "\(label) is not one element")
         }
         XCTAssertFalse(app.buttons["Standard schedule"].exists, "the standard schedule offers itself")
+        XCTAssertFalse(app.buttons["Remind me every day"].exists, "a holder was offered a locked user's way back")
         for day in ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] {
             XCTAssertEqual(app.buttons.matching(identifier: day).count, 1, "\(day) is not one element")
             XCTAssertTrue(app.buttons[day].isSelected, "\(day) does not keep its reminders")
+            XCTAssertNotEqual(app.buttons[day].value as? String, "Premium", "a holder's \(day) is spoken as locked")
         }
         XCTAssertTrue(app.buttons["Every 2 hours"].isSelected)
         XCTAssertEqual(app.buttons.matching(identifier: "Done").count, 1)
@@ -125,8 +127,29 @@ final class CoachingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Friday"].isEnabled, "a quiet day cannot come back")
     }
 
-    /// A lapsed holder (D2, D8): what was set keeps working and is spoken as locked; the switch turns off for
-    /// free and on only through the paywall; the standard schedule is a free way back.
+    /// Since 1.6 the hours and the interval are anyone's (spec `2026-12-14-after-the-competitor-report-design.md`
+    /// §5.1): a free user changes them in the sheet, which offers no way back to a schedule they can still edit.
+    /// The fresh start, so the change never outlives the test.
+    @MainActor
+    func testAFreeUserChangesTheInterval() throws {
+        let app = launch(["-WaterBuddyPremium", "YES"])
+        let row = scheduleRow(in: app)
+        XCTAssertFalse((row.value as? String ?? "").contains("Premium"), "the free row is spoken as locked")
+        tapWhenReady(row)
+        XCTAssertTrue(app.buttons["Every 3 hours"].waitForExistence(timeout: 5), "the row opened no sheet")
+        XCTAssertFalse(app.staticTexts[Self.paywallHeadline].exists, "the row opened the paywall")
+
+        tapWhenReady(app.buttons["Every 3 hours"])
+        XCTAssertTrue(app.buttons["Every 3 hours"].isSelected, "a free user could not change the interval")
+        XCTAssertFalse(app.buttons["Remind me every day"].exists, "offered with no quiet day to clear")
+        app.buttons["Done"].tap()
+        let value = scheduleRow(in: app).value as? String ?? ""
+        XCTAssertTrue(value.contains("every 3 hours"), "the row says \(value)")
+    }
+
+    /// A lapsed holder (D2, D8): what was set keeps working; the switch turns off for free and on only through the
+    /// paywall. Since 1.6 the row opens the sheet for anyone and is not spoken as locked: the quiet days are, and
+    /// *Remind me every day* turns them back on for free, keeping the hours.
     @MainActor
     func testALapsedHoldersSettingsKeepWorkingAndTurnOffForFree() throws {
         let app = launch(["-WaterBuddyCoachingSeed", "YES", "-WaterBuddyPremium", "YES"])
@@ -134,8 +157,8 @@ final class CoachingUITests: XCTestCase {
         let value = scheduleRow(in: app).value as? String ?? ""
         XCTAssertTrue(value.contains("every 2 hours"), "the row says \(value)")
         XCTAssertTrue(value.contains("Not on Saturday"), "the lapse lost the quiet day: \(value)")
-        XCTAssertTrue(value.contains("Premium"), "the lock is not spoken: \(value)")
-        XCTAssertEqual(app.buttons.matching(identifier: "Use the standard schedule").count, 1)
+        XCTAssertFalse(value.contains("Premium"), "the free row is spoken as locked: \(value)")
+        XCTAssertFalse(app.buttons["Use the standard schedule"].exists, "Settings kept the old way back")
 
         let behind = behindSwitch(in: app)
         XCTAssertEqual(behind.value as? String, "1", "the lapse lost what was set")
@@ -149,14 +172,23 @@ final class CoachingUITests: XCTestCase {
         app.buttons["Not now"].tap()
         XCTAssertEqual(app.switches["Only when behind"].value as? String, "0", "a lapsed holder's switch turned on")
 
-        tapWhenReady(app.buttons["Use the standard schedule"])
-        XCTAssertTrue(app.buttons["Use the standard schedule"].waitForNonExistence(timeout: 3),
+        tapWhenReady(scheduleRow(in: app))
+        let saturday = app.buttons["Saturday"]
+        XCTAssertTrue(saturday.waitForExistence(timeout: 5), "the row opened no sheet")
+        XCTAssertFalse(saturday.isSelected, "the lapse lost the quiet day")
+        XCTAssertEqual(saturday.value as? String, "Premium", "the locked day is not spoken as locked")
+        XCTAssertEqual(app.buttons.matching(identifier: "Remind me every day").count, 1)
+        tapWhenReady(app.buttons["Remind me every day"])
+        XCTAssertTrue(app.buttons["Remind me every day"].waitForNonExistence(timeout: 3),
                       "the way back stayed after it was taken")
-        let standard = scheduleRow(in: app).value as? String ?? ""
-        XCTAssertFalse(standard.contains("Not on"), "the standard schedule kept a quiet day: \(standard)")
-        // 9 AM and 9 PM, in either clock the device writes; the seed's 5 and 23 carry no "9:00".
-        XCTAssertFalse(value.contains("9:00"), "the seed's row already named the standard hours: \(value)")
-        XCTAssertTrue(standard.contains("9:00"), "the row still says the seed's hours: \(standard)")
+        XCTAssertTrue(app.buttons["Saturday"].isSelected, "Saturday did not get its reminders back")
+        app.buttons["Done"].tap()
+
+        let everyDay = scheduleRow(in: app).value as? String ?? ""
+        XCTAssertFalse(everyDay.contains("Not on"), "a quiet day stayed: \(everyDay)")
+        XCTAssertTrue(everyDay.contains("every 2 hours"), "the interval moved: \(everyDay)")
+        // 9 AM and 9 PM, in either clock the device writes; the seed's 5 and 23 carry no "9:00", and keep it.
+        XCTAssertFalse(everyDay.contains("9:00"), "the hours went back to the standard ones: \(everyDay)")
     }
 
     /// The row takes a tap, not only its switch (#229, #232). On iOS 27.0 a switch drops a quick tap its app
