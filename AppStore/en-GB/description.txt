@@ -23,7 +23,7 @@ LOOKING BACK
 - Every serving with its time. Change an amount or a time, delete a mistap, or add one you forgot.
 
 REMINDERS THAT KNOW WHEN TO STOP
-Optional, and off until you turn them on: a nudge every two hours from 9 AM to 9 PM, skipped if you drank in the hour before it, and quiet once you reach your goal.
+Optional, and off until you turn them on: a nudge every two hours from 9 AM to 9 PM, or on the hours and interval you choose, skipped if you drank in the hour before it, and quiet once you reach your goal.
 
 APPLE HEALTH
 Optional, and off until you turn it on in Settings: each serving is written to Apple Health as Water, and corrected or deleted there when you change it here. WaterBuddy reads nothing from Health.
@@ -33,7 +33,7 @@ WATERBUDDY PREMIUM
 - Your patterns: when in the day you drink, weekdays against weekends, your usual first and last drink.
 - Personal insights each week, worked out from your own figures on your iPhone. Not medical advice.
 - A monthly recap: your month in one card, yours to share as an image.
-- Your own reminder schedule: hours, interval and quiet days.
+- Quiet days: no reminders on the days you choose.
 - A pace line on Home, and reminders only when you are behind.
 - Export every serving as a CSV file.
 - Caffeine from your coffee and tea, against a daily limit, with an optional cut-off reminder.

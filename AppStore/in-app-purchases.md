@@ -118,6 +118,15 @@ Your app → **Monetization → In-App Purchases → Create**.
 Unlocks Month view, Patterns, Insights and the Monthly recap in History; a custom reminder schedule, "Only when behind" and "Export your servings" in Settings; and the pace line on Home. Logging water is never locked.
 ```
 
+*(2026-12-14, for release 1.6: the schedule's hours and interval are free since 1.6 and its quiet days are Premium's
+(spec `docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md` §5.1), so the note above is wrong from 1.6
+on. It also predates set C and caffeine. When 1.6 is submitted, paste this into each product's **Review Notes** instead
+(258 characters):)*
+
+```
+Unlocks Month view, Patterns, Insights and the Monthly recap in History; quiet days for reminders, "Only when behind", themes, app icons, your vessels, caffeine and "Export your servings" in Settings; and the pace line on Home. Logging water is never locked.
+```
+
 **The screenshot** is seen only by App Review. One picture of the paywall, used for all three products,
 at least 640 × 920 pixels — a simulator screenshot is larger than that. To take it:
 

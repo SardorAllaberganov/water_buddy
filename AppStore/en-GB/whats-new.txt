@@ -1,9 +1,5 @@
-Log more than water. Tea, coffee, juice and milk now count toward your goal: choose the drink above your vessels on Home before you pour, or change a serving's drink in History.
+Choose when reminders come, free for everyone: in Settings > Schedule, set your first and last hour and how often they arrive. Quiet days stay in Premium.
 
-Keep today on your Lock Screen and in the Dynamic Island with a Live Activity, with a button that logs your Glass. Turn it on in Settings (iOS 18 and later).
+A tap on a widget's button, the Lock Screen widget's or the Control Center control now shows at once in the Live Activity and on your Apple Watch.
 
-New in Premium: caffeine. WaterBuddy counts it from your coffee and tea against a daily limit you set, and can remind you when it is time to switch to water.
-
-WaterBuddy is now in Spanish. It starts in Spanish on an iPhone set to Spanish, and you can choose Español in Settings > Language. The widgets, Control Center, reminders and the Apple Watch app switch with it, and Siri's phrases work in Spanish too.
-
-Language in Settings is now one row that opens the list of languages.
+Enjoying WaterBuddy? You can now rate it from Settings.

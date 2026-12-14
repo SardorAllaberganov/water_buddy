@@ -1,9 +1,5 @@
-WaterBuddy ya está en español. Si tu iPhone está en español, la app se abre en tu idioma; también puedes elegir Español en Configuración > Idioma. Los widgets, el Centro de control, los recordatorios y la app de Apple Watch cambian con ella, y las frases de Siri funcionan en español: di "Registra agua en WaterBuddy".
+Elige cuándo llegan tus recordatorios, gratis para todos: en Configuración > Horario, define tu primera y tu última hora y cada cuánto llegan. Los días sin avisos siguen en Premium.
 
-En Configuración, Idioma ahora es una sola fila que abre la lista de idiomas.
+Lo que registres con el botón de un widget, del widget de la pantalla bloqueada o del Centro de control ahora aparece al instante en la Actividad en vivo y en tu Apple Watch.
 
-Registra más que agua. El té, el café, el jugo y la leche ahora cuentan para tu meta: elige la bebida sobre tus recipientes en Inicio antes de registrar, o cámbiala en el Historial.
-
-Con una Actividad en vivo, tu día se queda en la pantalla bloqueada y en la Dynamic Island, con un botón que registra tu vaso. Actívala en Configuración (iOS 18 o posterior).
-
-Nuevo en Premium: cafeína. WaterBuddy la cuenta a partir de tu café y tu té frente a un límite diario que tú eliges, y puede recordarte cuándo cambiar al agua.
+¿Te gusta WaterBuddy? Ahora puedes calificarlo desde Configuración.
