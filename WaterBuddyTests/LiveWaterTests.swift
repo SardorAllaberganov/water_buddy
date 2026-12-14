@@ -3,6 +3,7 @@
 //  WaterBuddyTests
 //
 
+import AppIntents
 import Foundation
 import SwiftData
 import Testing
@@ -315,5 +316,38 @@ struct LiveWaterTests {
         await LogServingIntent.logTheGlass(into: bench.manager, from: bench.defaults, settling: live)
 
         #expect(activities.updates.last?.currentWater == bench.manager.servings[DataManager.usualSlot])
+    }
+
+    /// Since 1.6 the widgets' buttons and the control pour in the app's process (`OneTapPourIntent`): the amount their
+    /// snapshot drew, never the Glass read when they run, and returning only once the activity shows it (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.4; rule `40-widget`, *The one-tap pour*). The Glass is moved
+    /// off the amount first, so a pour that re-read it would show.
+    @Test func aOneTapPourLogsTheAmountItCarriesAndReturnsOnlyOnceTheActivityShowsIt() async throws {
+        let bench = try Bench()
+        defer { bench.tearDown() }
+        let activities = FakeActivities()
+        let live = makeLive(on: bench, activities)
+        live.enable()
+        await live.settled()
+        bench.manager.servings = [150, 300, 500]
+
+        await LogServingIntent.logThePour(320, into: bench.manager, settling: live)
+
+        #expect(bench.manager.currentWater == 320)
+        #expect(bench.manager.todaysLogs.map(\.amount) == [320])
+        #expect(activities.updates.last?.currentWater == 320)
+    }
+}
+
+/// The app's copy of the one-tap pour: it carries the amount it was made with, and keeps the Live Activity button's
+/// terms — not discoverable, never opening the app, allowed while locked (rule `40-widget`, *The one-tap pour*).
+@MainActor
+struct OneTapPourIntentTests {
+
+    @Test func itCarriesItsAmountAndKeepsTheLiveActivityButtonsTerms() {
+        #expect(OneTapPourIntent(amount: 320).amount == 320)
+        #expect(OneTapPourIntent.isDiscoverable == false)
+        #expect(OneTapPourIntent.openAppWhenRun == false)
+        #expect(OneTapPourIntent.authenticationPolicy == .alwaysAllowed)
     }
 }

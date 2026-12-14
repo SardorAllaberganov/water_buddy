@@ -73,7 +73,8 @@ struct LogServingIntent: AppIntent {
     /// Glass once, and wait for the Live Activity to show it and the re-plan to reach the notification
     /// centre. Siri's ``perform()``, the reminder's *Log a Glass* (`ReminderResponder`) and the Live
     /// Activity's button (`LiveActivityGlassIntent`) all run it, so the three doors log the same Glass
-    /// the same way.
+    /// the same way. The widgets' buttons and the control take its steps with the amount they carry
+    /// (``pourInTheBackground(_:)``).
     ///
     /// When the app is not running, each launches it in the background, and iOS may suspend it once they
     /// return — so this returns only after every wait (rule `80-notifications`).
@@ -87,6 +88,25 @@ struct LogServingIntent: AppIntent {
 
         // The re-plan `addWater` queued must reach the notification centre before the system can
         // suspend this background launch (rule `80-notifications`).
+        await DataManager.remindersSettled()
+    }
+
+    /// A one-tap pour of `amount` logged once, returning only once the Live Activity shows it — the decoded amount of
+    /// the widgets' buttons and the control, never the Glass read now (rule `40-widget`, *The one-tap pour*). Tested
+    /// with a manager and an owner of the test's own (`LiveWaterTests`).
+    @MainActor
+    static func logThePour(_ amount: Int, into manager: DataManager, settling live: LiveWater) async {
+        manager.addWater(amount: amount)
+        await live.settled()
+    }
+
+    /// ``logTheGlassInTheBackground()``'s steps for an amount carried in: the watch link, the pour, the Live Activity
+    /// and the reminder queue, each waited for — what `OneTapPourIntent` runs since 1.6 (spec
+    /// `2026-12-14-after-the-competitor-report-design.md` §5.4).
+    @MainActor
+    static func pourInTheBackground(_ amount: Int) async {
+        await WristLink.waitUntilActivated()
+        await logThePour(amount, into: .shared, settling: .shared)
         await DataManager.remindersSettled()
     }
 

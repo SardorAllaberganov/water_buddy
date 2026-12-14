@@ -262,7 +262,7 @@ private struct LockScreenPourButton: View {
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
-        Button(intent: AddWaterIntent(amount: serving)) {
+        Button(intent: OneTapPourIntent(amount: serving)) {
             Image(systemName: "plus")
                 // The Home Screen button's 19pt, as a ratio of the disc it sits in: a glyph inside a
                 // fixed container is sized off the container, never off a text style

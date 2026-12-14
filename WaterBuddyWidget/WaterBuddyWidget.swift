@@ -493,15 +493,16 @@ struct PourButton: View {
     /// live from the suite here.
     ///
     /// Through the snapshot for a specific reason: the face is rendered into an archive ahead of
-    /// time, so a value read live at `AddWaterIntent.init()` could disagree with the number already
+    /// time, so a value read live when the intent runs could disagree with the number already
     /// drawn beside it. Both coming from the same snapshot means they can be stale together but
     /// never inconsistent with each other.
     let serving: Int
 
     var body: some View {
-        // The `init(amount:)` that has existed unused since the intent was written. The button no
-        // longer goes through `init()`, which compiled the constant in.
-        Button(intent: AddWaterIntent(amount: serving)) {
+        // Since 1.6 the one-tap pour, which iOS runs in the app's process, where the Live Activity and the Watch
+        // follow it; `AddWaterIntent(amount:)` before (rule `40-widget`, *The one-tap pour*). The amount is the
+        // snapshot's, as it always was: never `init()`, which once compiled a constant in.
+        Button(intent: OneTapPourIntent(amount: serving)) {
             label
         }
         // Without this the system draws `WidgetBorderedButtonStyle`'s capsule over the primary surface.

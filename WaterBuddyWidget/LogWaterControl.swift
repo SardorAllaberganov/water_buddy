@@ -21,7 +21,8 @@ import WidgetKit
 /// places are reachable on a locked iPhone, and a tile that says nothing about the user needs no
 /// privacy-sensitive marking and no quiet form.
 ///
-/// **It logs the Glass from the snapshot, never live**, as both widgets' buttons do (rule `40-widget`).
+/// **It logs the Glass from the snapshot, never live**, as both widgets' buttons do (rule `40-widget`) — since 1.6
+/// through `OneTapPourIntent`, which iOS runs in the app's process (*The one-tap pour*).
 /// iOS builds the control from a value it reads when it chooses, and Apple's documented way to have it
 /// read again is a reload — which ``DataManager/requestWidgetReload()`` asks for on every change to the
 /// Glass or the language.
@@ -36,7 +37,7 @@ struct LogWaterControl: ControlWidget {
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind, provider: LogWaterControlProvider()) { snapshot in
-            ControlWidgetButton(action: AddWaterIntent(amount: snapshot.serving)) {
+            ControlWidgetButton(action: OneTapPourIntent(amount: snapshot.serving)) {
                 Label {
                     // Resolved here and handed over as finished text. Whether iOS resolves a control's
                     // `Text(key, bundle:)` in this process or in Control Center's own is not documented,
