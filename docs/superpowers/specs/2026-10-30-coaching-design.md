@@ -370,3 +370,12 @@ Each taken as the recommended option during the run, for the owner's review; eve
   (§3.7 asked for one); the hour rows' density pair has no stated reason; the sheet's draft never re-reads
   the model; the row speaks abbreviated weekdays; the last day still on gives no reason it will not turn off;
   the pace line's transition is unscoped; a lapsed switch has no end-to-end UI test.
+
+## 8. Since release 1.6 (2026-12-14)
+
+The first hour, the last hour and the interval are free for everyone; the quiet days, *Only when behind* and the pace line
+stay set B's (spec `2026-12-14-after-the-competitor-report-design.md` §5.1, D2). D4's locked *Schedule* row is now a free row
+whose sheet draws the quiet days where the gate says, a locked day opening the paywall over the sheet. D2's way back for a
+lapsed holder is *Remind me every day* in the sheet, which clears the quiet days and keeps the hours; Settings' *Use the
+standard schedule* is gone, and the sheet's own *Standard schedule* stays free. The paywall's first set B row is *Quiet days*.
+
