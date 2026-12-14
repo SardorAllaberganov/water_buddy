@@ -12,7 +12,7 @@
 **Developer:** Sardor Allaberganov
 **Contact:** [sardorallaberganov96@gmail.com](mailto:sardorallaberganov96@gmail.com)
 **Effective date:** 24 October 2026
-**Last updated:** 28 November 2026
+**Last updated:** 14 December 2026
 
 ---
 
@@ -26,7 +26,7 @@ WaterBuddy keeps what you log on your own iPhone and Apple Watch. It has no acco
 
 Most of this policy follows from how the app is built.
 
-**WaterBuddy has no server and no networking code.** Its source contains no `URLSession`, no `Network` framework, no web view and no HTTP request of any kind. It holds two web addresses, Apple's standard Terms of Use and this page. They open in Safari when you tap them, and the app never loads them itself.
+**WaterBuddy has no server and no networking code.** Its source contains no `URLSession`, no `Network` framework, no web view and no HTTP request of any kind. It holds three web addresses: Apple's standard Terms of Use, this page, and WaterBuddy's page in Apple's App Store. They open in Safari or the App Store when you tap them, and the app never loads them itself.
 
 The app is built from these Apple frameworks: Foundation, SwiftUI, SwiftData, Observation, WidgetKit, AppIntents, UserNotifications, WatchConnectivity, UIKit, Core Graphics, StoreKit, FoundationModels and HealthKit. The last three need a word each:
 
@@ -75,7 +75,7 @@ Everything below stays on your own devices, in WaterBuddy's own storage. The app
 
 **Worked out when shown, and stored nowhere:** your streak, your month view, your patterns, your insights, your monthly recap, your pace and your caffeine. Each is computed from your servings on your iPhone every time it is drawn.
 
-**Never stored:** whether you have Premium (the app asks Apple's StoreKit each time it starts and keeps the answer in memory); the weight and activity level you may enter in the first-run goal calculator (they suggest a goal on screen and are forgotten when the screen closes; only the goal you then choose is saved); the wording Apple's on-device model writes for an insight (kept in memory until the app closes); the recap image (made in memory when you open the recap); the export file (made in memory when you tap *Export your servings*); and which app icon you chose (iOS keeps that choice, and WaterBuddy stores nothing about it).
+**Never stored:** whether you have Premium (the app asks Apple's StoreKit each time it starts and keeps the answer in memory); the weight, the activity level and whether the weather is hot, which you may enter in the first-run goal calculator (they suggest a goal on screen and are forgotten when the screen closes; only the goal you then choose is saved); the wording Apple's on-device model writes for an insight (kept in memory until the app closes); the recap image (made in memory when you open the recap); the export file (made in memory when you tap *Export your servings*); and which app icon you chose (iOS keeps that choice, and WaterBuddy stores nothing about it).
 
 **That is the complete list.** WaterBuddy stores no personal name, no email address, no account, no password, no payment details, no device identifier, no advertising identifier, no location, no health record of its own, no contacts, no photos, no audio, no IP address, no crash report and no analytics event. None of these is ever created, so none can be stored.
 
@@ -124,7 +124,7 @@ Premium is sold and paid for entirely through Apple's App Store, under your Appl
 
 ### 3. The rating request
 
-At most once per app version, after a pour on the Home screen reaches your daily goal, WaterBuddy asks iOS to show Apple's standard rating request. iOS decides whether it appears. If you rate the app or write a review, that goes to Apple under Apple's terms, and the app learns nothing of what you chose. The app keeps only the version number in which it asked.
+At most once per app version, WaterBuddy asks iOS to show Apple's standard rating request: after a pour on the Home screen reaches your daily goal, or when the Home screen next appears on a day you reached your goal another way (a widget, Siri, Control Center, a reminder, the Live Activity or your Apple Watch). iOS decides whether it appears. If you rate the app or write a review, that goes to Apple under Apple's terms, and the app learns nothing of what you chose. The app keeps only the version number in which it asked.
 
 ### 4. Siri and the Shortcuts app
 
@@ -142,7 +142,7 @@ The monthly recap (Premium) can be shared as an image, **only when you tap *Shar
 
 ### 6. Links you tap
 
-*Terms of Use* (Apple's standard licence) and *Privacy Policy* (this page) open in Safari when you tap them. GitHub Pages hosts this page, so GitHub handles a visit to it under GitHub's privacy statement, and that may include your IP address. The app itself sends nothing when you tap.
+*Terms of Use* (Apple's standard licence) and *Privacy Policy* (this page) open in Safari when you tap them, and *Rate WaterBuddy* opens WaterBuddy's page in Apple's App Store, where a rating or review you write goes to Apple under Apple's terms. GitHub Pages hosts this page, so GitHub handles a visit to it under GitHub's privacy statement, and that may include your IP address. The app itself sends nothing when you tap, and learns nothing of what you do there.
 
 ### 7. Apple Health, if you turn it on
 
