@@ -17097,3 +17097,71 @@ the repository: the owner's site, `waterbuddy/privacy/` and `waterbuddy/support/
 
 Not done: the owner's checks of build 10 from TestFlight (`AppStore/README.md` §1, step 11) and *Release*, both the owner's;
 `/commit`, the push and `main`.
+
+## [2026-12-14] — Release 1.6 (11): free reminder hours, the paywall, the rating request, the one-tap pour and hot weather; built, gated and walked
+
+### What happened
+
+The owner asked for competitor research on App Store water trackers; it is `AppStore/research/2026-12-14/report.md`, with
+six notes files. They then asked for a plan "to improve it and make the changes for people paying for it". The plan is
+`docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md`; they answered "Go as written", and, on the rule
+wording for all of 1.6, "Approve wording". On `release/1.6`, cut from `release/1.5`'s tip `50d5d61`, built test-first, each
+item red before its code and green after:
+- **1.6.1, free reminder hours:** the schedule sheet opens for everyone; quiet days stay Premium, drawn where the gate says,
+  and a locked day opens the paywall over the sheet; *Remind me every day* (`Schedule.everyDay`) is a locked user's way back;
+  Settings' *Use the standard schedule* is gone; the paywall's row is *Quiet days*.
+- **1.6.2, the paywall:** its lead *Make WaterBuddy yours, and drink with a plan.*, and the sets in the order personal,
+  mindful, coached, understand, portable.
+- **1.6.3, the rating request:** Home also waits when it is shown, comes forward, is turned to or sees today reach its goal,
+  on a day at its goal (`ReviewPrompt.waitsOnAppearance`); Settings' *Rate WaterBuddy* links the App Store's review page.
+- **1.6.4, the one-tap pour:** the Home Screen widget's button, the Lock Screen rectangle's and the control run
+  `OneTapPourIntent`, a `LiveActivityIntent` iOS performs in the app's process, through `LogServingIntent.pourInTheBackground`;
+  the extension's twin logs through `AddWaterIntent` should it ever run. It ships only once a device has shown it (#248).
+- **1.6.5, hot weather:** the welcome's calculator adds 500 ml when it is hot, and keeps the answer nowhere.
+- **1.6.6, the listing:** What's New, the descriptions and the review notes in four listings; the Promotional Text for 1.5's
+  live page; shot 6 retitled *Quiet days, you choose*; the keywords measured in four stores and kept
+  (`AppStore/research/2026-12-14/ranks-1.6.md`); the privacy policy and the support page dated 14 December 2026; the
+  purchases' review notes; the version 1.6 (11), 14 sites each.
+
+### The rulings
+
+- The owner's: the plan as written, its D1 to D13 on the recommended options ("Go as written"), and the rule wording for all
+  of 1.6 ("Approve wording").
+- Taken while building, each the recommended option, in the spec's §11 for the owner's review: quiet days' glyph and the
+  paywall over the sheet; *Remind me every day* in place of Settings' standard-schedule row; the rating request on a goal
+  another door reaches while Home is shown; the extension's twin logging through `AddWaterIntent`; hot weather's 500 ml
+  before the rounding and the clamp; no UI test tapping *Rate WaterBuddy*; the six new strings' translations, mine, for the
+  owner to read; shot 6's title; the version 1.6 (11).
+
+### Files touched
+
+The app: `OneTapPourIntent.swift` (new), `LogServingIntent.swift`, `HomeView.swift`, `ReviewPrompt.swift`,
+`SettingsView.swift`, `ReminderScheduleSheet.swift`, `ReminderPlan.swift`, `PremiumSet.swift`, `PaywallView.swift`,
+`GoalSuggestion.swift`, `WelcomeView.swift`, `DataManager.swift`, `Localizable.xcstrings`. The widget:
+`OneTapPourIntent.swift` (new), `WaterBuddyWidget.swift`, `LockScreenWidget.swift`, `LogWaterControl.swift`. The tests:
+`GoalSuggestionTests`, `LiveWaterTests`, `LocalizationTests`, `PremiumAccessTests`, `PremiumSetTests`,
+`ReminderScheduleSheetTests`, `ReminderScheduleTests`, `ReviewRequestTests`; `CaffeineUITests`, `CoachingUITests`,
+`GoalSetupUITests`, `PremiumUITests`, `WelcomeUITests`. `WaterBuddy.xcodeproj/project.pbxproj` (the version).
+`PRIVACY.md`, `Tools/PrivacyPolicy.html`, `Tools/Support.html`, `Tools/StoreScreenshots.html`; `AppStore/README.md`,
+`AppStore/in-app-purchases.md`, `AppStore/review-notes.txt`, the four listings' `whats-new.txt`, `description.txt` and
+`promotional-text.txt`, shot 6 in `iPhone-6.9/` and `iPhone-6.3/`, `AppStore/research/2026-12-14/`; `README.md`,
+`CLAUDE.md`, `.claude/rules/` (the approved wording), `docs/AI_CONTEXT.md`, `docs/STATE.md`, `docs/WIDGET.md`,
+`docs/ROADMAP.md`, the spec, `docs/superpowers/specs/2026-10-30-coaching-design.md` (§8), `tasks/lessons.md` and this file.
+
+### Verification
+
+- The gate, pinned by UDID: a clean `build-for-testing` of the working tree, before the version's raise, against clean
+  builds of a `HEAD` `50d5d61` export, with warnings unchanged by file and message, the app 15, the phone widget 14, the
+  watch 2, the watch widget 14 (24, 23, 2 and 23 sites); phone unit tests, 1302 in 142 suites, in one launch after a first
+  run met #158; UI on iOS 27.0, 91 methods and 122 runs, all passed but one guarded skip; watch unit tests, 77 in 7 suites;
+  both widget schemes built.
+- After the raise, the app built again and its four bundles read 1.6 (11).
+- `VerifyListing.sh`: every count in its limit, its one remark #233. `VerifyScreenshots.sh`: 35 files acceptable; shot 6 read
+  by eye.
+- The walk on *WaterBuddy Gate 27*: the free schedule, the locked days and the paywall over the sheet; the paywall's lead and
+  order; a lapsed holder's *Remind me every day*; a holder's days; hot weather, 2,500 → 3,000 ml; the rating request after a
+  goal reached through History; *Rate WaterBuddy* leaving for `apps.apple.com`; and the control pressed with the app closed,
+  WaterBuddy's own process starting and the Live Activity going from 208 % to 220 % at once.
+
+Not done: the iOS 26.5 leg (#230) and iOS 18.6; #248's device checks and *Rate WaterBuddy* on a device, from a TestFlight
+build on the owner's word; the Promotional Text, the pages, `main` and the analytics, the owner's; `/commit`.

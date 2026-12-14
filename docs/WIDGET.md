@@ -3,6 +3,15 @@
 The widget's surface as it actually stands. The *reasoning* lives in the DocC on
 `WaterBuddyWidget.swift` / `AddWaterIntent.swift` and in `.claude/rules/40-widget`.
 
+**Last updated:** 2026-12-14 (release 1.6's own records, on `release/1.6` — not a `/doc_sync` pass). **The three
+one-tap buttons run in the app's process.** The Home Screen widget's pour button, the Lock Screen rectangle's **+** and the
+Control Center control now build `OneTapPourIntent(amount:)` from the snapshot's serving: a `LiveActivityIntent`, which iOS
+performs in the app's process, as it performs the Live Activity's own button, so the app's manager writes the pour and the Live
+Activity, the watch and an open Home follow at once (#53, #74, #246). The extension declares a twin of the same name for the
+buttons to name; should iOS ever run it, it logs through `AddWaterIntent(amount:)`. `AddWaterIntent` stays the extension's
+write door, for Shortcuts, Back Tap and automations. Nothing on the read path moved. It ships only once a device has shown a
+press of each (#248; spec `2026-12-14-after-the-competitor-report-design.md` §5.4, D5).
+
 **Last updated:** 2026-11-28 (caffeine's own records, roadmap item 1.5.4, on `feature/caffeine` — not a `/doc_sync`
 pass). **No widget draws caffeine, and no contract on the read path moved.** One on the write door did: `AddWaterIntent`'s
 inline reconcile files the plan `DataManager.shared.currentReminderSlots()` builds, and since caffeine that plan may hold the
@@ -351,7 +360,7 @@ Aurora's sky (the final review's Important 3). Whether the outer injection alone
 has been placed.)*
 
 `serving` is the newest and the one to reason about carefully: it is why `PourButton` takes an
-`Int` and builds `AddWaterIntent(amount:)` rather than `init()`. Taking it from the snapshot rather
+`Int` and builds `OneTapPourIntent(amount:)` — `AddWaterIntent(amount:)` until 1.6 — rather than `init()`. Taking it from the snapshot rather
 than resolving it live in the extension is deliberate — the face is rendered into an archive ahead
 of time, so a live read could disagree with the number already drawn beside it. From one snapshot
 they can be stale together but never inconsistent with each other.
@@ -504,6 +513,19 @@ and the system runs it on tap. `.buttonStyle(.plain)`, or the system draws
 `WidgetBorderedButtonStyle`'s capsule over the button's own surface — glass until 6a, the primary
 surface since. (A control is not a widget: its button is a
 `ControlWidgetButton` — *The Control Center control*, below.)
+
+### `OneTapPourIntent`, the one-tap pour (since 1.6)
+
+The three one-tap buttons — the Home Screen widget's, the Lock Screen rectangle's and the control's — run
+`OneTapPourIntent(amount:)`, the amount the snapshot's serving. It is a `LiveActivityIntent`, so iOS performs it in the app's
+process — by Apple's documentation launching the app in the background if it is not running — as it does the Live
+Activity's button. The app's copy logs
+the decoded amount through `LogServingIntent.pourInTheBackground(_:)`: the watch link first, then the pour through
+`addWater(amount:)`, the Live Activity's pass and the reminder queue, each awaited before `perform()` returns. Both copies keep
+the title *Log a Glass*, the `@Parameter` literals `AddWaterIntent` has (`default: 250`, `inclusiveRange: (1, 100_000)`),
+`isDiscoverable = false`, `openAppWhenRun = false` and `.alwaysAllowed`: no Shortcuts action, no Siri, no Spotlight. The
+extension's copy is there to be named; if iOS ever ran it, it would log through `AddWaterIntent(amount:)`. Its press is
+device-unproven (#248): the simulator runs the control's press through `chronod` and refuses the widgets'.
 
 ### `AddWaterIntent`, as Shortcuts sees it
 
@@ -742,7 +764,7 @@ the authority for everything below; rules `40-widget`, `60-design-system`, `65-a
 `Text(snapshot.percentage, format: .percent.locale(locale))` inside at a `0.4` scale floor — `MiniVessel`'s
 floor; at 0.6 Russian's `38 %` truncated to `38…`. The rectangle: `%1$d ml` and `of %1$d ml` (the medium
 family's keys), an `.accessoryLinearCapacity` bar, and the **+** —
-`Button(intent: AddWaterIntent(amount: serving))` — the serving handed down from `entry.snapshot` — `.buttonStyle(.plain)`, a `plus` over
+`Button(intent: OneTapPourIntent(amount: serving))` (since 1.6; `AddWaterIntent` before) — the serving handed down from `entry.snapshot` — `.buttonStyle(.plain)`, a `plus` over
 `AccessoryWidgetBackground`, framed to `PourButton.minimumTarget`. The line: a `drop.fill` and the
 percentage. The gallery draws `WaterSnapshot.sample`: **57%** (1,150 of 2,000 — `57.49999999999999`
 rounds down).
@@ -835,7 +857,7 @@ the authority for everything below; rules `40-widget`, `70-privacy`, `15-project
 | `kind` | `"WaterBuddyLogWater"` (`LogWaterControl.kind`) — permanent: iOS identifies every placed control by it |
 | Configuration | `StaticControlConfiguration(kind:provider:)` |
 | Provider | `LogWaterControlProvider` (`ControlValueProvider`, private, file scope): `currentValue()` returns `DataManager.snapshot(now: Date())`; `previewValue` is the default Glass in `.system` |
-| Button | `ControlWidgetButton(action: AddWaterIntent(amount: snapshot.serving))` — the Glass, from the snapshot |
+| Button | `ControlWidgetButton(action: OneTapPourIntent(amount: snapshot.serving))` — the Glass, from the snapshot; since 1.6, run in the app's process (`AddWaterIntent` before) |
 | Title | *Log Water*, resolved from `snapshot.language.bundle` and handed over as a `String` — the app's chosen language |
 | Glyph | `snapshot.servingGlyph` — Home's middle vessel's glyph, the slot `usualServing(in:)` reads: `mug.fill`, the Glass, until a library puts another vessel there *(2026-11-25, set C; `vesselSlots[DataManager.usualSlot].symbol` until then)* |
 | Gallery strings | `.displayName("Log Water")`, `.description("Adds a serving of water to today's total in WaterBuddy.")` — `AddWaterIntent`'s own, static; iOS draws them, and the Action Button's hint, in the phone's language |

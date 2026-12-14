@@ -399,6 +399,9 @@ until step 5; the Russian and Uzbek wording waits for the owner's sweep.)*
 **1.4.3 — Custom reminder schedule.** The user's own hours and interval, and quiet days, in place of
 the fixed grid of seven hours (`ReminderPlan.hours`). Any schedule must keep the plan within
 iOS's 64 pending requests (`ReminderPlan.maximumPendingRequests`, rule `80-notifications`).
+*(2026-12-14: **since 1.6 the hours and the interval are free for everyone, and the quiet days stay Premium** — the
+competitor report found the reminder window free in every leading tracker (spec
+`docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md` §5.1, D2; roadmap item 1.6.1).)*
 
 **1.4.4 — Export.** Every serving as a CSV file, through the share sheet. The file stays on the
 phone until the user sends it.
@@ -664,6 +667,33 @@ Activity.)*
 1.5.1, 1.5.2 and 1.5.4, and 1.4.3's Latin American Spanish, 1.5.3's first language: 1.4.3 (9) was never submitted, and
 on the owner's "marry them and after it send for review" it was folded in. Spec
 `docs/superpowers/specs/2026-11-29-release-1-5-design.md`.)*
+*(2026-12-14, read from the US lookup: **1.5 has been live since 2026-11-30 at 07:44 UTC**, with no ratings yet.)*
+
+## 6b. Releases 1.6 and 1.7 — after the competitor report
+
+*(2026-12-14: approved by the owner as written — "Go as written" — from
+`docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md`, which follows the competitor report
+`AppStore/research/2026-12-14/report.md`. The spec's items 1–8 are numbered here by release. Phase 0 is the owner's:
+App Store Connect's analytics, the Promotional Text, the device checks #156, #245 and #247, and `main`
+fast-forwarded to `release/1.5`. Built on `release/1.6`, cut from `release/1.5`.)*
+
+| # | Item | Free / Premium | Size |
+|---|---|---|---|
+| 1.6.1 | **Reminder hours and interval, free** — quiet days stay Premium | Free | Small |
+| 1.6.2 | **The paywall leads with what people pay for** | Premium | Small |
+| 1.6.3 | **The rating request after any door's goal, and a *Rate WaterBuddy* link** | Free | Small |
+| 1.6.4 | **One-tap pours run in the app** — ships only on the owner's device check | Free | Medium |
+| 1.6.5 | **Hot weather in the goal calculator** | Free | Small |
+| 1.6.6 | **The listing, What's New and screenshots** | — | Small |
+| 1.7.1 | **Fluid ounces**, with a spec of its own | Free | Large |
+| 1.7.2 | **An *Other* drink**, with a spec of its own | Free | Small to medium |
+
+No new Premium set in either release, and prices unchanged (the spec's D10, D11).
+
+*(2026-12-14, evening: 1.6.1 to 1.6.6 built test-first, gated and walked on `release/1.6` — staged, not committed, nothing
+uploaded; the version 1.6 (11). 1.6.4 ships only once the owner's TestFlight install has shown it (known issue #248); its
+control was shown on the simulator, the app's process taking the press and the Live Activity following at once. The spec's
+§11 records how it was built.)*
 
 ## 7. Release 2.0 — your data everywhere
 
@@ -703,6 +733,10 @@ Each is written as an amendment for the owner to approve, before its item's code
 | `70-privacy`, `15-project` | Reading workouts from `HealthKit`, beyond 1.3.3's row | 1.4.11 |
 | `70-privacy`, `95-dependencies` | `FoundationModels` — Apple's on-device model — may be imported, by the insights' file alone | 1.4.12 |
 | `80-notifications`, `70-privacy` | A second kind of reminder, the caffeine cut-off, with no digit | 1.5.4 |
+| `50-views`, `65-accessibility`, `85-testing`, `CLAUDE.md` | The schedule's hours and interval free; its quiet days stay Premium | 1.6.1 |
+| `70-privacy`, `65-accessibility` | The rating request on Home after a goal any door reached; a *Rate WaterBuddy* link | 1.6.3 |
+| `40-widget`, `10-architecture`, `15-project`, `43-concurrency`, `80-notifications`, `85-testing`, `70-privacy`, `CLAUDE.md` | The one-tap buttons run `OneTapPourIntent` in the app's process | 1.6.4 |
+| `70-privacy` | The calculator's hot weather, kept nowhere | 1.6.5 |
 
 *(2026-10-14: 1.2.1's was approved on 2026-10-13 and committed as `c9d1f6b`. 1.2.2 needed three
 this table did not list — rule `50-views` (all three tabs refresh; a mirrored `@State` takes a

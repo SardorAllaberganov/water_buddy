@@ -15,7 +15,7 @@
 > | `WaterBuddyWatchTests/` | **LIVE** — swift-testing, watch side |
 > | `Entitlements/` | the App Group entitlement, one file per signed target (four signed targets); the app's alone also carries `com.apple.developer.healthkit` (2026-10-30, with Apple Health), so its file is no longer byte-identical to the other three |
 > | `Tools/` | standalone scripts and pages, in **no** build target — the icon generator, the screenshot harness, the two pages for the owner's user site — the privacy policy and the support page (`Support.html`, the *Support URL*) — and the product page header's page with, since 1.4.1, its looping video's renderer and encoder (`RenderHeaderVideo.py`, `EncodeHeaderVideo.swift`) |
-> | `AppStore/` | the current version's store page, in no target, and nothing older (the owner's ruling, 2026-11-06, when `AppStore/1.4/` and `Screenshots/` became one folder): `README.md`'s *App Store Connect* text one file per field, and `screenshots/` — the raw captures in `captures/`, the framed upload set in `iPhone-6.9/` and the same ten scaled to 1206 × 2622 in `iPhone-6.3/` — the iPhone well App Store Connect requires since it was read on 2026-11-13, which refuses a 6.9″ shot — the watch shot and the header (the still and, since 1.4.1, its looping video, `1-one-tap.mp4`); `README.md` stays the master of the text. Since 2026-11-23 it also holds the Spanish (Mexico) page, `es-MX/`, which went up with 1.4.2, set C's version, live since its release by hand on 2026-11-26 at 22:26 (`README.md` §6), and the keyword research by date in `research/`. Since 2026-11-29, on `release/1.5`, the folder is 1.5 (10)'s. 1.4.3 (9), Spanish's version, was never submitted and is folded in on the owner's "marry them and after it send for review": Spanish, other drinks, the Live Activity and caffeine in one version. It carries new keywords and descriptions in four listings, What's New, the review notes and every app screen taken again, with the Live Activity in shot 3. Build 10 was uploaded and attached, and the version was submitted for review on 2026-11-29 at 14:02: *Waiting for Review*, to be released by hand after the owner's TestFlight checks (spec `docs/superpowers/specs/2026-11-29-release-1-5-design.md`). The coverage run writes its census under the ignored `build/census/` |
+> | `AppStore/` | the current version's store page, in no target, and nothing older (the owner's ruling, 2026-11-06, when `AppStore/1.4/` and `Screenshots/` became one folder): `README.md`'s *App Store Connect* text one file per field, and `screenshots/` — the raw captures in `captures/`, the framed upload set in `iPhone-6.9/` and the same ten scaled to 1206 × 2622 in `iPhone-6.3/` — the iPhone well App Store Connect requires since it was read on 2026-11-13, which refuses a 6.9″ shot — the watch shot and the header (the still and, since 1.4.1, its looping video, `1-one-tap.mp4`); `README.md` stays the master of the text. Since 2026-11-23 it also holds the Spanish (Mexico) page, `es-MX/`, which went up with 1.4.2, set C's version, live since its release by hand on 2026-11-26 at 22:26 (`README.md` §6), and the keyword research by date in `research/`. Since 2026-11-29, on `release/1.5`, the folder is 1.5 (10)'s. 1.4.3 (9), Spanish's version, was never submitted and is folded in on the owner's "marry them and after it send for review": Spanish, other drinks, the Live Activity and caffeine in one version. It carries new keywords and descriptions in four listings, What's New, the review notes and every app screen taken again, with the Live Activity in shot 3. Build 10 was uploaded and attached, and the version was submitted for review on 2026-11-29 at 14:02: *Waiting for Review*, to be released by hand after the owner's TestFlight checks (spec `docs/superpowers/specs/2026-11-29-release-1-5-design.md`). It went live on 2026-11-30. Since 2026-12-14, on `release/1.6`, the folder is becoming 1.6's: What's New, the descriptions and the review notes in four listings, and shot 6 retitled *Quiet days, you choose*, since the schedule's hours are free (spec `docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md` §5.6). The coverage run writes its census under the ignored `build/census/` |
 >
 > **Every shipping bundle also carries its own `PrivacyInfo.xcprivacy`** — four of them, byte-identical,
 > one beside each target's sources. `UserDefaults` is a required-reason API, and since 1 May 2024 an
@@ -293,7 +293,8 @@ something to record.
   app-only, in the app's own process, and logs `DataManager.usualServing(in:)` — the one definition
   of the middle vessel, which the widget's snapshot reads too
   (`docs/superpowers/specs/2026-10-07-siri-phrase-design.md`). **The Control Center control is a
-  fourth:** `LogWaterControl` runs `AddWaterIntent(amount: snapshot.serving)` from the same snapshot,
+  fourth:** `LogWaterControl` runs `OneTapPourIntent(amount: snapshot.serving)` — in the app's process since
+  1.6, `AddWaterIntent` before (rule `40-widget`, *The one-tap pour*) — from the same snapshot,
   draws the glyph of the vessel at `DataManager.usualSlot` — the one name for that vessel's index;
   since set C the snapshot's `servingGlyph`, Home's middle vessel's — and is kept
   current by `requestWidgetReload()`'s `reloadAllControls()`
@@ -303,8 +304,9 @@ something to record.
   simulator; from Apple Watch and on a locked phone it is built for but device-unproven
   (`docs/superpowers/specs/2026-10-15-log-from-a-reminder-design.md`, `docs/AI_CONTEXT.md` #133)
 - **`addLog` is how a logged serving enters.** (Two other paths insert rows: `ingest` for a pour
-  the watch sent, and the one-shot seed from a cached total.) `addWater(amount:)` is a synonym kept for the two callers that
-  log the usual serving — the widget's `AddWaterIntent` and the Siri shortcut's `LogServingIntent`;
+  the watch sent, and the one-shot seed from a cached total.) `addWater(amount:)` is a synonym kept for the callers that
+  log the usual serving — the widget extension's `AddWaterIntent`, since 1.6 the app's `OneTapPourIntent`,
+  and the Siri shortcut's `LogServingIntent`;
   `HomeView`'s row offers three vessels and calls `addLog` directly. It returns the id of the row
   it inserted, which is what Home's *Undo* hands back to `undoLog(id:)` — a view holds the id,
   never the row
@@ -393,7 +395,8 @@ something to record.
   decide — a grid of whole hours, quiet weekdays, and a share of the goal due at each reminder hour, the
   one definition *Only when behind* drops slots by and Home's pace line reads. `DataManager` stores the
   schedule and *Only when behind* in two keys every process reads, so a widget tap files the schedule the
-  app set; Settings edits them for Premium; Home draws the pace for Premium. Nothing about Premium is
+  app set; Settings edits the hours and interval for everyone since 1.6, and the quiet days and *Only when
+  behind* for Premium; Home draws the pace for Premium. Nothing about Premium is
   stored: a lapse locks the editing and keeps what was set
   (`docs/superpowers/specs/2026-10-30-coaching-design.md`)
 - **Export: every serving, on the user's tap** (roadmap 1.4.4, `9086f06`, 2026-11-01; on `main` since release 1.4). `ServingsExport`, pure,
@@ -425,7 +428,7 @@ something to record.
   and the standard vessels stay free
 - **The Live Activity: the app's to move, the extension's to draw** (roadmap 1.5.2; spec
   `2026-11-27-live-activity-design.md`; built 2026-11-27, committed on `feature/live-activity` as `005d4ca`–`d0fb112` and
-  pushed; in 1.5 (10), submitted for review on 2026-11-29). Settings' *Live
+  pushed; in 1.5 (10), live since 2026-11-30). Settings' *Live
   Activity* switch, `Key.liveActivity`, free and absent for off, iOS 18 and later. `LiveWater`, app-only and the one app
   file importing ActivityKit, starts the one activity in the foreground, updates it on every change the app's process makes —
   it watches the manager through Observation — and ends it when the switch goes off; the pure `LiveWaterPlan` decides each
@@ -434,7 +437,7 @@ something to record.
   `logTheGlassInTheBackground()`; the extension's twin of the intent never runs. No push type, no server: a widget's pour
   reaches it the next time the app runs
 - **Caffeine: worked out from the drinks, a limit, and a second kind of reminder** (roadmap 1.5.4; spec
-  `2026-11-28-caffeine-design.md`; built 2026-11-28 on `feature/caffeine`, committed as `eaff83f`; in 1.5 (10), submitted for review on 2026-11-29). `Caffeine`, pure, in
+  `2026-11-28-caffeine-design.md`; built 2026-11-28 on `feature/caffeine`, committed as `eaff83f`; in 1.5 (10), live since 2026-11-30). `Caffeine`, pure, in
   `DataManager.swift`: a serving's milligrams from its amount and drink — coffee 40 and tea 20 per 100 ml unless the user set
   their own — summed per day when drawn, never stored; `Key.caffeine` holds the limit and strengths, absent for the standard
   ones. The cut-off is `ReminderPlan.Slot.Kind.caffeineCutoff`, one a day at `Key.caffeineCutoff`'s hour, in the one plan under

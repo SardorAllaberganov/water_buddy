@@ -6667,3 +6667,27 @@ screenshot (a set holds ten, so it cannot fill first), `POST` a reservation, `PU
 **The rule:** for a set of store assets, prefer the API from the signed-in page. Order and checksum are then exact, and every
 asset is read back by state and checksum before *Add for Review*. Write first a harmless call that changes nothing, such as
 re-sending a set's current order, to prove writes are accepted.
+
+## 2026-12-14 — Wait for `xcodebuild`'s last line, not swift-testing's first summary
+
+**What happened.** Release 1.6's gate watched the phone unit run's log and stopped waiting at the first `Test run with … tests`
+line. That run had met #158: a StoreKit test hit its minute, the test host restarted, and the second launch printed *504 tests in
+57 suites passed*, a summary of that launch alone. The wait took it for the run's end and stopped `xcodebuild` before its own
+summary, so the totals were lost and the target had to run again (1,302 passed, in one launch).
+
+**The rule:** a run whose host restarts prints one swift-testing summary per launch. Wait for `xcodebuild`'s own last line —
+`** TEST SUCCEEDED **`, `** TEST EXECUTE SUCCEEDED **` or `FAILED` — and read every summary above it; only a process still
+sitting after that line is the hang of 2026-11-29.
+
+## 2026-12-14 — A control's press on a simulator shows which process ran it
+
+**What happened.** Release 1.6 moved Control Center's control to `OneTapPourIntent`, declared in the app and, under the same
+name, in the widget extension. A count of the water cannot say which copy ran, since both log the Glass. With the app closed,
+the control's press on the iOS 27.0 simulator started `UIKitApplication:sardor.WaterBuddy` in `launchctl list`, and the Live
+Activity moved at once, which only the app's process can do. The first second's checks showed nothing: the Mac was under a
+load of over 200, and the process came a moment later.
+
+**The rule:** to prove an intent ran in the app's process, close the app, press, and read
+`xcrun simctl spawn <udid> launchctl list` for `UIKitApplication:<bundle id>` for several seconds: an extension's process never
+appears under that name. Under load, also look before each tap: a tap sent while a sheet is opening lands on the sheet, and
+in this walk it turned a day quiet.
