@@ -17165,3 +17165,93 @@ The app: `OneTapPourIntent.swift` (new), `LogServingIntent.swift`, `HomeView.swi
 
 Not done: the iOS 26.5 leg (#230) and iOS 18.6; #248's device checks and *Rate WaterBuddy* on a device, from a TestFlight
 build on the owner's word; the Promotional Text, the pages, `main` and the analytics, the owner's; `/commit`.
+
+## [2026-12-15] — Release 1.7 (12): fluid ounces and an *Other* drink, carrying 1.6; built, reviewed, gated and walked
+
+### What happened
+
+On 2026-12-14, late, the owner ruled on 1.6's upload: "Go next. Do not upload nothing yet because we will do 1.7 futures
+also together, and we will publish all new features at once." 1.7's spec, `docs/superpowers/specs/2026-12-15-release-1-7-design.md`,
+went to them whole with its rule wording, and they answered "Ok": E1 to E12 as written. On `release/1.7`, cut from
+`release/1.6`'s tip `65e8c5b`, built test-first in E2's order, each step red before its code and green after:
+- **1.7.2, *Other*:** the sixth drink, `other`, offered in the serving sheet only; Home keeps its five, which alone fit the
+  narrowest iPhone (D9). It counts in full, carries no caffeine, goes to Apple Health as Water and to the export as `other`.
+- **1.7.1, fluid ounces:** `VolumeUnit` in `DataManager.swift`, Foundation only, converting in whole numbers: shown, the
+  nearest whole ounce; kept, the fewest whole millilitres holding a figure set in ounces. `Key.volumeUnit`, the phone's
+  twentieth key, is absent until the user first chooses, the device's region deciding till then; Settings' *Units* sits in the
+  Language card. The snapshot, the Live Activity's content and the wrist's mirror carry the unit; every screen, widget, the
+  Live Activity, the watch and its faces, the recap's image and Siri's answer draw and say volumes in it. In ounces a vessel
+  pours its shown ounces — the Glass 8 fl oz, 237 ml — the goal runs 36–132 by 4, and a serving that is not whole ounces is
+  drawn *≈*. The store, Apple Health, the export and Shortcuts' amount stay millilitres.
+- **The strings:** 46 app keys gain fluid-ounce twins, with plural forms in four languages; six widget twins; the watch's
+  twins. E9: both watch catalogues written from the last commit plus 1.7's keys, which drops the Xcode re-save from before
+  this session.
+- **The version** 1.7 (12), 14 sites each. **The store page**, four listings: What's New leads with fluid ounces and *Other*,
+  and the descriptions, the Promotional Text and the review notes name them; the ounce terms measured and the keywords kept
+  (`AppStore/research/2026-12-15/ranks-1.7.md`); the screenshots stay in millilitres (E12).
+- **The privacy policy, its page and the support page:** the unit's own row, the unit in the Watch's copy and the export's
+  sixth word, dated 15 December 2026; the support page answers *Other* and fluid ounces.
+- **An independent review before staging** read the change for correctness and found four faults, each fixed test-first,
+  red then green: the Live Activity's content carried neither the unit nor the Glass as poured; the welcome offered *Use 68
+  fl oz* beside a goal reading 68; `GoalSuggestion` rounded onto the ounce menu outside `VolumeUnit`; the insight check
+  lacked the millilitre words. Two more were left as known issues, #249 and #250.
+
+### The rulings
+
+- The owner's: 1.6 and 1.7 in one version ("we will publish all new features at once"); 1.7's spec, E1 to E12, and its rule
+  wording ("Ok").
+- Taken while building, in the spec's §6: the watch's line renamed `volumeLine`; *Units* in the Language card, its
+  *Language* row a button of its own; the twins of six keys chosen at runtime, and a check from the catalogue's side; two UI
+  tests that could not be seen red; the support page's two answers; E9 applied; the review's four fixes and its two known
+  issues.
+
+### Files touched
+
+The app: `DataManager.swift`, `WaterLog.swift`, `WristPlan.swift`, `HomeView.swift`, `HistoryView.swift`,
+`SettingsView.swift`, `WelcomeView.swift`, `GoalSuggestion.swift`, `DrinkPicker.swift`, `CaffeineSheet.swift`,
+`InsightCopy.swift`, `InsightWriter.swift`, `LiveWater.swift`, `LogServingIntent.swift`, `TodaysWaterIntent.swift`,
+`RecapCard.swift`, `RecapSheet.swift`, `VesselEditorSheet.swift`, `VesselLibrarySheet.swift`, `VesselSliders.swift`,
+`WaterBuddyApp.swift` and `Localizable.xcstrings`. The widget: `WaterBuddyWidget.swift`, `WeekWidget.swift`,
+`LockScreenWidget.swift`, `LiveWaterWidget.swift` and `Localizable.xcstrings`. The watch: `WaterBuddyWatchApp.swift`,
+`WristModel.swift`, `WristView.swift` and `Localizable.xcstrings`; the watch widget: `WaterBuddyWatchWidget.swift`,
+`WristFaceView.swift` and `Localizable.xcstrings`. The tests, four new — `VolumeUnitTests`, `VolumeUnitStoreTests`,
+`UnitsUITests`, `WristUnitTests` — and twenty-two changed: `CaffeineTests`, `DataManagerTests`, `DrinkTests`,
+`GoalSuggestionTests`, `HistoryViewTests`, `HomeViewTests`, `InsightCopyTests`, `LiveWaterTests`, `LocalizationTests`,
+`RecapImageTests`, `ScreenHeaderTests`, `ServingSeamTests`, `ServingsExportTests`, `SiriPhraseTests`, `TodaysWaterTests`,
+`VesselStoreTests`, `WaterSnapshotTests`, `WelcomeTests`, `WristSyncTests`, `DrinksUITests`, `WristModelTests` and
+`WristViewLogicTests`. `WaterBuddy.xcodeproj/project.pbxproj` (the version). `PRIVACY.md`, `Tools/PrivacyPolicy.html`,
+`Tools/Support.html`; `AppStore/README.md`, `AppStore/in-app-purchases.md`, `AppStore/review-notes.txt`, the four listings'
+`whats-new.txt`, `description.txt` and `promotional-text.txt`, `AppStore/research/2026-12-15/ranks-1.7.md`; `README.md`,
+`CLAUDE.md`, twelve rules under `.claude/rules/` (the approved wording), `docs/AI_CONTEXT.md`, `docs/STATE.md`,
+`docs/WIDGET.md`, `docs/ROADMAP.md`, both specs, `tasks/lessons.md` and this file. `docs/DESIGN.md` is unchanged: nothing in
+its subject moved.
+
+### Verification
+
+- The gate, pinned by UDID on *WaterBuddy Gate 27* (iOS 27.0) and *WaterBuddy Watch 27* (watchOS 27.0):
+  - clean builds of the four schemes after the review's fixes, each into an empty folder, compared with 1.6's by file and
+    message: unchanged — the app 15, the phone widget 14, the watch 2, the watch widget 14 (24, 23, 2 and 23 sites); the
+    sites in `DataManager.swift` moved with its new lines, none new or gone;
+  - phone unit tests after the fixes: 1335 in 146 suites passed;
+  - UI on iOS 27.0 before the fixes, in five groups: 95 methods, 126 runs, all passed but the guarded skip,
+    `testTheBarsCaptionsShareALine`; after them, on the final build, the four classes they reach:
+    `GoalSetupUITests` 40 runs with the guarded skip, `WelcomeUITests` 14, `LiveActivityUITests` and `UnitsUITests` 4 —
+    58 runs, none failed;
+  - watch unit tests before the fixes: 83 in 9 suites passed; after them the watch scheme built clean, but its tests did not run
+    again: the simulator panel's access to *WaterBuddy Watch 27* went unanswered;
+  - both widget schemes built clean after the fixes;
+  - not run: the iOS 26.5 leg, whose runtime is not on this Mac (#230), and iOS 18.6.
+- `VerifyListing.sh`: every field within its limit, its one remark #233.
+- The walk on *WaterBuddy Gate 27*, from the build after the fixes, *Units* set to *Fluid ounces*: Home read *140 of 68 fl
+  oz* with vessels of 5, 8 and 17 fl oz; the Glass poured *Added 8 fl oz*, 237 ml, and the Cup 148; History's week read in
+  ounces, a 250 ml serving *≈ 8 fl oz*; the serving sheet offered *Other*; Settings' goal read 68 on 36–132; the Live
+  Activity on the Lock Screen and in the Island followed each pour in ounces; the medium widget, placed, read *153 fl oz of
+  68 fl oz* and *+8 fl oz*, and *4,535 ml* once the unit went back; the welcome on a fresh start read its goal in ounces, its
+  calculator's *Use 84 fl oz* became *Your goal is 84 fl oz*, and 66 kg, Light read as the default 68 with no *Use* row. The
+  gallery's preview drew its sample in millilitres (#250). Not walked: the Watch and its faces — the simulator panel's
+  access to the watch went unanswered — a US region with no unit chosen, the other widgets, VoiceOver, iOS 18.6 and 26.5
+  (#251).
+
+*(2026-12-15, 08:55, on the owner's "Yes, run them": the watch unit tests ran again after the review's fixes, from a clean
+build of the staged tree on *WaterBuddy Watch 27* — 83 in 9 suites passed. This supersedes the line above that says they did
+not run again; the Watch's walk in ounces is still to do (#251).)*

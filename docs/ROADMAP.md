@@ -695,6 +695,16 @@ uploaded; the version 1.6 (11). 1.6.4 ships only once the owner's TestFlight ins
 control was shown on the simulator, the app's process taking the press and the Live Activity following at once. The spec's
 §11 records how it was built.)*
 
+*(2026-12-14, late: committed as `9ad59b3`–`65e8c5b` and pushed, not uploaded. The owner's ruling — "we will do 1.7 futures
+also together, and we will publish all new features at once" — takes the spec's D1 alternative: 1.7.1 and 1.7.2 are built on
+`release/1.7`, cut from `release/1.6`, and 1.6 and 1.7 ship as one version.)*
+
+*(2026-12-15: 1.7.1 and 1.7.2 built test-first, gated and walked on `release/1.7` from their spec,
+`docs/superpowers/specs/2026-12-15-release-1-7-design.md`, approved with its rule wording on the owner's "Ok" — staged, not
+committed, nothing uploaded; the version 1.7 (12), carrying 1.6. An independent review before staging found four faults, fixed
+test-first. Left as known issues: the ounce menus' ends (#249), the widgets' gallery in millilitres (#250), and fluid ounces
+walked only on a metric simulator, without the Watch (#251). The spec's §6 records how it was built.)*
+
 ## 7. Release 2.0 — your data everywhere
 
 | # | Item | Free / Premium | Size |
@@ -737,6 +747,8 @@ Each is written as an amendment for the owner to approve, before its item's code
 | `70-privacy`, `65-accessibility` | The rating request on Home after a goal any door reached; a *Rate WaterBuddy* link | 1.6.3 |
 | `40-widget`, `10-architecture`, `15-project`, `43-concurrency`, `80-notifications`, `85-testing`, `70-privacy`, `CLAUDE.md` | The one-tap buttons run `OneTapPourIntent` in the app's process | 1.6.4 |
 | `70-privacy` | The calculator's hot weather, kept nowhere | 1.6.5 |
+| `00-workspace`, `10-architecture`, `15-project`, `20-state`, `25-shared-storage`, `40-widget`, `43-concurrency`, `50-views`, `60-design-system`, `65-accessibility`, `70-privacy`, `85-testing`, `CLAUDE.md` | Fluid ounces: a stored display unit, one converter, whole ounces poured | 1.7.1 |
+| `20-state`, `15-project`, `50-views`, `65-accessibility`, `70-privacy`, `CLAUDE.md` | A sixth drink, *Other*, offered in the serving sheet | 1.7.2 |
 
 *(2026-10-14: 1.2.1's was approved on 2026-10-13 and committed as `c9d1f6b`. 1.2.2 needed three
 this table did not list — rule `50-views` (all three tabs refresh; a mirrored `@State` takes a

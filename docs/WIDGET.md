@@ -3,6 +3,8 @@
 The widget's surface as it actually stands. The *reasoning* lives in the DocC on
 `WaterBuddyWidget.swift` / `AddWaterIntent.swift` and in `.claude/rules/40-widget`.
 
+**Last updated:** 2026-12-15 (hundred-and-forty-fifth pass — `/doc_sync` on release 1.7's tree, on `release/1.7`). **Every figure in the user's unit.** `WaterSnapshot` gains an eighth field, `unit: VolumeUnit`, resolved by `resolveVolumeUnit(in:measurementSystem:)` from `Key.volumeUnit`, or from the device's measurement system while the key is absent, injected beside the clock; each widget injects it at its root as `\.volumeUnit`. The Home Screen widget's readout, goal, button face (*+8 fl oz*) and VoiceOver, the Lock Screen widget's figures, the week widget's spoken average and best day, and the Live Activity's figures and button speak and draw in it. `serving` is now `usualServing(in:unit:)`, the Glass as poured in the unit — in fluid ounces its whole ounces, kept — so a button logs the figure it draws. The Live Activity's content carries `unitCode`, optional, so an activity started before 1.7 draws millilitres. `AddWaterIntent`'s parameter stays millilitres in every unit. Six fluid-ounce twins join the extension's catalogue and `sharedKeys` (spec `2026-12-15-release-1-7-design.md` §3.5).
+
 **Last updated:** 2026-12-14 (release 1.6's own records, on `release/1.6` — not a `/doc_sync` pass). **The three
 one-tap buttons run in the app's process.** The Home Screen widget's pour button, the Lock Screen rectangle's **+** and the
 Control Center control now build `OneTapPourIntent(amount:)` from the snapshot's serving: a `LiveActivityIntent`, which iOS
@@ -331,7 +333,7 @@ open SwiftData (rule `40-widget`).
 | `currentWater` | `Key.currentWater`, with the day-ordinal rollover applied to the *returned value only* | the figure the vessel fills to |
 | `dailyGoal` | `resolveDailyGoal(in:)` | the denominator; a missing key read as `0` would draw the first sip as 100% |
 | `language` | `resolveLanguage(in:)` | the widget has its own strings table and its own process; without this it draws the *device* language while the app draws the chosen one |
-| `serving` | `DataManager.usualServing(in:)` — `resolveServings(in:)[1]` with a name: the **middle** quick-add vessel, and the one definition the Siri shortcut (`LogServingIntent`, app-only) logs too | the vessels are user-editable, so the button's face and the amount it logs are no longer a constant both processes compile. They agree by reading one key instead |
+| `serving` | `DataManager.usualServing(in:unit:)` — `resolveServings(in:)[1]` with a name, poured in the snapshot's unit since 1.7: the **middle** quick-add vessel, and the one definition the Siri shortcut (`LogServingIntent`, app-only) logs too | the vessels are user-editable, so the button's face and the amount it logs are no longer a constant both processes compile. They agree by reading one key instead |
 
 *(2026-10-20, roadmap item 1.3.1's 6c, staged: a fifth field, `weekTotals: [Int: Int]?`, resolved by
 `readWeekTotals(from:)` from `Key.weekTotals` — the last seven days by day ordinal, `nil` when absent or
@@ -691,6 +693,7 @@ snapshot's bundle. The ten:
 | `Track today's hydration and log a glass without opening the app.` | `.description` |
 | `Today's hydration` | the vessel's accessibility label |
 | `%1$d ml` · `of %1$d ml` · `+%1$d ml` | the readout and the button's face |
+| `%1$d fl oz` · `of %1$d fl oz` · `+%1$d fl oz` · `%1$d percent. %2$d of %3$d fluid ounces.` · `Add %1$d fluid ounces` · `Average %1$d fluid ounces. Best %2$d fluid ounces. Goal met on %3$d of %4$d days.` | their fluid-ounce twins, since 1.7, drawn and spoken when the snapshot's unit is fluid ounces |
 | `%1$d percent. %2$d of %3$d millilitres.` | the vessel's accessibility value |
 | `Add %1$d millilitres` | the button's accessibility label |
 | `Time for water` · `A glass now keeps you on track for the day.` | the reminder copy |
@@ -859,7 +862,7 @@ the authority for everything below; rules `40-widget`, `70-privacy`, `15-project
 | Provider | `LogWaterControlProvider` (`ControlValueProvider`, private, file scope): `currentValue()` returns `DataManager.snapshot(now: Date())`; `previewValue` is the default Glass in `.system` |
 | Button | `ControlWidgetButton(action: OneTapPourIntent(amount: snapshot.serving))` — the Glass, from the snapshot; since 1.6, run in the app's process (`AddWaterIntent` before) |
 | Title | *Log Water*, resolved from `snapshot.language.bundle` and handed over as a `String` — the app's chosen language |
-| Glyph | `snapshot.servingGlyph` — Home's middle vessel's glyph, the slot `usualServing(in:)` reads: `mug.fill`, the Glass, until a library puts another vessel there *(2026-11-25, set C; `vesselSlots[DataManager.usualSlot].symbol` until then)* |
+| Glyph | `snapshot.servingGlyph` — Home's middle vessel's glyph, the slot `usualServing(in:unit:)` reads: `mug.fill`, the Glass, until a library puts another vessel there *(2026-11-25, set C; `vesselSlots[DataManager.usualSlot].symbol` until then)* |
 | Gallery strings | `.displayName("Log Water")`, `.description("Adds a serving of water to today's total in WaterBuddy.")` — `AddWaterIntent`'s own, static; iOS draws them, and the Action Button's hint, in the phone's language |
 | Figures | **none** — no total, goal, percentage or serving size (rule `70-privacy`) |
 
@@ -892,7 +895,7 @@ everything below; rules `40-widget`, `70-privacy`, `15-project`, `60-design-syst
 | Type | `ActivityConfiguration(for: LiveWaterAttributes.self)` — `LiveWaterWidget`, in `WaterBuddyWidget/LiveWaterWidget.swift`, `@available(iOS 18.0, *)`; the bundle lists it after the Lock Screen widget inside `if #available(iOS 18.0, *)` |
 | Families | the Lock Screen (also its banner, StandBy's tap, CarPlay and the Mac), the Dynamic Island's compact, minimal and expanded forms, and Apple Watch's Smart Stack, `supplementalActivityFamilies([.small])` |
 | Attributes | `LiveWaterAttributes` (`DataManager.swift`, Foundation only), holding nothing; the `ActivityAttributes` conformance declared here and in the app's `LiveWater.swift` |
-| Content | `LiveWaterAttributes.ContentState`: today's total, the goal, the Glass's amount and glyph, the language's code and the theme's code — built from a `WaterSnapshot` by `ContentState(snapshot:)`, drawn back through `snapshot(stale:)`, never stored |
+| Content | `LiveWaterAttributes.ContentState`: today's total, the goal, the Glass's amount and glyph, the language's code and the theme's code, and since 1.7 the unit's, `unitCode`, optional — an activity started before it decodes and draws millilitres — built from a `WaterSnapshot` by `ContentState(snapshot:)`, drawn back through `snapshot(stale:)`, never stored |
 | Stale date | the day's end, `DataManager.nextDayBoundary(after:calendar:)`; past it every view draws the snapshot `rolledOver()` — the new day, empty — as the midnight entry does |
 | Button | `Button(intent: LiveActivityGlassIntent())` — a `LiveActivityIntent` iOS runs in the **app's** process; the extension's copy of the intent is there to be named and never runs |
 | Figures | the percentage, today's total and the goal, each `.privacySensitive()`, with the Lock Screen widget's quiet form under `.privacy` redaction |

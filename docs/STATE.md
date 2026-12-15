@@ -4,6 +4,8 @@ What is actually on disk in the App Group, as of the source in this tree. This i
 reference; the *rulings* behind these choices are in the DocC on `DataManager` and in
 `.claude/rules/20-state`, `25-shared-storage` and `30-rollover`.
 
+**Last updated:** 2026-12-15 (hundred-and-forty-fifth pass — `/doc_sync` on release 1.7's tree, on `release/1.7`). **One key added:** `sardor.WaterBuddy.volumeUnit`, the unit the user chose — `ml` or `floz` — absent until they first choose, the device's region deciding till then; **22** on `DataManager.Key` and in `Key.all`, the phone's suite **20**. One row in the table and a section, *The twentieth key, and the unit*. Nothing stores a volume in ounces: every serving, the goal and the vessels stay whole millilitres, converted by `VolumeUnit` when drawn or spoken. `WaterSnapshot` gains `unit`, the Live Activity's content and the wrist's mirror an optional `unitCode`, and the mirror's `servings` are poured in the unit. `WaterLog.drinkCode` gains `other` (spec `2026-12-15-release-1-7-design.md` §2, §3).
+
 **Last updated:** 2026-12-14 (release 1.6's own records, on `release/1.6` — not a `/doc_sync` pass). **No key added, removed or reshaped.** The schedule's hours and interval are free for everyone and its quiet days Premium's, but what is stored is the same `[first, last, every, quietMask]`, and nothing about Premium is stored; Settings' *Use the standard schedule* is gone, so the sheet alone writes `Key.reminderSchedule`. The welcome's *Hot weather* joins the calculator's inputs, kept in its state and nowhere else. The rating request's second moment writes `Key.reviewRequestedVersion` through the same `claimReviewRequest(version:)`. The one-tap buttons pour in the app's process (spec `2026-12-14-after-the-competitor-report-design.md` §5).
 
 **Last updated:** 2026-11-28 (caffeine's own records, roadmap item 1.5.4, on `feature/caffeine` — not a `/doc_sync`
@@ -532,6 +534,9 @@ fourteen in this table, `reminderSchedule` and `onlyWhenBehind` the thirteenth a
 two.)*
 *(2026-11-25, hundred-and-thirtieth pass, set C staged on `feature/set-c`: **eighteen** in `Key.all` — the sixteen
 in this table, `theme` and `vessels` the fifteenth and sixteenth, and the watch's two.)*
+*(2026-12-15, hundred-and-forty-fifth pass, release 1.7 staged on `release/1.7`: **twenty-two** in `Key.all` — the twenty
+in this table, `liveActivity` the seventeenth, `caffeine` and `caffeineCutoff` the eighteenth and nineteenth, `volumeUnit` the
+twentieth, and the watch's two.)*
 
 | Stored key | Type | Range / clamp | Written by | Why it exists |
 |---|---|---|---|---|
@@ -550,6 +555,7 @@ in this table, `theme` and `vessels` the fifteenth and sixteenth, and the watch'
 | `sardor.WaterBuddy.caffeineCutoff` | `Int` | an hour, `10...20` — anything else, or not an `Int`, reads as off | **app only — the `caffeineCutoff` setter, from the caffeine sheet and, while Settings' card is locked, *Turn off the cut-off*** | The caffeine cut-off reminder's hour (spec `2026-11-28-caffeine-design.md` R4, §5). **Absent means off.** Read by every process's `DataManager` in `init` and again in `refresh()`, so a widget tap's reconcile files the cut-off the app set rather than removing it. No snapshot, mirror or activity content carries it. *(2026-11-28, roadmap item 1.5.4.)* |
 | `sardor.WaterBuddy.language` | `String` | — | app only — the `language` setter, whose one caller is `SettingsView`. The widget *reads* it, and the watch reads it secondhand, as `WristMirror.languageCode` | The chosen UI language (`"en"`/`"ru"`/`"uz"`/`"es-419"` — Latin American Spanish since 2026-11-26, staged). **Absent means follow the device**, so it is never materialised either. |
 | `sardor.WaterBuddy.theme` | `String` | `AppTheme`'s code — `lagoon`, `dusk`, `midnight` or `bloom` — read with `string(forKey:)` by `resolveTheme(in:)`; anything else reads as Aurora and is left as it is, never written back | **app only — the `theme` setter, from Settings' Appearance card** (and, in a DEBUG build, `-WaterBuddyTheme` beside `-WaterBuddyFreshStart`, on the fresh start's own throwaway suite, never the group's) | Set C's theme (2026-11-25, on `feature/set-c`; D9). **Absent means Aurora** — choosing Aurora removes it, as *Follow device* removes `language` — so it is never materialised. Every process's `DataManager` reads it; the widget's snapshot reads it as `WaterSnapshot.theme`, and the watch reads it secondhand, as `WristMirror.themeCode`. The setter rings the widget doorbell and publishes to the wrist, and reschedules nothing: a theme moves no reminder. |
+| `sardor.WaterBuddy.volumeUnit` | `String` | `ml` or `floz`, read with `string(forKey:)` by `resolveVolumeUnit(in:measurementSystem:)`; anything else reads as the region's unit and is left as it is, never written back | **app only — the `volumeUnit` setter, from Settings' *Units*** *(and DEBUG's `-WaterBuddyUnit`, beside the fresh start, in its own suite)* | The display unit (roadmap 1.7.1, spec `2026-12-15-release-1-7-design.md` §3.1). **Absent until the user first chooses**, the device's measurement system deciding till then — fluid ounces in a US region, millilitres elsewhere — and **written for either choice**, so a choice never follows the region after it. Every `DataManager` and the widget's snapshot read it; the Live Activity's content and the wrist's mirror carry the unit it resolves to, never the region. Its setter rings the widget doorbell and publishes to the wrist, and reschedules nothing. |
 | `sardor.WaterBuddy.didMigrateFromStandardDefaults` | `Bool` | — | **app only** | The one-shot flag for the migration below. Cannot be reset from inside the app. |
 | `sardor.WaterBuddy.wristApplied` | `Data` (JSON `[Int: [UUID]]`) | **unbounded per day, until the 90-day trim** — see note below | **app only, via `ingest(_:)`** | The phone's per-day applied ledger for wrist-authored pours — day ordinal → the `WaterLog.id`s already folded in. `nonisolated`, unlike the eight keys above it (and the watch's two), because `readAppliedLedger(from:)`/`writeAppliedLedger(_:to:keepingDaysSince:)` are themselves `nonisolated static` and a nested type's members otherwise infer the enclosing `@MainActor` class's isolation. Trimmed to the last `appliedLedgerRetentionDays` (90) real calendar days on every write — never by subtracting a raw integer from the `yyyyMMdd` ordinal, which borrows across the month/day radix incorrectly (a real bug this plan introduced and fixed in its own Task 4, before it shipped). A write also protects any day it just folded into, even one already older than the 90-day cutoff, so the same write that adds an entry can never be the write that trims it (final review, `ingest(_:)`'s cutoff is `min(normalCutoff, foldedDaysThisPass.min() ?? normalCutoff)`). |
 | `sardor.WaterBuddy.reviewRequestedVersion` | `String` | — (read with `object(forKey:) as? String`; anything else reads as never asked) | **app only, via `claimReviewRequest(version:)`** | The app's version (`CFBundleShortVersionString`, e.g. `"1.2"`) the last time it asked iOS for a rating (roadmap 1.2.5, `docs/superpowers/specs/2026-10-15-rating-prompt-design.md`). **Absent means never asked**, so it is never materialised. The claim writes it **before** answering `true`, so nothing asks without recording it, and Home asks at most once per version. It writes nothing else: no row, no widget doorbell, no reschedule — no widget, snapshot, mirror or notification reads it. Not `string(forKey:)`, which hands back a stored number as a string: a stored `1.2` would read as version 1.2 asked (`aStoredNumberCountsAsNeverAsked`, seen to fail against that read). No role guard: `streak` is zero in every process but the phone app, so the claim refuses there by construction. |
@@ -608,7 +614,7 @@ it stood and said so.)*
 | `id` | `UUID` | Stable across edits. **Not** `@Attribute(.unique)`: two processes insert here, and a unique constraint turns a benign collision into a failed save in whichever lost the race. |
 | `amount` | `Int` | Millilitres. Positive; non-positive servings are rejected by `addLog`, not stored as zero rows. |
 | `timestamp` | `Date` | When the serving happened. |
-| `drinkCode` | `String?` | What was drunk, since 1.5: `tea`, `coffee`, `juice` or `milk`, and **absent for water**, so every row from before 1.5 is water with nothing rewritten. Read through `WaterLog.drink`; a code this build does not know reads as water. Every drink counts in full, so no total reads it (spec `2026-11-27-other-drinks-design.md`). |
+| `drinkCode` | `String?` | What was drunk, since 1.5: `tea`, `coffee`, `juice` or `milk` — and since 1.7 `other`, which a build before 1.7 reads as water — and **absent for water**, so every row from before 1.5 is water with nothing rewritten. Read through `WaterLog.drink`; a code this build does not know reads as water. Every drink counts in full, so no total reads it (spec `2026-11-27-other-drinks-design.md`). |
 
 **The store is versioned since 1.5** (`WaterLog.swift`). `WaterBuddySchemaV1` is today's shape before the drink —
 `id`, `amount`, `timestamp` — frozen as a nested copy and pinned to the model hash a probe read off a real store
@@ -643,6 +649,8 @@ adopting a new store looks exactly like data loss.
 *(2026-10-31, set B staged: sixteen — the phone's fourteen, with `healthEnabled`, `reminderSchedule` and
 `onlyWhenBehind`, and the watch's two.)*
 *(2026-11-25, set C staged: eighteen — the phone's sixteen, with `theme` and `vessels`, and the watch's two.)*
+*(2026-12-15, release 1.7 staged: twenty-two — the phone's twenty, with `liveActivity`, `caffeine`, `caffeineCutoff` and
+`volumeUnit`, and the watch's two.)*
 *(2026-10-20, 1.3.1's 6c, staged: thirteen — the phone's eleven with `weekTotals`. Every
 `DataManager` writes it in `init`, so `everyKeyTheProductWritesIsOnTheRoster` reads it back and
 requires it, and `readingACachedWeekLeavesTheStoreUntouched` compares it as one of the roster.)*
@@ -661,11 +669,13 @@ Keeping the roster beside the declarations is what makes the omission hard rathe
 `DataManager`'s real writers and the migration, reads back every `sardor.WaterBuddy.` key that
 landed in the suite, and requires the roster to hold it — and, since 1.2.5, requires the claim's
 own key among them, because its count guard (`>= 8`) cannot see the claim: the other writers meet
-it without it (measured: it held on a stub claim that wrote nothing). **That covers the phone's sixteen keys and
+it without it (measured: it held on a stub claim that wrote nothing). **That covers the phone's twenty keys and
 not the watch's two** (ten until 2026-10-20; `weekTotals` is written by every `init`, so the test reads
 it back without a change of its own; eleven until 2026-10-30, when the test began setting `healthEnabled`;
 twelve until 2026-10-31, when it began setting `reminderSchedule` and `onlyWhenBehind`; fourteen until 2026-11-25,
-when it began adding a vessel and setting the theme to Lagoon): `wristOutbox` and `wristMirror` are written only by `WristModel`, in a
+when it began adding a vessel and setting the theme to Lagoon; sixteen until `5be551a`, 2026-11-28, when it began
+setting the Live Activity's switch; seventeen until `eaff83f`, 2026-11-29, when it began setting caffeine's two; nineteen
+until 1.7, when it began setting the unit): `wristOutbox` and `wristMirror` are written only by `WristModel`, in a
 target the phone's tests cannot reach, and no watch test reads `Key.all` — so nothing would catch
 either of those two going missing from the roster. `theTripwireHelperEnumeratesEveryStoredKey` does not — the helper
 it checks *is* `Key.all`, so it compares the roster with itself and pins only that the helper is
@@ -1145,6 +1155,36 @@ Siri, the control, a reminder's *Log a Glass* and the watch — so a pick made w
 after a lapse. **The app icon is iOS's**: `AppIconSwitcher` asks iOS to change it and reads it back, and neither store
 holds it.
 
+## The twentieth key, and the unit
+
+*(2026-12-15, hundred-and-forty-fifth pass — roadmap 1.7.1, on `release/1.7`, staged;
+`docs/superpowers/specs/2026-12-15-release-1-7-design.md` §3.)*
+
+**`volumeUnit`** holds `VolumeUnit`'s code, `ml` or `floz`. It is **absent until the user first chooses**, and then
+**either choice writes its code** — unlike `theme` and `language`, whose default removes the key — so a choice is never
+taken back by the region it happened to match. While it is absent, `resolveVolumeUnit(in:measurementSystem:)` answers from
+the device's measurement system, injected beside the clock: fluid ounces for `.us`, millilitres for every other. An unknown
+code reads as the region's unit and is left as it is, never written back
+(`anUnknownUnitReadsAsTheRegionsAndIsLeftAsItIs`). The setter rings the widget doorbell — every widget draws a figure —
+and publishes to the wrist, and **reschedules nothing**: no reminder carries a figure. It knows nothing of Premium.
+
+**Nothing stores a volume in ounces.** Every `WaterLog.amount`, the goal, `servings` and the library's amounts stay whole
+millilitres, and so do Apple Health, the export and Shortcuts' amount. `VolumeUnit` converts in `Int` arithmetic,
+saturating, when a figure is drawn or spoken: shown, the nearest whole ounce, half up; kept, the fewest whole millilitres
+that hold a figure set in ounces. What the user sets in ounces is written kept; a vessel's stored amount never changes, and
+in ounces it pours its shown ounces, kept — the Glass shows 8 fl oz and pours 237 ml — so a day of whole-ounce pours adds
+up to the ounces drawn. `usualServing(in:unit:)` is that Glass, the one figure every one-tap door logs and draws.
+
+**What the other processes read.** `WaterSnapshot.unit` is resolved in `snapshot(...)` with the measurement system
+injected, and reading it writes nothing (the roster tripwires cover the key). The Live Activity's `ContentState` carries
+`unitCode`, optional, so an activity started before 1.7 still decodes and draws millilitres
+(`theLiveActivitysContentCarriesTheUnitAndAnOlderOneDecodes`). `WristMirror` carries `unitCode`, optional, with
+`schemaVersion` still 1, and its `servings` are each vessel's pour in the unit — kept, in millilitres — so the watch logs
+what it draws (`aMirrorFromBefore17DecodesAndAUnitIsNews`). Before its first mirror the watch follows its own region
+(`WristPlan.unit(of:measurementSystem:)`). The watch's suite gains no key.
+
+*Other*, 1.7's sixth drink, is a `drinkCode`, `other`, and no key (*`WaterLog` (SwiftData)*, above).
+
 ## The sixth key, and the seam that reads it
 
 `remindersEnabled` is a `Bool`, **absent until the user turns reminders on**. Like `isGoalSet` and
@@ -1321,7 +1361,7 @@ History's stale since stage 3.)* *(2026-10-21, 1.3.2's stage 7c, staged: the wat
 join the sites that format against the locale — the percentage through `.number` and `.percent`
 under the entry's locale, and the rectangle's `1 240 из 2 000 мл` through
 `WristPlan.Face.millilitreLine(in:locale:)`, which is `Bundle.figure(_:_:locale:)`, as the screen's
-line under the vessel is.)*
+line under the vessel is.)* *(2026-12-15, 1.7: renamed `volumeLine(in:locale:)`, and drawn in the phone's unit.)*
 
 ## The day ordinal
 

@@ -6691,3 +6691,64 @@ load of over 200, and the process came a moment later.
 `xcrun simctl spawn <udid> launchctl list` for `UIKitApplication:<bundle id>` for several seconds: an extension's process never
 appears under that name. Under load, also look before each tap: a tap sent while a sheet is opening lands on the sheet, and
 in this walk it turned a day quiet.
+
+## 2026-12-15 — A scan of key literals misses the keys code chooses at runtime
+
+**What happened.** 1.7 gave every millilitre string a fluid-ounce twin. The twins came from a scan of the code for keys
+written as literals at their call sites, and it missed six keys the code chooses at runtime and passes through a variable:
+Home's *Undo* line, *Added %1$@ ml*, and the insights' five *Another %1$@ ml …* suggestions. Without twins, those six would
+have drawn the bare English key in fluid ounces, in every language.
+
+**The rule:** derive a family of keys from the catalogue, not from the call sites, and pin it there. `FluidOunceStringTests`
+requires every millilitre key in each catalogue to have its twin, in every language, beside a short, argued list of the keys
+that stay millilitres.
+
+## 2026-12-15 — `-only-testing` still builds every test target
+
+**What happened.** For 1.7's DEBUG `-WaterBuddyUnit`, `FreshStartTests` was written first and named
+`WaterBuddyApp.unitArgument`, which did not exist yet. `xcodebuild test -only-testing:` still compiles every test target of
+the scheme, so the compile error kept `UnitsUITests` from running at all, and nothing could be seen red. Declaring the
+argument's name first, without acting on it, let both targets build and fail at run time.
+
+**The rule:** in a test-first step, add the bare declarations the new tests name — a constant, a case, a signature that does
+nothing — before running red, so red is a failing assertion and not a build that stops every target.
+
+## 2026-12-15 — A UI test written after its screen cannot be seen red
+
+**What happened.** Two of `UnitsUITests`' three tests — Settings' *Units* switching in place, and a serving from before the
+switch reading *about* — passed at their first run, because their screens had been built before the tests were written. Only
+the third, Home in fluid ounces, was seen red.
+
+**The rule:** write a screen's UI test with the screen's first code, and run it before the screen exists. A UI test first seen
+green shows only that the screen is there now, not that the test can fail.
+
+## 2026-12-15 — `sed -i` is on the project's deny list
+
+**What happened.** A `sed -i` to fix a path in a scratch script was refused by `.claude/settings.json`'s `Bash(sed -i:*)`. It
+was not retried or routed around, and the script needed no change: run from its own folder, its relative path resolved.
+
+**The rule:** edit through Edit and Write, or through a script that writes nothing unless each old text occurs exactly once.
+A refusal is the owner's answer (CLAUDE.md's hard limits).
+
+## 2026-12-15 — A value built by hand in a test proves the type, not the path that fills it
+
+**What happened.** 1.7 gave the Live Activity's content a unit, and `VolumeUnitStoreTests` proved it by building a
+`WaterSnapshot` in fluid ounces by hand and reading `ContentState(snapshot:)` back. The app builds the content in
+`LiveWater.today`, from the manager, and that never passed the unit: in fluid ounces the activity drew millilitres, and its
+button spoke 250 ml while logging 237. The gate was green. An independent read of the change before staging found it, with
+three smaller faults.
+
+**The rule:** when a value gains a field, test it through every path that fills it in production — here `LiveWater`'s,
+through its recording `Source` — not only through the value's own initializer. Give every test bench an injected measurement
+system, so no suite reads the Mac's region. And before staging a change this wide, have its code read by someone not
+anchored on the build: give them the diff and the rules, not the conclusions.
+
+## 2026-12-15 — A dimmed simulator still takes taps; its screenshots stop
+
+**What happened.** On 1.7's walk, after a lock and an unlock, *WaterBuddy Gate 27* drew the app dimmed, and taps seemed to do
+nothing: the tab bar stayed on History, a Cup did not pour. It was the screen's dim before auto-lock. The taps landed — the tab
+turned and the Cup poured, 4,387 → 4,535 ml — but the screenshots kept the frame from before the dim. Locking the phone showed
+the true state at once: *Added 5 fl oz* and the Live Activity at 153 fl oz.
+
+**The rule:** when a simulator screen is dimmed and seems not to answer, do not tap again and again — each tap may land.
+Lock and wake the phone, or press Home, and take the screenshot afresh before judging what a tap did.
