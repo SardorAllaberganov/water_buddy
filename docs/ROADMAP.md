@@ -705,6 +705,12 @@ committed, nothing uploaded; the version 1.7 (12), carrying 1.6. An independent 
 test-first. Left as known issues: the ounce menus' ends (#249), the widgets' gallery in millilitres (#250), and fluid ounces
 walked only on a metric simulator, without the Watch (#251). The spec's §6 records how it was built.)*
 
+*(2026-12-15, later: committed as `f9b5d9b`–`a284e44` on the owner's "Commit and push, then go next", and pushed. Then,
+before the upload the owner's word waits for: 1.7's App Store release checklist, passing — 1.5 live in four stores with no
+rating, so a 1.7 version page can start; #249 ruled *leave it*; #250 fixed — the widgets' and the faces' gallery draws in
+the region's unit — staged, not committed; and the walk's simulator parts of #251. A US region, the Lock Screen widget,
+VoiceOver, Siri, the Watch and iOS 18.6 and 26.5 stay the owner's device checks, from TestFlight.)*
+
 ## 7. Release 2.0 — your data everywhere
 
 | # | Item | Free / Premium | Size |

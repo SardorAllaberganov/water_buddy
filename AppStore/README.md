@@ -42,9 +42,9 @@ until you say so in your own message. How 1.5's upload went is in this file's hi
    closed, unlocked and locked, the Live Activity and the Watch following at once — with #156 (a real purchase, a restore,
    a lapse), #245 and #247 if they are still open. Tap Settings' *Rate WaterBuddy* too: it should open WaterBuddy's page
    in the App Store, ready for a review, which a simulator cannot show. Then set the iPhone's region to the United States:
-   a fresh install opens in fluid ounces, and Siri's *How much water today* answers in them. If #248 fails, the three
-   buttons go back to `AddWaterIntent` and What's New loses its fourth paragraph, in all four languages, before step 9 (the
-   1.6 plan's D5).
+   a fresh install opens in fluid ounces, the widget gallery offers its widgets in them (#250), and Siri's *How much
+   water today* answers in them. If #248 fails, the three buttons go back to `AddWaterIntent` and What's New loses its
+   fourth paragraph, in all four languages, before step 9 (the 1.6 plan's D5).
 3. **The version page:** a new version, **1.7**, from the sidebar (1.5 is *Ready for Distribution*, so one can start).
 4. **Language by language** (the menu at the top right): Description, What's New and Promotional Text change, from section
    2 and, for Spanish (Mexico), section 6. Name, subtitle and keywords stay 1.5's.

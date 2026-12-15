@@ -17255,3 +17255,71 @@ its subject moved.
 *(2026-12-15, 08:55, on the owner's "Yes, run them": the watch unit tests ran again after the review's fixes, from a clean
 build of the staged tree on *WaterBuddy Watch 27* — 83 in 9 suites passed. This supersedes the line above that says they did
 not run again; the Watch's walk in ounces is still to do (#251).)*
+
+## [2026-12-15] — 1.7 committed and pushed; its release checklist, #249's ruling, #250's fix and the walk's last parts
+
+**What changed.** On the owner's "Commit and push, then go next":
+
+- **1.7 (12) committed and pushed.** Seven commits by topic, `f9b5d9b`–`a284e44`, 102 files, no attribution: the design,
+  the rules, the policy and support pages, the code with its tests, the version, the store page, the records. Pushed:
+  `origin/release/1.7` made at `a284e44`, the local branch tracking it. Left out, as before: `.claude/settings.json`, the
+  two watch schemes, `WaterBuddy/AppShortcuts.xcstrings` and the untracked `AppStore/PPO/`. The end-of-work cleanup freed
+  about 490 MB — the watch's build folder, the walk's screenshots, the warning baseline's export — and deleted the
+  unavailable simulators.
+- **"Go next."** The approved plan's build items were all done — 1.6's six and 1.7's two. Its *Later, on evidence* waits on
+  traffic and payers, Phase 0 is the owner's, and the upload waits for the owner's own word. So the next step toward
+  publishing everything at once was 1.7's release, without uploading:
+  - **The App Store release checklist** (the `aso` skill's), against the live store: 1.5 is live in the US, UK, Mexican and
+    Russian stores since 2026-11-30, with no rating, so a 1.7 version page can start; 1.7 (12) stands at all fourteen sites;
+    `VerifyListing.sh` passes every count in four languages, its one remark #233; the ten screenshots, checked against 1.6's
+    and 1.7's changes — shot 5's Premium card still draws set A's three previews, the only features with a card label —
+    stand, in millilitres (E12); What's New, the descriptions, the Promotional Text and the review notes are written, and the
+    prices unchanged. The upload sheet's device checks gained the gallery in a US region.
+  - **#249, ruled *leave it*** — the option recommended, taken mid-run as the owner asks of rulings that come up while a plan
+    runs, and reported for their review: widening an ounce menu past its millilitre menu's end moves the same edge to the
+    other unit (a 136 fl oz goal is 4,022 ml, past 4,000), and no figure is rewritten by being shown.
+  - **#250, fixed test-first, on the option recommended:** the gallery's and the placeholder's sample draws in the unit the
+    device's region measures in, as it already drew in the device's language — `WaterSnapshot.sample(at:measurementSystem:)`
+    in the phone's extension, its Glass poured in that unit, and `WristPlan.Face.sample(measurementSystem:)` on the watch, each
+    region read at its provider; the watch's previews pass `.metric`. The gallery still reads nothing stored, so no rule
+    changed. The cost: someone who chose the other unit than their region's sees the region's in the gallery alone.
+  - **The walk's simulator parts of #251**, from the build with the fix.
+
+**Refused, and not routed around.** Setting *WaterBuddy Gate 27*'s region to the United States — `simctl spawn … defaults
+write -g AppleLocale en_US` and a reboot — was refused by the permission check. Nothing ran; the region was changed in no
+other way, so the US checks stay the owner's, on a device.
+
+**Verification, run in this pass:**
+- #250's test, `theGallerysFaceDrawsInTheWatchsRegionsUnit`: red against a stub that kept the old sample — two issues, the
+  unit and the line *1,240 of 2,000 ml* — then green, `WristUnitTests` 6 passed. The red run then spent ten minutes in
+  `xcodebuild`'s own `simctl diagnose` beside a macOS pop-up, which was left alone (`tasks/lessons.md`).
+- Clean builds of the four schemes, each into an empty folder, against `HEAD`'s own (`w17b-*`), by file and message: unchanged
+  — the app 15, the phone widget 14, the watch 2, the watch widget 14 by message, 24, 23, 2 and 23 sites, none new, gone or
+  moved.
+- Phone unit tests, `test-without-building` on the clean build: 1335 in 146 suites passed.
+- UI on iOS 27.0, in five groups, one simulator, no parallel run: 126 runs of 95 methods, all passed but
+  `GoalSetupUITests`' guarded skip and one failure — `WelcomeUITests.testUseComesBackWhenTheGoalIsMovedAway` at `:487`,
+  the slider dragged to its end reading *3,900 millilitres* where 4,000 was expected: known issue #140's shape, on a tree
+  whose change reaches no welcome code. Run alone afterwards, at a load of 50 to 70, it passed.
+- Watch unit tests on *WaterBuddy Watch 27*: 84 in 9 suites passed.
+- The walk, on *WaterBuddy Gate 27* (iOS 27.0), from the build with the fix: the gallery in the phone's metric region read
+  *1,150 ml of 2,000 ml* and *+250 ml*, as the region says; with *Units* in fluid ounces the small and week widgets were placed
+  — they draw a percentage and bars, no volume —, the medium read *294 fl oz of 68 fl oz* and *+8 fl oz*, and Control Center's
+  control, pressed with the app in the background, logged *8 fl oz* with no *≈* — 237 ml, whole ounces — today reading *302 of
+  68 fl oz* and the week card *68 fl oz* average and *302 fl oz* best day; then back to millilitres. The Lock Screen's
+  customization did not open on the simulator, so the Lock Screen widget's source was read instead: every volume through
+  `unit.key` and the unit's figures. The recap's renderer is handed the unit (`RecapCard.image(of:strings:locale:theme:unit:)`),
+  read, not seen.
+- Not run: the watch walk (the simulator panel's access to the watch went unanswered, so it was not driven or captured), a US
+  region (refused, above), VoiceOver, Siri, and iOS 18.6 and 26.5 (#230).
+
+**Files touched:** `WaterBuddy/WristPlan.swift`, `WaterBuddyWidget/WaterBuddyWidget.swift`,
+`WaterBuddyWatchWidget/WaterBuddyWatchWidget.swift`, `WaterBuddyWatchWidget/WristFaceView.swift`,
+`WaterBuddyWatch/WristVessel.swift`, `WaterBuddyWatchTests/WristUnitTests.swift`; `docs/AI_CONTEXT.md`, `docs/WIDGET.md`,
+`docs/ROADMAP.md`, `docs/superpowers/specs/2026-12-15-release-1-7-design.md`, `AppStore/README.md`, `tasks/lessons.md` and this
+file. `docs/STATE.md` and `docs/DESIGN.md` unchanged: no key and no token moved. `CLAUDE.md` names nothing this touched.
+
+**Left:** the owner's — `/commit` of this pass; the upload of 1.7 (12) on their own word, then #248's device checks, #251's
+(a US region's gallery and fresh start, the Lock Screen widget, VoiceOver, Siri, the Watch), *Rate WaterBuddy*, #156, #245
+and #247; on 1.5's live page, 1.6's Promotional Text from `65e8c5b`; the policy and support pages published; `main`
+fast-forwarded; App Store Connect's analytics since 30 November.

@@ -6752,3 +6752,31 @@ the true state at once: *Added 5 fl oz* and the Live Activity at 153 fl oz.
 
 **The rule:** when a simulator screen is dimmed and seems not to answer, do not tap again and again — each tap may land.
 Lock and wake the phone, or press Home, and take the screenshot afresh before judging what a tap did.
+
+## 2026-12-15 — A failing test run collects a sysdiagnose, and it can wait on a pop-up
+
+**What happened.** #250's red run failed as it should, its two failures printed within a minute, and then `xcodebuild` sat
+for ten minutes more: on a failure it runs `simctl diagnose` — a sysdiagnose of the simulator — whose own timeout is 600
+seconds, and a macOS pop-up came up beside it that only a person at the Mac could answer. The result was already in the log.
+
+**The rule:** a run that is meant to fail — the red step — passes `-collect-test-diagnostics never`. Read a run's result
+from its log, `✘ Test …` and `** TEST FAILED **`, as soon as it is there; never answer or dismiss a pop-up a run raised.
+
+## 2026-12-15 — A simulator's region is not changed by script here; plan a region's check on a device
+
+**What happened.** To see the widget gallery and a fresh start in a US region, the walk set *WaterBuddy Gate 27*'s
+`AppleLocale` with `simctl spawn … defaults write -g` and rebooted it. The permission check refused it. A refusal is the
+owner's answer, so the region was changed in no other way — not through Settings, not by a launch argument — and the US
+checks went onto the owner's TestFlight list (#251). Changing the gate phone's region would also have put the gate in fluid
+ounces: its simulators are metric on purpose.
+
+**The rule:** a check that needs another region goes to the owner's device, and the unit tests inject the measurement
+system for the logic. Never route around a refusal by doing the same thing another way.
+
+## 2026-12-15 — The simulator would not open the Lock Screen's customization
+
+**What happened.** For the Lock Screen widget in fluid ounces, a long press on *WaterBuddy Gate 27*'s Lock Screen (iOS 27.0),
+of 1.2, 1.5 and 2.5 seconds, opened nothing; Control Center's control, already placed, pressed normally and logged *8 fl oz*.
+
+**The rule:** treat the Lock Screen widget's look as a device check; on the simulator check its source instead — every
+volume through `unit.key` and the unit's figures — and say which of the two was done.

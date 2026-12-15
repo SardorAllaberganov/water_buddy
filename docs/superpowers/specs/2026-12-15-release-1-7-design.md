@@ -272,3 +272,14 @@ code and green after. What the spec did not settle, settled while building:
   panel's access to the watch went unanswered, so it was not walked; its unit tests ran there afterwards, on the owner's
   "Yes, run them", 83 passing — a US region with no unit chosen,
   the other widgets and the control, VoiceOver, and iOS 18.6 and 26.5.
+- **After the commit** (2026-12-15, `a284e44` pushed, on the owner's "Commit and push, then go next"): the review's two
+  open issues, taking the option recommended for each, for the owner's review. **#249, leave it:** widening an ounce
+  menu past its millilitre menu's end moves the same edge to the other unit. **#250, the region:** the gallery's and the
+  placeholder's sample draws in the unit the device's region measures in, as it draws in the device's language —
+  `WaterSnapshot.sample(at:measurementSystem:)` and `WristPlan.Face.sample(measurementSystem:)` — reading nothing
+  stored, so no rule changes; the face's test was seen red, then green. The walk went on from that build: the gallery
+  in the gate phone's metric region read millilitres, as it should; in fluid ounces the small and week widgets were
+  placed (they draw no volume), the medium read *294 fl oz of 68 fl oz* and *+8 fl oz*, and Control Center's control
+  logged *8 fl oz*, 237 ml, with the app in the background. Setting the simulator's region to the United States was
+  refused by the permission check, so a US region stays the owner's to see; the Lock Screen's customization did not
+  open on the simulator; the recap's renderer is handed the unit in code, not yet seen (#251).

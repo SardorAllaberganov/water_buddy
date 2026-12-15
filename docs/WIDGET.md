@@ -3,6 +3,8 @@
 The widget's surface as it actually stands. The *reasoning* lives in the DocC on
 `WaterBuddyWidget.swift` / `AddWaterIntent.swift` and in `.claude/rules/40-widget`.
 
+**Last updated:** 2026-12-15 (hundred-and-forty-sixth pass — known issue #250's fix, on `release/1.7`). **The gallery in the region's unit.** The sample the gallery and the placeholder draw, `WaterSnapshot.sample(at:measurementSystem:)`, takes the device's measurement system at the provider and draws in its unit, the Glass poured in it, as it drew in the device's language; a placed widget reads the stored unit, as before. The watch faces' sample does the same with the watch's region (*The read path*, below).
+
 **Last updated:** 2026-12-15 (hundred-and-forty-fifth pass — `/doc_sync` on release 1.7's tree, on `release/1.7`). **Every figure in the user's unit.** `WaterSnapshot` gains an eighth field, `unit: VolumeUnit`, resolved by `resolveVolumeUnit(in:measurementSystem:)` from `Key.volumeUnit`, or from the device's measurement system while the key is absent, injected beside the clock; each widget injects it at its root as `\.volumeUnit`. The Home Screen widget's readout, goal, button face (*+8 fl oz*) and VoiceOver, the Lock Screen widget's figures, the week widget's spoken average and best day, and the Live Activity's figures and button speak and draw in it. `serving` is now `usualServing(in:unit:)`, the Glass as poured in the unit — in fluid ounces its whole ounces, kept — so a button logs the figure it draws. The Live Activity's content carries `unitCode`, optional, so an activity started before 1.7 draws millilitres. `AddWaterIntent`'s parameter stays millilitres in every unit. Six fluid-ounce twins join the extension's catalogue and `sharedKeys` (spec `2026-12-15-release-1-7-design.md` §3.5).
 
 **Last updated:** 2026-12-14 (release 1.6's own records, on `release/1.6` — not a `/doc_sync` pass). **The three
@@ -386,7 +388,11 @@ the readout has two digits. A brand-new install would otherwise advertise itself
 vessel. *(2026-10-20, 1.3.1's 6c, staged: now `WaterSnapshot.sample(at:)`, the same 1,150 of 2,000 and
 a week — 2,100 · 1,600 · 2,000 · 2,300 · 1,200 · 2,050 · 1,150, four days met — keyed by the days
 ending on the date it is asked for, so the week widget's gallery shows bars rather than its empty
-state. `placeholder(in:)` and `getSnapshot(in:)`'s preview both take it at `Date()`.)*
+state. `placeholder(in:)` and `getSnapshot(in:)`'s preview both take it at `Date()`.)* *(2026-12-15, known issue
+#250, staged: `WaterSnapshot.sample(at:measurementSystem:)` draws in the unit the device's region measures in, as it
+already drew in the device's language — in a US region *39 of 68 fl oz* and *+8 fl oz*, its Glass poured as 237 ml —
+and still reads nothing stored. A placed widget reads the stored unit, as before. The watch faces'
+`WristPlan.Face.sample(measurementSystem:)` does the same with the watch's region.)*
 
 ### The timeline
 
