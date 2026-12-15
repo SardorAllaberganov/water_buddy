@@ -235,6 +235,9 @@ withdrawn with it.
 
 - **D1. Two releases**: 1.6 small and soon (items 1–6), 1.7 with ounces and *Other*. Each version reopens the
   once-per-version rating request, and ounces alone is days of work. *Instead:* one release with everything.
+  *(2026-12-14, after 1.6 was committed and pushed: the owner took the alternative — "Do not upload nothing yet because we
+  will do 1.7 futures also together, and we will publish all new features at once." 1.6 (11) is not uploaded; 1.7 is built
+  on `release/1.7`, cut from `release/1.6`, and both ship as one version.)*
 - **D2. Free the first hour, the last hour and the interval; quiet days stay Premium.** *Instead:* (a) keep the whole
   schedule Premium; (b) free the quiet days too, leaving set B with the pace line and *Only when behind*.
 - **D3. The paywall's order**: make it yours, caffeine, coached, understand, export, with the lead line drafted in §5.2.
