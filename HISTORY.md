@@ -17449,3 +17449,24 @@ Not run: the gate, as no code changed since the 149th pass.
 
 **Left:** the owner's — the device checks from TestFlight build 12, then the release by hand; App Analytics; `/commit` of
 these records.
+
+## [2026-12-15] — 1.7 set to release itself on App Review's approval
+
+**What changed.** On the owner's "Release automatically", version 1.7's release type in App Store Connect went from
+`MANUAL` to `AFTER_APPROVAL` just before 15:34, by a `PATCH` from the signed-in page in the owner's Chrome. Connect
+accepted it while the version was *Waiting for Review*; no earliest release date and no phased release, so the update
+reaches all users at once on approval.
+
+**The rulings.** The owner's: "Release automatically". It means 1.7 can go live before the TestFlight device checks, which
+the 1.6 plan's D5 and rule `40-widget` (*It ships only once a device has shown…*) made the condition for shipping the
+one-tap pour; the checks count only if they are done while the version waits for review. No rule was changed: the rule's
+wording is the owner's.
+
+**Files touched:** `docs/AI_CONTEXT.md`, `CLAUDE.md`, `AppStore/README.md`, the 1.7 spec and this file. Outside the
+repository: App Store Connect.
+
+**Verification:** the version read back through Connect's API as `WAITING_FOR_REVIEW`, `AFTER_APPROVAL`, no earliest
+release date, no phased release; the page after a reload showed *Automatically release this version* and *Release update to
+all users immediately* selected. No gate: no code changed.
+
+**Left:** the owner's — the TestFlight checks, before approval if they are to count; `/commit` of these records.

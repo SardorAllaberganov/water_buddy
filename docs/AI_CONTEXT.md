@@ -4,6 +4,11 @@ Orientation for anyone (human or model) picking this repo up cold.
 Authority order is unchanged: **DocC on the type you are changing** → `.claude/rules/` →
 `CLAUDE.md` → this file. This document records *where the work stands*, never what the rules say.
 
+**Last updated:** 2026-12-15, 15:34 (hundred-and-fifty-first pass: on the owner's "Release automatically" — 1.7 set to
+release itself on approval; these records staged, not committed). What it wrote: *Current state*, a new headline; known
+issue #248, a note; `HISTORY.md` (a checkpoint), `CLAUDE.md`'s `AppStore/` row, `AppStore/README.md` §1, the 1.7 spec's
+§6, the Git block. Counts unchanged: 176 `.swift` files, **1335** phone `@Test`, **84** watch, **100** UI `func test`.
+
 **Last updated:** 2026-12-15, 15:19 (hundred-and-fiftieth pass: on the owner's "If all features are done push to main and
 submit it for review" — 1.7 (12) archived, uploaded and submitted, `main` moved; these records staged, not committed).
 What it wrote:
@@ -3327,6 +3332,14 @@ on 2026-09-01, as part of the watchOS plan's final documentation task (owner edi
 issue #15.
 
 ## Current state
+
+**1.7 (12) releases itself on approval — the owner's "Release automatically"; these records staged, not committed.** Just
+before 15:34 the version's release type went from `MANUAL` to `AFTER_APPROVAL` by a `PATCH` from the signed-in page, accepted
+while *Waiting for Review*, and the page read back *Automatically release this version*, no earliest date, the update to all users
+at once (no phased release). So 1.7 goes live as soon as App Review approves it — Connect says reviews can take up to 48
+hours — and the device checks from TestFlight build 12 (#248's one-tap pour among them, the 1.6 plan's D5 and rule
+`40-widget`'s *It ships only once a device has shown…*) count only if they come first. The rule's wording is the owner's to
+change; this pass changed no rule. **Left:** the owner's — those checks; `/commit` of these records.
 
 **1.7 (12) is submitted for review — *Waiting for Review*, release manual; `main` is at its commit; these records staged,
 not committed.** On the owner's "If all features are done push to main and submit it for review". Every 1.6 and 1.7 item
@@ -8169,6 +8182,13 @@ both roots rendering at accessibility text sizes.
   device run happened after 21:00 when today was empty anyway, so it was not independently exercised.
 
 ### Git
+
+**Read at 15:34 on 2026-12-15, after the hundred-and-fifty-first pass's files were added by name: on `release/1.7`,
+HEAD `53fd51e`, level with `origin/release/1.7`; `main` and `origin/main` at `39144fa`, the submitted commit; the other
+branches as the blocks below read them. Staged 5, all modified: `AppStore/README.md`, `CLAUDE.md`, `HISTORY.md`,
+`docs/AI_CONTEXT.md` and the 1.7 spec. Unstaged 5, on purpose: the owner's — `.claude/settings.json`, the two watch
+schemes, `WaterBuddy/AppShortcuts.xcstrings` and the untracked `AppStore/PPO/`. `git diff --cached --check` clean.** This
+file is added again once this block is written. No `git commit`.
 
 **Read at 15:19 on 2026-12-15, after the hundred-and-fiftieth pass's files were added by name: on `release/1.7`,
 HEAD `39144fa`, level with `origin/release/1.7`; `main` and `origin/main` at `39144fa` too, fast-forwarded and pushed in
@@ -13695,6 +13715,8 @@ fixes, and each stated in `DataManager.currentReminderSlots()`'s own DocC:
     ships only when the owner releases it. Build 12 is on TestFlight for this check. If it fails first: the buttons go back
     to `AddWaterIntent`, What's New loses its fourth paragraph in all four languages, and the version is removed from
     review for a build 13 (D5).)*
+    *(2026-12-15, the 151st pass: on the owner's "Release automatically", 1.7 now goes live on approval, so this check
+    counts only if it is done while the version waits for review; a failure found after the release is a 1.7.1.)*
 249. **The ounce menus stop short of the millilitre menus' ends** (2026-12-15, release 1.7, the review before staging; spec
     `2026-12-15-release-1-7-design.md` §3.4, rule `50-views`). Each ounce menu is the whole steps whose millilitres, kept, lie
     inside its millilitre menu — the goal 36–132 fl oz by 4 inside 1,000–4,000 ml, a serving 2–33 inside 50–1,000, a vessel

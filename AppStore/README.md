@@ -29,8 +29,9 @@ in Settings, the one-tap pour in the app's process, and the calculator's hot wea
 (`docs/superpowers/specs/2026-12-15-release-1-7-design.md`): fluid ounces, and a sixth drink, *Other*. **On your "If all
 features are done push to main and submit it for review" (2026-12-15) it was uploaded and submitted at about 15:17:
 *Waiting for Review*, release manual.** Steps 1 and 3–10 below are done, each field and screenshot read back from
-Connect; step 2's device checks, from TestFlight build 12, and step 11 are yours, and the release by hand once step 2's
-checks pass. How 1.5's upload went is in this file's history in git.
+Connect; step 2's device checks, from TestFlight build 12, and step 11 are yours. *(Later the same day, on your "Release
+automatically", the version releases itself on approval instead, all users at once: step 2's checks count only if they
+are done while it waits for review.)* How 1.5's upload went is in this file's history in git.
 
 0. **On 1.5's live page, if it is not done yet:** paste 1.6's Promotional Text, the one written for the live 1.5 — the files
    as they stood at `65e8c5b` (`git show 65e8c5b:AppStore/promotional-text.txt`, and the same under `en-GB/`, `ru/` and
@@ -62,6 +63,7 @@ checks pass. How 1.5's upload went is in this file's history in git.
    [`in-app-purchases.md`](in-app-purchases.md), Step 6, written for 1.6, which ships inside 1.7.
 9. **App Review notes** — [`review-notes.txt`](review-notes.txt), which now opens with 1.7's paragraph.
 10. **Manually release this version**, kept, then **Submit for Review**, and release by hand once step 2's checks pass.
+    *(1.7: switched to **Automatically release this version** after the submission, on your word.)*
 11. **After the release:** reply to every review, from the first one on.
 
 The prices by country stay as set on 2026-11-24 (section 5). Still open from 1.4: **one real purchase** (#156). Still

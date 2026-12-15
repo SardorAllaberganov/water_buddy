@@ -291,4 +291,5 @@ code and green after. What the spec did not settle, settled while building:
   suite ran on 18.6 in the UK region first (#252, retired). 1.7 (12) was archived from `39144fa` and read, `main` moved
   to it, the policy and support page published, build 12 uploaded once the owner had signed in to Xcode again, and the
   version submitted at about 15:17, release manual. The screenshots stayed in millilitres (E12): only shot 6 changed,
-  1.6's.
+  1.6's. Later the same day, on the owner's "Release automatically", it was set to release itself on approval, all users
+  at once; the device checks (D5) count only if they come before it.
