@@ -4,6 +4,21 @@ Orientation for anyone (human or model) picking this repo up cold.
 Authority order is unchanged: **DocC on the type you are changing** → `.claude/rules/` →
 `CLAUDE.md` → this file. This document records *where the work stands*, never what the rules say.
 
+**Last updated:** 2026-12-15, 14:31 (hundred-and-forty-ninth pass: on the owner's "Run them now" — the UI suite on iOS
+18.6, in the UK region; these records staged, not committed). What it wrote:
+- *Current state*: a new headline;
+- known issues: #252 retired; notes on #251, #209 and #140;
+- `HISTORY.md` (a checkpoint), the Git block. Counts unchanged: 176 `.swift` files, **1335** phone `@Test`, **84** watch,
+  **100** UI `func test`.
+
+**Last updated:** 2026-12-15, 13:22 (hundred-and-forty-eighth pass: on the owner's "Yes, set it" and "commit Glazzy's edits
+too" — *WaterBuddy Gate 18.6*'s region set to the United Kingdom; the 147th pass's files and the rule edits another session
+made committed as `d0052cb`, `0008b2f` and `7999447` and pushed; the unit tests on 18.6 again; its UI run stopped under
+load; these records staged, not committed). What it wrote:
+- *Current state*: a new headline; known issue #252's note;
+- `tasks/lessons.md` (an entry), `HISTORY.md` (a checkpoint), the Git block. Counts unchanged: 176 `.swift` files,
+  **1335** phone `@Test`, **84** watch, **100** UI `func test`.
+
 **Last updated:** 2026-12-15, 12:45 (hundred-and-forty-seventh pass: on the owner's "go next" — the 146th pass's files
 committed as `d947f7d`–`d0f89e5` and pushed on their "yes go"; then 1.7 (12)'s phone tests on iOS 18.6, run beside other
 sessions' tests, and eight region-bound unit tests pinned to metric; staged, not committed, nothing uploaded). What it
@@ -3305,8 +3320,38 @@ issue #15.
 
 ## Current state
 
+**1.6 and 1.7 pass their phone tests on iOS 18.6 — the UI suite run there in the UK region, every failure passing alone;
+these records staged, nothing uploaded.** On the owner's "Run them now", from the build the unit tests passed on.
+- **The run,** on *WaterBuddy Gate 18.6* (iOS 18.6, `en_GB`), 13:25 to 14:28, beside other sessions' tests at loads from 4
+  to 271 on 10 cores: the runner failed to start once and the script restarted the phone; then 126 runs — `GoalSetupUITests`
+  40 with the guarded skip and 1 failing, `WelcomeUITests` 14 with 2, `PremiumUITests` 9, `CoachingUITests` 7 with 2, and the
+  other nine classes 56 — all passed but those five.
+- **The five, alone** at 14:28, at a load of 9.5: all passed. Each failed for the load, not the app:
+  `testTheTitleHoldsItsPlaceWhereItsAccessoryIsTaller` read History's title at x 376 against Home's 24, its size and height
+  the same — a frame read while History's page was still arriving; the welcome's two waited out *the calculator never
+  finished opening* (#140's shape); the coaching pair's taps opened no sheet and turned no switch (#209).
+- **So:** with the unit tests passing on 18.6 in US units and in the UK region, 1.6 and 1.7 have run on iOS 18.6. Left of
+  the runtimes: 26.5, not on this Mac (#230); 17.x, compile-verified only.
+- **Left:** the owner's — `/commit` of these records and the 148th pass's; the upload of 1.7 (12) on their word, then the
+  device checks; Phase 0.
+
+**iOS 18.6 in the UK region: the unit tests pass; the UI suite did not run for the Mac's load — the earlier work committed
+and pushed, these records staged, nothing uploaded.** On the owner's "Yes, set it" and "commit Glazzy's edits too".
+- **The region:** *WaterBuddy Gate 18.6* read `en_US` and now reads `en_GB` (`simctl spawn … defaults write -g
+  AppleLocale`, on the owner's word), so it measures in millilitres as the gate's 27.0 phone does; restarted to take it.
+- **The commits:** `d0052cb` (the eight tests pinned to metric), `0008b2f` (their records) and `7999447` — the edits another
+  session made to `CLAUDE.md`, rule `85-testing` and the `fix_bug` and `commit` commands: never `simctl shutdown all`,
+  sessions test in parallel on their own simulators — on the owner's word; pushed, `origin/release/1.7` at `7999447`.
+- **The run:** the unit tests, 1335 in 146 suites, passed on 18.6 in the UK region. The UI suite's first group failed 4 of
+  4 before it was stopped at 13:21, each with the simulator's accessibility server not answering — `kAXErrorServerNotFound`,
+  `kAXErrorIPCTimeout` — a test taking 1 to 5 minutes, at loads of 38 to 71 on 10 cores with other sessions' tests beside
+  it; no app crash and no assertion of the app's. The UI suite on 18.6 is still to run, at a load it can bear (#252).
+- **Left:** the owner's — the 18.6 UI run's time; `/commit` of these records; the upload of 1.7 (12) on their word, then
+  the device checks; Phase 0.
+
 **1.7 (12)'s phone tests on iOS 18.6: eight unit tests that read the simulator's region now pin metric, and pass; the UI
-suite waits on the simulator's region (#252) — staged, not committed, nothing uploaded.** On the owner's "go next", after
+suite waits on the simulator's region (#252) — committed as `d0052cb` and `0008b2f` and pushed, nothing uploaded.**
+On the owner's "go next", after
 the 146th pass's files were committed as `d947f7d`–`d0f89e5` and pushed on their "yes go". 1.6 and 1.7 had run on no
 runtime below 27, and the app's floor is iOS 17.
 - **The run,** on *WaterBuddy Gate 18.6* (iOS 18.6), beside other sessions' tests — since 12:05 the shared gate guide's
@@ -8093,6 +8138,20 @@ both roots rendering at accessibility text sizes.
 
 ### Git
 
+**Read at 14:32 on 2026-12-15, after the hundred-and-forty-ninth pass's files were added by name: on `release/1.7`,
+HEAD `7999447`, level with `origin/release/1.7`; the other nine branches as the blocks below read them. Staged 3, all
+modified: `docs/AI_CONTEXT.md`, `HISTORY.md` and `tasks/lessons.md` — the 148th pass's records and this one's. Unstaged 5,
+on purpose: the owner's — `.claude/settings.json`, the two watch schemes, `WaterBuddy/AppShortcuts.xcstrings` and the
+untracked `AppStore/PPO/`. `git diff --cached --check` clean.** This file is added again once this block is written. No
+`git commit`.
+
+**Read at 13:23 on 2026-12-15, after the hundred-and-forty-eighth pass's files were added by name: on `release/1.7`,
+HEAD `7999447`, level with `origin/release/1.7` — `d0052cb`, `0008b2f` and `7999447` pushed on the owner's "commit Glazzy's
+edits too". The other nine branches as the blocks below read them. Staged 3, all modified: `docs/AI_CONTEXT.md`,
+`HISTORY.md` and `tasks/lessons.md`. Unstaged 5, on purpose: the owner's — `.claude/settings.json`, the two watch schemes,
+`WaterBuddy/AppShortcuts.xcstrings` and the untracked `AppStore/PPO/`. `git diff --cached --check` clean.** This file is
+added again once this block is written. No `git commit`.
+
 **Read at 12:45 on 2026-12-15, after the hundred-and-forty-seventh pass's files were added by name: on `release/1.7`,
 HEAD `d0f89e5`, level with `origin/release/1.7` — the 146th pass's two commits, `d947f7d` and `d0f89e5`, pushed on the
 owner's "yes go". The other nine branches as the block below reads them. Staged 10, all modified: the six test files —
@@ -12419,6 +12478,8 @@ fixes, and each stated in `DataManager.currentReminderSlots()`'s own DocC:
     `:358`'s line, moved as the file grew — the slider dragged to its end reading *3,900 millilitres* where 4,000 was
     expected; the group started at a load of 9.6. Run alone at 11:08, at a load of 50 to 70, it passed. The change reaches
     nothing the welcome runs. Still open.)*
+    *(2026-12-15, iOS 18.6 in the UK region, under load: `testAStepIsAsItWasLeftWhenBackReturnsToIt` and
+    `testTheUnitSwitchConvertsTheWeight` failed once each — *the calculator never finished opening* — and passed alone.)*
 
 141. **What the lag fix measured and left.** Simulator, Debug, `XCTCPUMetric`, throwaway probes not
     in the tree. Fixed: Home idle 17 % → 4 % of a core, the welcome 22 % → 3.5 % (0.176 s per 5 s), a pour and its five
@@ -13223,6 +13284,8 @@ fixes, and each stated in `DataManager.currentReminderSlots()`'s own DocC:
     27.0, `WelcomeUITests` on 27.0 and, once another project's gate let go of 18.6, there too. The store capture keeps its own
     copy: it runs on iOS 27 alone, and how far it scrolls frames its pictures. #191's lost touch is untouched and can still fail
     the test.)*
+    *(2026-12-15, iOS 18.6 in the UK region, at loads near 40 to 55 with other sessions' tests beside it: failed once in
+    the UI run — *the row opened no sheet* — beside `testATapOnTheTitleTurnsTheSwitch`; both passed alone at 9.5.)*
 210. **Export's Russian and Uzbek are drafts:** the six strings of spec §3.9, for the owner's sweep. *(2026-11-01, *One finish*'s
     stage 1: two more, *Servings in this file* — ru *Порций в файле*, uz *Fayldagi porsiyalar* — and *and %1$d more* — ru *и ещё
     %1$d*, uz *yana %1$d ta*.)*
@@ -13636,7 +13699,12 @@ fixes, and each stated in `DataManager.currentReminderSlots()`'s own DocC:
     *(2026-12-15, later: the phone's unit tests ran on iOS 18.6, whose simulator with no region set measures in US units —
     so where a test did not pin the unit they ran in fluid ounces. Eight failed until they pinned metric; then 1335 passed
     there and on 27.0. The UI suite did not run on 18.6 (#252).)*
-252. **The UI suite cannot run on *WaterBuddy Gate 18.6* as it stands** (2026-12-15, the hundred-and-forty-seventh pass).
+    *(2026-12-15, later still: the UI suite ran on 18.6 too, in the UK region — 126 runs, every failure passing alone — so
+    of this entry's two runtimes only 26.5 is left, #230.)*
+252. ~~**The UI suite cannot run on *WaterBuddy Gate 18.6* as it stands**~~ **Retired 2026-12-15 — the simulator's region
+    set to the United Kingdom on the owner's "Yes, set it", and the suite run there on their "Run them now": 126 runs,
+    every failure passing alone (*Current state*).** The original entry, for the record (2026-12-15, the
+    hundred-and-forty-seventh pass).
     An iOS 18 simulator with no region set measures in US units, where iOS 27.0's measures in metric, so a fresh start
     there opens in fluid ounces (spec E7) while the UI suite expects millilitres — rule `85-testing`: the gate's
     simulators are metric. Its first group, `GoalSetupUITests`, failed 7 of 17 before the run was stopped, at a load of
@@ -13645,6 +13713,10 @@ fixes, and each stated in `DataManager.currentReminderSlots()`'s own DocC:
     every UI test pin the unit with `-WaterBuddyUnit ml` — a rule change, since rule `85-testing` names `UnitsUITests`
     alone. Beside it: 35 test managers and 39 snapshot reads still take the device's measurement system; none fails in
     US units or in metric, so rule `85-testing`'s injection is kept where a figure depends on it, not yet everywhere.
+    *(2026-12-15, the hundred-and-forty-eighth pass: on the owner's "Yes, set it", the simulator's region set from `en_US`
+    to `en_GB`, and the unit tests passed there, 1335. The UI suite's first group then failed 4 of 4 with the simulator's
+    accessibility server not answering, at loads of 38 to 71 with other sessions' tests beside it, and was stopped; no app
+    crash, no assertion of the app's. The region is fixed; the UI run on 18.6 is still to make, at a load it can bear.)*
 
 ## Where the rest is written down
 

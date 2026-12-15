@@ -17366,3 +17366,47 @@ with the next commit. They change this project's governing rules, so they stay u
 
 **Left:** the owner's — the 18.6 simulator's region, or the UI suite pinning the unit (#252); the four files Glazzy's session
 edited; `/commit` of this pass; the upload of 1.7 (12) on their word, then the device checks; Phase 0.
+
+## [2026-12-15] — The 18.6 test phone set to the UK region; its unit tests pass, its UI run stopped under load
+
+**What changed.** On the owner's "Yes, set it": *WaterBuddy Gate 18.6*'s region, `en_US`, was set to `en_GB` with `simctl spawn
+… defaults write -g AppleLocale` and the simulator restarted, so it measures in millilitres as the gate's 27.0 phone does
+(#252). On their "commit Glazzy's edits too": the 147th pass's files were committed as `d0052cb` (the eight tests pinned to
+metric) and `0008b2f` (their records), and the edits another session made to `CLAUDE.md`, rule `85-testing` and the
+`fix_bug` and `commit` commands as `7999447` — never `simctl shutdown all`, sessions test in parallel on their own simulators,
+`-parallel-testing-enabled NO` kept — and pushed: `origin/release/1.7` at `7999447`.
+
+**Verification, run in this pass:**
+- the unit tests on *WaterBuddy Gate 18.6* in the UK region: 1335 in 146 suites passed;
+- the UI suite there: its first group, `GoalSetupUITests`, failed 4 of 4 tests before the run was stopped at 13:21, each with
+  the simulator's accessibility server not answering — `kAXErrorServerNotFound`, `kAXErrorIPCTimeout` — a test taking 1 to 5
+  minutes, at loads of 38 to 71 on 10 cores with other sessions' tests beside it. No WaterBuddy crash report on the Mac or the
+  simulator, and no assertion of the app's failed. Not run: the rest of the UI suite on 18.6.
+
+**Files touched:** `docs/AI_CONTEXT.md`, `tasks/lessons.md` and this file.
+
+**Left:** the owner's — when to run the UI suite on 18.6 again; `/commit` of these records; the upload of 1.7 (12) on their
+word, then the device checks; Phase 0.
+
+## [2026-12-15] — 1.6 and 1.7 pass their UI tests on iOS 18.6, every failure passing alone
+
+**What changed.** Nothing in the code. On the owner's "Run them now", the UI suite ran on *WaterBuddy Gate 18.6* (iOS 18.6,
+its region `en_GB` since the owner's "Yes, set it"), from the build the unit tests had passed on, 13:25 to 14:28, beside other
+sessions' tests at loads from 4 to 271 on 10 cores. Known issue #252 is retired: the suite runs on 18.6.
+
+**Verification, run in this pass:**
+- the runner failed to start once; the script restarted the phone and the group ran again;
+- 126 runs: `GoalSetupUITests` 40 with the guarded skip and 1 failing, `WelcomeUITests` 14 with 2, `PremiumUITests` 9,
+  `CoachingUITests` 7 with 2, and the other nine classes 56 — all passed but those five;
+- the five run again alone at 14:28, at a load of 9.5: all passed. `testTheTitleHoldsItsPlaceWhereItsAccessoryIsTaller`
+  had read History's title at x 376 against Home's 24 — a frame read while History's page was still arriving; the welcome's
+  `testAStepIsAsItWasLeftWhenBackReturnsToIt` and `testTheUnitSwitchConvertsTheWeight` had waited out *the calculator never
+  finished opening* (#140's shape); `CoachingUITests`' `testALapsedHoldersSettingsKeepWorkingAndTurnOffForFree` (#209) and
+  `testATapOnTheTitleTurnsTheSwitch` had lost a tap;
+- with the unit tests on 18.6 in US units and in the UK region, 1.6 and 1.7 have run on iOS 18.6. Not run: iOS 26.5, not
+  on this Mac (#230).
+
+**Files touched:** `docs/AI_CONTEXT.md` and this file.
+
+**Left:** the owner's — `/commit` of these records and the 148th pass's; the upload of 1.7 (12) on their word, then the
+device checks; Phase 0.

@@ -6792,3 +6792,13 @@ first 17 there for the same reason: a fresh start follows the region.
 **The rule:** a test that checks a figure built by a `DataManager`, a snapshot or a wrist mirror pins the measurement system,
 whatever simulator the gate uses today. And a green run on one runtime says nothing about another runtime's defaults: before
 a UI run on a simulator new to a feature that reads the device, check what that simulator's device says.
+
+## 2026-12-15 — Under a heavy load, a UI run fails on the simulator's accessibility server, not on the app
+
+**What happened.** With several sessions testing at once, *WaterBuddy Gate 18.6*'s UI run reached loads of 38 to 71 on a
+10-core Mac. A test took 1 to 5 minutes and failed with `kAXErrorServerNotFound` or `kAXErrorIPCTimeout` — XCUITest could
+not reach the simulator's accessibility server — before any assertion of the app's ran. No crash report existed.
+
+**The rule:** read a UI failure's message before counting it: an accessibility-server error says nothing about the app.
+When a run's first tests all fail that way, stop it rather than let it run for hours, record it as not run, and run it again
+when the load allows — never by holding another session's run.
