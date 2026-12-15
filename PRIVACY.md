@@ -12,7 +12,7 @@
 **Developer:** Sardor Allaberganov
 **Contact:** [sardorallaberganov96@gmail.com](mailto:sardorallaberganov96@gmail.com)
 **Effective date:** 24 October 2026
-**Last updated:** 14 December 2026
+**Last updated:** 15 December 2026
 
 ---
 
@@ -48,7 +48,7 @@ Everything below stays on your own devices, in WaterBuddy's own storage. The app
 
 | What | Details |
 |---|---|
-| Your servings | For each serving you log: the amount in millilitres, the moment you logged it, what you drank (water, tea, coffee, juice or milk) and a random identifier made for that serving. This is your history. |
+| Your servings | For each serving you log: the amount in millilitres, the moment you logged it, what you drank (water, tea, coffee, juice, milk or another drink) and a random identifier made for that serving. This is your history. |
 | Today's total | Worked out again from your servings after every change, and kept so the widgets can show it at once. |
 | The last seven days' totals | Seven daily figures, kept for the week widget, which cannot read your history directly. |
 | Your daily goal | A number of millilitres. |
@@ -57,6 +57,7 @@ Everything below stays on your own devices, in WaterBuddy's own storage. The app
 | Your vessels | Each vessel you keep: its icon, its amount and, for one of your own, the name you gave it. Cup, Glass and Bottle are always there. |
 | Your chosen language | English, Russian, Uzbek or Spanish, or nothing at all if the app follows your device's language. |
 | Your theme | Which of the five themes you chose, or nothing if you kept Aurora. |
+| Your unit | Millilitres or fluid ounces, once you choose one in Settings. Until then nothing is stored, and your device's region decides. Every amount is stored in millilitres either way. |
 | Your reminders setting | Whether you turned reminders on, the schedule they follow if you set your own, and whether they come only when you're behind. |
 | Your caffeine settings | Your daily caffeine limit, how many milligrams your coffee and your tea carry in every 100 ml, and the hour of the caffeine cut-off reminder if you turned it on. Nothing at all while you keep the standard settings and the cut-off off. |
 | Your Apple Health setting | Whether you turned Apple Health on. |
@@ -69,7 +70,7 @@ Everything below stays on your own devices, in WaterBuddy's own storage. The app
 | What | Details |
 |---|---|
 | Servings logged on the Watch that your iPhone has not confirmed yet | The amount, the moment and the identifier of each. Removed as soon as your iPhone confirms it. |
-| A copy of what your iPhone last sent | Today's total, your goal, your three amounts, your language, your theme, the icons and names of the three vessels on WaterBuddy's Home screen, whether you have chosen a goal, when the copy was made, when your iPhone's day starts and ends, and the identifiers of up to 256 Watch servings your iPhone has already counted. The Watch and its complications use it to show the right figures before the next sync. |
+| A copy of what your iPhone last sent | Today's total, your goal, your three amounts, your language, your theme, your unit, the icons and names of the three vessels on WaterBuddy's Home screen, whether you have chosen a goal, when the copy was made, when your iPhone's day starts and ends, and the identifiers of up to 256 Watch servings your iPhone has already counted. The Watch and its complications use it to show the right figures before the next sync. |
 
 **Held by iOS itself, on your iPhone:** up to 64 pending reminder notifications, if you turn reminders on. See *Notifications*.
 
@@ -106,6 +107,7 @@ Your iPhone and the Apple Watch paired with it exchange data through Apple's Wat
 - today's total, your goal and your three amounts, in millilitres
 - your language (or nothing, if you follow your device's language)
 - your theme, and the icons and names of the three vessels on WaterBuddy's Home screen
+- your unit, millilitres or fluid ounces, as your iPhone shows it
 - whether you have chosen a goal
 - when the message was composed, and when your iPhone's day starts and ends
 - the identifiers of servings your iPhone has already counted, so your Watch can stop resending them
@@ -157,7 +159,7 @@ The monthly recap (Premium) can be shared as an image, **only when you tap *Shar
 
 ### 8. A file of your servings you choose to share
 
-*Export your servings* (Premium) makes a CSV file of every serving you have logged, **only when you tap it**. The file leaves your iPhone **only when you tap *Share as a CSV file*** and choose where it goes. For each serving it holds the date, the time, the amount in millilitres and what you drank, and nothing else: no goal, no streak, no identifier, no time zone and no device name. Times are given in the time zone your iPhone is in when you export. The app keeps no copy: the file is made in memory, and iOS writes whatever copy your destination asks for. You choose where it goes in iOS's share sheet, and once it arrives, what happens to it is up to the app or person you sent it to. WaterBuddy does not learn where it went, or that you sent it.
+*Export your servings* (Premium) makes a CSV file of every serving you have logged, **only when you tap it**. The file leaves your iPhone **only when you tap *Share as a CSV file*** and choose where it goes. For each serving it holds the date, the time, the amount in millilitres, whichever unit the app shows, and what you drank, as one word in English — water, tea, coffee, juice, milk or other — and nothing else: no goal, no streak, no identifier, no time zone and no device name. Times are given in the time zone your iPhone is in when you export. The app keeps no copy: the file is made in memory, and iOS writes whatever copy your destination asks for. You choose where it goes in iOS's share sheet, and once it arrives, what happens to it is up to the app or person you sent it to. WaterBuddy does not learn where it went, or that you sent it.
 
 ---
 
