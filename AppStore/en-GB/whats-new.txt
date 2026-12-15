@@ -1,3 +1,7 @@
+Fluid ounces: an iPhone that uses US measurements now shows them, and Settings > Units switches between millilitres and fluid ounces. In fluid ounces your vessels pour whole ounces, so your day adds up.
+
+A sixth drink, Other: choose it when you add a serving with History's + or correct one.
+
 Choose when reminders come, free for everyone: in Settings > Schedule, set your first and last hour and how often they arrive. Quiet days stay in Premium.
 
 A tap on a widget's button, the Lock Screen widget's or the Control Center control now shows at once in the Live Activity and on your Apple Watch.

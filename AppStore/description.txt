@@ -2,7 +2,7 @@ One tap logs a glass - from your Home Screen, your Lock Screen, Control Center o
 
 LOGGING
 - Three quick-add vessels: Cup 150 ml, Glass 250 ml, Bottle 500 ml, each editable from 50 to 2,000 ml.
-- Water, tea, coffee, juice or milk: each counts toward your goal.
+- Water, tea, coffee, juice, milk or another drink: each counts toward your goal.
 - A daily goal from 1,000 to 4,000 ml - or let WaterBuddy suggest one from your weight and how active you are. It keeps neither.
 - Undo a pour with one tap. Reach your goal and the screen celebrates, and a day streak counts along.
 
@@ -16,7 +16,7 @@ WITHOUT OPENING THE APP
 
 APPLE WATCH
 - Cup, Glass and Bottle on your wrist. It works with your iPhone out of range and syncs when it is back.
-- Three complications - circular, rectangular and corner - put today's progress on your watch face.
+- Three complications put today's progress on your watch face.
 
 LOOKING BACK
 - Your last seven days as bars against your goal, with your average and your best day.
@@ -46,7 +46,7 @@ No account, no sign-up, no server, no cloud. No analytics, no tracking, no ads a
 
 MADE TO LIVE WITH
 - A dark liquid-glass design over a slowly moving aurora.
-- English, Russian, Uzbek and Spanish, switched inside the app.
+- Millilitres or fluid ounces, and English, Russian, Uzbek or Spanish, switched inside the app.
 - VoiceOver, Dynamic Type, Reduce Motion and Reduce Transparency.
 
 WHAT IT IS NOT

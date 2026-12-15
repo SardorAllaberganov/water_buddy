@@ -121,7 +121,7 @@ Unlocks Month view, Patterns, Insights and the Monthly recap in History; a custo
 *(2026-12-14, for release 1.6: the schedule's hours and interval are free since 1.6 and its quiet days are Premium's
 (spec `docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md` §5.1), so the note above is wrong from 1.6
 on. It also predates set C and caffeine. When 1.6 is submitted, paste this into each product's **Review Notes** instead
-(258 characters):)*
+(258 characters). 2026-12-15: 1.6 ships inside 1.7, whose Premium is the same, so it goes in with 1.7:)*
 
 ```
 Unlocks Month view, Patterns, Insights and the Monthly recap in History; quiet days for reminders, "Only when behind", themes, app icons, your vessels, caffeine and "Export your servings" in Settings; and the pace line on Home. Logging water is never locked.

@@ -1,6 +1,6 @@
-# WaterBuddy 1.6 (build 11) — the App Store upload
+# WaterBuddy 1.7 (build 12) — the App Store upload
 
-Everything the 1.6 version page asks for, in one place: the text, one file per field and per language, and every
+Everything the 1.7 version page asks for, in one place: the text, one file per field and per language, and every
 screenshot. This folder holds **the current version only** (the owner's ruling, 2026-11-06). **The main
 `README.md` stays the master copy of the en-US text** — change both, or neither. `en-GB/`, `ru/` and `es-MX/` are
 their own: English (U.K.) is en-US's text word for word but for its keywords and its name, and Russian and Spanish
@@ -9,46 +9,55 @@ counts every field in every language, checks the keyword rules, and compares en-
 en-US.
 
 Each `.txt` file is exactly what goes in its field: open it, select all, copy, paste. The files end without a
-newline, so the paste is exact. Every count below is the one `VerifyListing.sh` printed on 2026-12-14.
+newline, so the paste is exact. Every count below is the one `VerifyListing.sh` printed on 2026-12-15.
 
 The search research the words come from is in [`research/2026-11-20/`](research/2026-11-20) — the report, the
 terms tried, and the ranks read in the US, Russian and Uzbek stores — for Spanish (Mexico) in
 [`research/2026-11-23/`](research/2026-11-23), and for 1.5's caffeine and coffee words in
 [`research/2026-11-29/`](research/2026-11-29). 1.6's check of the main searches, which changed no word, is
-[`research/2026-12-14/ranks-1.6.md`](research/2026-12-14/ranks-1.6.md), beside the competitor report it follows.
+[`research/2026-12-14/ranks-1.6.md`](research/2026-12-14/ranks-1.6.md), beside the competitor report it follows, and
+1.7's check of the US store's fluid-ounce searches, which changed none either, is
+[`research/2026-12-15/ranks-1.7.md`](research/2026-12-15/ranks-1.7.md).
 
 ## 1. To review — in order
 
-1.5 (10) is live since 2026-11-30. 1.6 (11) is built on `release/1.6`
-(`docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md`): the reminder schedule's hours and interval free
+1.5 (10) is live since 2026-11-30. **1.7 (12)** is built on `release/1.7` and carries two releases, on the owner's "we will
+publish all new features at once" (2026-12-14): 1.6's six items, committed on `release/1.6` and never uploaded
+(`docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md`) — the reminder schedule's hours and interval free
 for everyone, the paywall in a new order with a new lead line, a second moment for the rating request and *Rate WaterBuddy*
-in Settings, the one-tap pour in the app's process, and the calculator's hot weather. Nothing is uploaded until you say so
-in your own message. How 1.5's upload went is in this file's history in git.
+in Settings, the one-tap pour in the app's process, and the calculator's hot weather — and 1.7's two
+(`docs/superpowers/specs/2026-12-15-release-1-7-design.md`): fluid ounces, and a sixth drink, *Other*. Nothing is uploaded
+until you say so in your own message. How 1.5's upload went is in this file's history in git.
 
-0. **Now, on 1.5's live page:** paste the Promotional Text in all four languages — section 2's files. It changes without a
-   build (the plan's step 0.2).
+0. **On 1.5's live page, if it is not done yet:** paste 1.6's Promotional Text, the one written for the live 1.5 — the files
+   as they stood at `65e8c5b` (`git show 65e8c5b:AppStore/promotional-text.txt`, and the same under `en-GB/`, `ru/` and
+   `es-MX/`). Section 2's files are now 1.7's: they name fluid ounces, which 1.5 does not have, and go on with 1.7 at step 4.
 1. **Publish the policy and the support page.** `Tools/PrivacyPolicy.html` as `waterbuddy/privacy/index.html` and
    `Tools/Support.html` as `waterbuddy/support/index.html` in the `SardorAllaberganov.github.io` repository; then check
-   that both read *Last updated 14 December 2026*. The policy now names *Rate WaterBuddy*, the rating request's second
-   moment and the calculator's hot weather, and promises it changes before or with the app.
-2. **A TestFlight build for the device check, on your word:** archive 1.6 (11) and upload it, install it from TestFlight,
+   that the policy reads *Last updated 15 December 2026*. The policy names *Rate WaterBuddy*, the rating request's second
+   moment and the calculator's hot weather since 1.6, and the unit and *Other*'s word in the export since 1.7, and promises
+   it changes before or with the app.
+2. **A TestFlight build for the device check, on your word:** archive 1.7 (12) and upload it, install it from TestFlight,
    and run known issue #248's checks — the widget's button, the Lock Screen rectangle's and the control, with the app
    closed, unlocked and locked, the Live Activity and the Watch following at once — with #156 (a real purchase, a restore,
    a lapse), #245 and #247 if they are still open. Tap Settings' *Rate WaterBuddy* too: it should open WaterBuddy's page
-   in the App Store, ready for a review, which a simulator cannot show. If #248 fails, the three buttons go back to
-   `AddWaterIntent` and What's New loses its second paragraph, in all four languages, before step 9 (the plan's D5).
-3. **The version page:** a new version, **1.6**, from the sidebar (1.5 is *Ready for Distribution*, so one can start).
-4. **Language by language** (the menu at the top right): Description and What's New change, from section 2 and, for
-   Spanish (Mexico), section 6. Name, subtitle and keywords stay 1.5's, unless step 5 says otherwise.
+   in the App Store, ready for a review, which a simulator cannot show. Then set the iPhone's region to the United States:
+   a fresh install opens in fluid ounces, and Siri's *How much water today* answers in them. If #248 fails, the three
+   buttons go back to `AddWaterIntent` and What's New loses its fourth paragraph, in all four languages, before step 9 (the
+   1.6 plan's D5).
+3. **The version page:** a new version, **1.7**, from the sidebar (1.5 is *Ready for Distribution*, so one can start).
+4. **Language by language** (the menu at the top right): Description, What's New and Promotional Text change, from section
+   2 and, for Spanish (Mexico), section 6. Name, subtitle and keywords stay 1.5's.
 5. **The keywords stay 1.5's.** `rank.py` measured the main searches on 2026-12-14 in the US, UK, Russian and Mexican
-   stores ([`research/2026-12-14/ranks-1.6.md`](research/2026-12-14/ranks-1.6.md)): WaterBuddy is in no top 50 but
-   Russia's *трекер воды виджет* (43), even where a word of its own faces light competition, so no word changes before it
-   has ratings (the plan's §5.6).
-6. **The screenshots** — section 3: shot 6 is new in both iPhone wells; the other nine and the watch's one are 1.5's.
-7. **Build 11**, once Connect has processed it.
-8. **The three purchases** read *Approved*; each product's **Review Notes** take the 1.6 note in
-   [`in-app-purchases.md`](in-app-purchases.md), Step 6, since the schedule's hours are no longer Premium's.
-9. **App Review notes** — [`review-notes.txt`](review-notes.txt), which now opens with 1.6's paragraph.
+   stores ([`research/2026-12-14/ranks-1.6.md`](research/2026-12-14/ranks-1.6.md)) and the fluid-ounce searches in the US
+   on 2026-12-15 ([`research/2026-12-15/ranks-1.7.md`](research/2026-12-15/ranks-1.7.md)): WaterBuddy is in no top 50 for
+   any of them but Russia's *трекер воды виджет* (43), so no word changes before it has ratings (the 1.6 plan's §5.6).
+6. **The screenshots** — section 3: 1.6's set, shot 6 new in both iPhone wells, the other nine and the watch's one 1.5's.
+   They stay in millilitres (the 1.7 spec's E12).
+7. **Build 12**, once Connect has processed it.
+8. **The three purchases** read *Approved*; each product's **Review Notes** take the note in
+   [`in-app-purchases.md`](in-app-purchases.md), Step 6, written for 1.6, which ships inside 1.7.
+9. **App Review notes** — [`review-notes.txt`](review-notes.txt), which now opens with 1.7's paragraph.
 10. **Manually release this version**, kept, then **Submit for Review**, and release by hand once step 2's checks pass.
 11. **After the release:** reply to every review, from the first one on.
 
@@ -65,12 +74,16 @@ The name and subtitle are on *App Information*; the rest is on the version page.
 | Name | 30 characters | [`name.txt`](name.txt) — 26 | [`name.txt`](en-GB/name.txt) — 25 | [`name.txt`](ru/name.txt) — 24 |
 | Subtitle | 30 characters | [`subtitle.txt`](subtitle.txt) — 30 | [`subtitle.txt`](en-GB/subtitle.txt) — 30 | [`subtitle.txt`](ru/subtitle.txt) — 29 |
 | Keywords | 100 bytes | [`keywords.txt`](keywords.txt) — 98 | [`keywords.txt`](en-GB/keywords.txt) — 97 | [`keywords.txt`](ru/keywords.txt) — 98 |
-| Promotional Text | 170 characters | [`promotional-text.txt`](promotional-text.txt) — 145 | [`promotional-text.txt`](en-GB/promotional-text.txt) — 145 | [`promotional-text.txt`](ru/promotional-text.txt) — 155 |
-| What's New | 4000 characters | [`whats-new.txt`](whats-new.txt) — 359 | [`whats-new.txt`](en-GB/whats-new.txt) — 359 | [`whats-new.txt`](ru/whats-new.txt) — 386 |
-| Description | 4000 characters | [`description.txt`](description.txt) — 3972 | [`description.txt`](en-GB/description.txt) — 3972 | [`description.txt`](ru/description.txt) — 3981 |
+| Promotional Text | 170 characters | [`promotional-text.txt`](promotional-text.txt) — 167 | [`promotional-text.txt`](en-GB/promotional-text.txt) — 167 | [`promotional-text.txt`](ru/promotional-text.txt) — 167 |
+| What's New | 4000 characters | [`whats-new.txt`](whats-new.txt) — 652 | [`whats-new.txt`](en-GB/whats-new.txt) — 652 | [`whats-new.txt`](ru/whats-new.txt) — 733 |
+| Description | 4000 characters | [`description.txt`](description.txt) — 3982 | [`description.txt`](en-GB/description.txt) — 3982 | [`description.txt`](ru/description.txt) — 3992 |
 
-What's New is written against **1.5**, which is live: the free reminder hours lead, then the one-tap pour — item 4,
-which stays only if #248 passes (step 2) — then *Rate WaterBuddy*. Each description says the reminders' hours and interval
+*(2026-12-15, 1.7:)* What's New is written against **1.5**, which is live, for both releases: fluid ounces lead, then
+*Other*, then 1.6's free reminder hours, the one-tap pour — which stays only if #248 passes (step 2) — and *Rate
+WaterBuddy*. Each description adds the sixth drink to its drinks line and the unit to its languages line, and makes room
+by naming no complication shapes (English, Russian) or by a shorter patterns line (Spanish); the Promotional Text leads with
+fluid ounces. The review notes open with 1.7's paragraph and fold 1.5's into a shorter one, to stay inside 4,000 bytes.
+*(2026-12-14, 1.6:)* What's New led with the free reminder hours, then the one-tap pour, then *Rate WaterBuddy*. Each description says the reminders' hours and interval
 are the user's to choose, and Premium's list says *Quiet days* where it said *Your own reminder schedule*; Russian and Spanish
 took shorter words to stay inside 4,000 characters (the plan's §5.6). The name, subtitle and keywords stay 1.5's.
 Promotional Text can be changed later without a new build; the name, subtitle and keywords cannot.
@@ -90,9 +103,9 @@ The rest of the page, as 1.4 had it:
 | Support URL | `https://sardorallaberganov.github.io/waterbuddy/support/` — the same in every language |
 | Marketing URL | optional |
 | Copyright | `2026 Sardor Allaberganov` |
-| Build | **1.6 (11)** |
+| Build | **1.7 (12)** |
 | In-App Purchases and Subscriptions | the three of section 5, approved with 1.4 |
-| App Review notes | [`review-notes.txt`](review-notes.txt) — 3994 / 4000 bytes, 1.6's paragraph first, then 1.5's features in one paragraph, and Siri's other languages last; sign-in **not** required, no demo account |
+| App Review notes | [`review-notes.txt`](review-notes.txt) — 3995 / 4000 bytes, 1.7's paragraph first — 1.6's items among it — then 1.5's features in one short paragraph, and Siri's other languages last; sign-in **not** required, no demo account |
 | App Review contact | Sardor Allaberganov, `sardorallaberganov96@gmail.com`, 🔴 your phone |
 
 ## 3. Screenshots — 1.5's ten, taken again, and 1.6's shot 6
@@ -252,9 +265,9 @@ language.
 | Name | 30 characters | [`name.txt`](es-MX/name.txt) — 23 |
 | Subtitle | 30 characters | [`subtitle.txt`](es-MX/subtitle.txt) — 30 |
 | Keywords | 100 bytes | [`keywords.txt`](es-MX/keywords.txt) — 97 |
-| Promotional Text | 170 characters | [`promotional-text.txt`](es-MX/promotional-text.txt) — 160 |
-| Description | 4000 characters | [`description.txt`](es-MX/description.txt) — 3984 |
-| What's New | 4000 characters | [`whats-new.txt`](es-MX/whats-new.txt) — 426 |
+| Promotional Text | 170 characters | [`promotional-text.txt`](es-MX/promotional-text.txt) — 164 |
+| Description | 4000 characters | [`description.txt`](es-MX/description.txt) — 3994 |
+| What's New | 4000 characters | [`whats-new.txt`](es-MX/whats-new.txt) — 739 |
 | Support URL, Privacy Policy URL | — | en-US's addresses: Connect leaves a new language's empty (section 1) |
 
 - **The description is 1.4.1's in Spanish, shortened to fit,** because Spanish runs longer: its second paragraph is
@@ -262,8 +275,10 @@ language.
   English names the app shows), and the same cuts, the privacy line among them. **Since 1.4.3** it says the app is in
   Spanish, English, Russian and Uzbek, quotes Siri's Spanish phrases — *"Registra agua en WaterBuddy"* and *"¿Cuánta
   agua llevo hoy en WaterBuddy?"* — and takes the app's own words, *Inicio* for the Home screen and *solo si te
-  atrasas* for *Only when behind*. 1.4.2's page said *not Spanish* and *only in English and Russian*.
+  atrasas* for *Only when behind*. 1.4.2's page said *not Spanish* and *only in English and Russian*. **Since 1.7** it
+  names a sixth drink, *otra bebida*, and *mililitros u onzas líquidas*, and its patterns line is shorter to stay inside
+  4,000 characters.
 - **The keywords** take no word already on the en-US page or in the Spanish name and subtitle, and no accents. The
   research is in [`research/2026-11-23/spanish-mexico.md`](research/2026-11-23/spanish-mexico.md).
 - **`VerifyListing.sh` reads `es-MX/` since 1.4.2**, its What's New written; the counts above are its own, printed on
-  2026-11-27.
+  2026-12-15.

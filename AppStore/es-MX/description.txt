@@ -2,7 +2,7 @@ Un toque registra un vaso desde tu pantalla de inicio, la pantalla bloqueada, el
 
 REGISTRO
 - Tres recipientes para registrar rápido: taza de 150 ml, vaso de 250 ml y botella de 500 ml, cada uno ajustable de 50 a 2,000 ml.
-- Agua, té, café, jugo o leche: todo cuenta para tu meta.
+- Agua, té, café, jugo, leche u otra bebida: todo cuenta para tu meta.
 - Una meta diaria de 1,000 a 4,000 ml, o deja que WaterBuddy te sugiera una según tu peso y tu nivel de actividad. No guarda ninguno de los dos.
 - Deshaz un registro con un toque. Al llegar a tu meta, la pantalla lo celebra y tu racha suma un día.
 
@@ -30,7 +30,7 @@ Opcional, y apagado hasta que lo actives: cada registro se guarda en la app Salu
 
 WATERBUDDY PREMIUM
 - Vista mensual: todo tu mes de un vistazo.
-- Tus patrones: a qué hora tomas agua, entre semana contra el fin de semana, y tu primer y último vaso habituales.
+- Tus patrones: a qué hora tomas agua, entre semana y en fin de semana, y tu primer y último vaso.
 - Análisis semanales, calculados con tus datos en tu iPhone. No es consejo médico.
 - Resumen mensual: tu mes en una tarjeta, para compartir como imagen.
 - Días sin avisos, los que elijas.
@@ -46,7 +46,7 @@ Sin cuenta, servidor, nube, analíticas, rastreo, anuncios ni código de tercero
 
 HECHA PARA EL DÍA A DÍA
 - Un diseño oscuro de vidrio líquido sobre una aurora que se mueve despacio.
-- En español, inglés, ruso y uzbeko; el idioma se cambia dentro de la app.
+- Mililitros u onzas líquidas; español, inglés, ruso o uzbeko. Todo se elige en la app.
 - VoiceOver, Texto más grande, Reducir movimiento y Reducir transparencia.
 
 LO QUE NO ES
