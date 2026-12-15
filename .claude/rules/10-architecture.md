@@ -18,7 +18,7 @@ globs: ["WaterBuddy/**/*.swift", "WaterBuddyWidget/**/*.swift", "WaterBuddyWatch
     ┌─────┴─────────────────┐                                        │
     ▼                       ▼                                        │
 SwiftData                UserDefaults suite  ◄───────────────────────┘
-WaterBuddy.store         19 keys, derived cache
+WaterBuddy.store         20 keys, derived cache
 source of truth          read by the app AND the widget
 app only
 ```
@@ -35,7 +35,7 @@ ledger, lives in the 10 keys above, bringing the phone suite from 8 to 9;
 `Key.healthEnabled`, the Apple Health switch, brings it to 12. `Key.reminderSchedule` and
 `Key.onlyWhenBehind`, set B's, bring it to 14. `Key.theme` and `Key.vessels`, set C's, bring it to 16.
 `Key.liveActivity`, the Live Activity's switch, brings it to 17. `Key.caffeine` and `Key.caffeineCutoff`,
-caffeine's, bring it to 19.
+caffeine's, bring it to 19. `Key.volumeUnit`, the display unit, brings it to 20.
 
 ## The rulings
 - **One writer per store — the one honest weakening.** `DataManager` remains the only writer to
@@ -99,6 +99,12 @@ caffeine's, bring it to 19.
 - **Caffeine is worked out by the app.** `Caffeine`, a pure value in `DataManager.swift`, turns a serving's amount
   and drink into milligrams at the stored strengths when drawn; nothing stores a serving's caffeine. Its cut-off is a
   slot kind in the one reminder plan, filed by the one queue (rule `80-notifications`, rule `70-privacy`)
+- **A volume is millilitres, shown in the user's unit** (roadmap 1.7.1, spec `2026-12-15-release-1-7-design.md`).
+  `VolumeUnit`, a pure value in `DataManager.swift`, converts in whole numbers when a figure is drawn or spoken; nothing
+  stores a volume in ounces. The unit is stored like the language — `Key.volumeUnit`, absent until the user first
+  chooses, the device's region deciding till then — and carried by the snapshot, the Live Activity's content and the
+  wrist's mirror. In fluid ounces a vessel pours whole ounces, through `usualServing(in:unit:)`, so every one-tap door
+  logs the figure it draws (rule `20-state`)
 
 ## Import direction
 - The widget may import from the six shared files. **Nothing shared may import from the widget or
@@ -129,6 +135,7 @@ membership* section.
 - `removeAllPendingNotificationRequests()`
 - A `Material` in widget glass
 - A bare `withAnimation`, a bare `print` outside `#if DEBUG`, a bare `Date()` in logic
+- A volume converted outside `VolumeUnit`, or a fluid ounce held as a `Double`
 - `WristModel` writing to the phone's SwiftData store or `DataManager` writing to the watch's local
   suite — the one-writer-per-store split is exact, not a shared free-for-all
 - `import StoreKit` outside `HomeView.swift` and `PremiumStore.swift`

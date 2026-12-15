@@ -215,7 +215,8 @@ Five limits are conditions of the permission:
   in `ExportSheet.swift`. Never from the widget, the watch, Siri, the control, a notification or a reminder's button,
   and never without the tap
 - **Four columns, and nothing else.** `date`, `time`, `amount_ml` and, since 1.5, `drink`, the drink as its fixed
-  English word — `water`, `tea`, `coffee`, `juice` or `milk` (spec `2026-11-27-other-drinks-design.md` R6) — the
+  English word — `water`, `tea`, `coffee`, `juice`, `milk` or, since 1.7, `other` (spec
+  `2026-11-27-other-drinks-design.md` R6) — the amount in millilitres whichever unit the app shows, and the
   headings fixed and in English in every
   language: a format, not copy. Never a serving's id, the goal, the streak, a total, a time zone, the language or
   the device's name
@@ -286,6 +287,23 @@ Five limits hold:
 - **Apple Health stays Water only**, and the export keeps its four columns: caffeine follows from the drink
 - **The policy first.** `PRIVACY.md` and its page name the three settings and the cut-off before 1.5 goes on sale
 
+## The unit, on the device
+
+Fluid ounces (roadmap 1.7.1, `docs/superpowers/specs/2026-12-15-release-1-7-design.md`) add one setting. Nothing leaves
+the device for it, nothing is asked, and no framework, entitlement or usage key is added.
+
+Four limits hold:
+- **One key, and the Watch's copy.** The unit the user chose (`Key.volumeUnit`) is stored in the App Group and goes to
+  the user's own Watch in the mirror, as the language and the theme do (*WatchConnectivity is a ruling, not an
+  omission*). Until the user chooses, the device's region decides; the region is read on the device and never stored
+  or sent, only the unit it resolves to
+- **A reading, never a record.** Every serving stays whole millilitres in the log, in Apple Health and in the export,
+  whichever unit is shown
+- **No new surface.** The unit changes how the app's screens, the widgets, the Live Activity, the Watch and Siri's
+  answer draw and say a figure, and adds no figure to a notification, the control or Siri's *Log a Glass* reply
+- **The policy first.** `PRIVACY.md` and its page name the unit, and *Other*'s word in the export, before 1.7 goes on
+  sale
+
 ## The lock screen is a public surface
 - Never put a water total, a goal, a serving size, a percentage, or **any digit** into a
   notification `title` or `body`. Compose a reminder only from the fixed, digit-free keys
@@ -310,7 +328,7 @@ Five limits hold:
   it as `theReminderCopyCarriesNoUserValues` does. `LogServingIntent.authenticationPolicy` is
   `.alwaysAllowed` on purpose: logging water on a locked phone is harmless, and the reply says nothing
 - **Siri's answer to *Today's Water* may say the user's own figures** — today's total and what is
-  left — because the user asked for them, and only to someone the system has authenticated:
+  left, in the user's unit — because the user asked for them, and only to someone the system has authenticated:
   `TodaysWaterIntent.authenticationPolicy` is `.requiresAuthentication`, so a locked iPhone asks for
   authentication before it answers. `theAnswerWaitsForAnUnlock` pins it. Never the streak. A figure
   in any other Siri reply, or this answer given without authentication, needs its own ruling here
@@ -368,7 +386,8 @@ Five limits hold:
   `Bundle.main` for copy
 - Write every literal as `Text("…", bundle: strings)`. Where an API has no bundle parameter
   (`Label(_:systemImage:)`, `Button(_:action:)`), use the closure form
-- Inject `\.strings` and `\.locale` together at every root — never one without the other
+- Inject `\.strings` and `\.locale` together at every root — never one without the other — and, since 1.7,
+  `\.volumeUnit` beside them
 - The widget takes its language from `entry.snapshot.language`, never `Bundle.main` or the device
   locale
 - The watch takes its language from `WristMirror.languageCode`, through `WristModel.language`,

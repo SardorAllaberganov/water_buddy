@@ -40,7 +40,8 @@ Exact counts belong in `docs/AI_CONTEXT.md`, re-derived every pass — see *Coun
   `ExportUITests`, for a holder's export, and so do `AppearanceUITests`, for set C's card and library,
   and `LanguageUITests`, so a language chosen in its test never outlives it, and `DrinksUITests`, so no
   serving poured in its test outlives it, and `LiveActivityUITests`, so the switch it turns never outlives it,
-  and `CaffeineUITests`, for a holder's caffeine sheet and a free user's locked card, and the theme census. No
+  and `CaffeineUITests`, for a holder's caffeine sheet and a free user's locked card, and `UnitsUITests`, so a
+  unit chosen in its test never outlives it, and the theme census. No
   other UI test passes it.
   `FreshStartTests` hands it to `WaterBuddyApp.freshStartManager(arguments:)` and clears the suite
   that makes — the one fixture here that is not UUID-named, because its fixed name is what is under
@@ -82,6 +83,9 @@ Exact counts belong in `docs/AI_CONTEXT.md`, re-derived every pass — see *Coun
   `WaterBuddyApp.caffeineSeed` and a cut-off at `Caffeine.suggestedCutoff` through their setters, in the fresh start's own
   suite. Beside `-WaterBuddyPremiumHeld` it is a holder's settings; beside `-WaterBuddyPremium` alone, a lapsed holder's.
   `CaffeineUITests` passes it and no other UI test does. `FreshStartTests` pins it (spec `2026-11-28-caffeine-design.md` §10)
+- `-WaterBuddyUnit <code>` is DEBUG's unit for a test, and acts only beside `-WaterBuddyFreshStart`: it sets the unit —
+  `ml` or `floz` — through its setter, in the fresh start's own suite. Alone it does nothing. `UnitsUITests` passes it
+  and no other UI test does. `FreshStartTests` pins it (spec `2026-12-15-release-1-7-design.md` §3.7)
 - `AppStoreScreenshotUITests.testBuildTheLivedInWeek` is the one capture that opens a device's own
   App Group: it builds the store set's week through History's sheet for the widgets and the watch, on
   the new phone `Tools/CapturePairScreenshots.sh setup` makes — the pair it deletes and makes again by
@@ -99,7 +103,8 @@ Exact counts belong in `docs/AI_CONTEXT.md`, re-derived every pass — see *Coun
   fresh start builds its `LiveWater` on `Source.silent()`, so no UI test starts an activity. The activity's
   rendering is proved by hand on the simulator; its button's press, a locked phone, StandBy, Apple Watch's Smart
   Stack and CarPlay on a device
-- Inject the `Calendar` and the `now: () -> Date` clock rather than waiting for a real day
+- Inject the `Calendar` and the `now: () -> Date` clock rather than waiting for a real day, and the measurement
+  system rather than reading the simulator's region: the gate's simulators are metric
 - Names are never reused across suites, because swift-testing runs `@Test` functions in parallel
   inside one process
 
@@ -132,7 +137,7 @@ held to the same non-negotiables, adapted for `WristModel` in place of `DataMana
   `PremiumSetTests`, `PaywallOfferTests`, `PaywallScreenTests`, `MonthHistoryTests`,
   `MonthLayoutTests`, `MonthPatternsTests`, `WeekInsightsTests`, `InsightCopyTests`,
   `MonthRecapTests`, `StoreSampleTests`, `HealthPlanTests`, `ReminderScheduleTests`, `ServingsExportTests`,
-  `ExportSheetTests`, `LandingTests`, `RollingFigureTests`, `PremiumRimTests`, `AppThemeTests`, `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests`, `LiveWaterContentTests`, `CaffeineTests`. They are compile-time canaries for rule `43-concurrency`: fix the declaration they read rather than
+  `ExportSheetTests`, `LandingTests`, `RollingFigureTests`, `PremiumRimTests`, `AppThemeTests`, `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests`, `LiveWaterContentTests`, `CaffeineTests`, `VolumeUnitTests`. They are compile-time canaries for rule `43-concurrency`: fix the declaration they read rather than
   annotating the suite
 - `ReminderPlanTests` deliberately does not `import UserNotifications`. That is the canary proving
   the plan stayed pure (rule `80-notifications`)
@@ -253,7 +258,9 @@ After a change to the Live Activity, turn it on, see the Lock Screen and the Dyn
 widget's button, the rectangle's and the control with the app closed and on a locked phone, and see the Live
 Activity and the watch follow at once. After a change to caffeine, pour a coffee and a
 tea, see Home's and History's lines under and over the limit, change the strengths and the limit, and set the
-cut-off to the coming hour and see it arrive with its button. After a change to the icons, set each from
+cut-off to the coming hour and see it arrive with its button. After a change to the unit, switch to fluid ounces
+and back, and see Home, History, the sheets, Settings, the welcome, the recap's image, every widget, the Live Activity,
+the watch and its faces follow, a day logged before the switch drawn with *≈*. After a change to the icons, set each from
 Settings and see its light, dark and tinted forms on the Home
 Screen — from a TestFlight install too. After a change to the library, add a vessel, put it in the middle,
 and see the widget, Control Center, the reminder's button and the watch log it and draw its glyph. The same

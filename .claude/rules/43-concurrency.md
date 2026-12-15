@@ -15,9 +15,10 @@ warning here is a Swift 6 error later.
 - `DataManager.shared` is deliberately main-actor-isolated. That isolation is the mechanism that
   makes a timeline provider unable to touch it by accident
 - A member the widget or a non-`@MainActor` test must reach is declared `nonisolated static` and
-  takes its inputs (`UserDefaults`, `Calendar`, `Date`) as parameters rather than reading instance
+  takes its inputs (`UserDefaults`, `Calendar`, `Date`, and since 1.7 the measurement system) as parameters
+  rather than reading instance
   state: `snapshot(defaults:calendar:now:)`, `nextDayBoundary(after:calendar:)`,
-  `dayOrdinal(for:in:)`, `resolveLanguage(in:)`, `usualServing(in:)`, `isAppExtension`,
+  `dayOrdinal(for:in:)`, `resolveLanguage(in:)`, `usualServing(in:unit:)`, `isAppExtension`,
   `appGroupContainerExists`, and the shared constants
 - `isAppExtension` and `appGroupContainerExists` stay `nonisolated static let` lazy globals — both
   are read during `sharedDefaults`' own lazy initialiser
@@ -47,6 +48,9 @@ warning here is a Swift 6 error later.
   `LiveActivityGlassIntent` and, since 1.6, of `OneTapPourIntent` implement `perform()` `@MainActor`
 - `Caffeine` is `nonisolated` and `Sendable` and imports Foundation alone, as `ReminderPlan.Schedule` is; the
   cut-off's `ReminderPlan.Slot.Kind` too
+- `VolumeUnit` is `nonisolated` and `Sendable` and imports Foundation alone, as `Caffeine` is. The device's measurement
+  system is injected beside the clock — into `DataManager`, `snapshot(…)` and the watch's model — and `Locale.current` is
+  read only at a composition root
 - `AppTheme`, `Aurora`, `VesselGlyph`, `Vessel`, `VesselLibrary` and `WristVessel` are `nonisolated` and
   `Sendable`; the palettes are `nonisolated static let`, and every value derived from a theme — the glass
   tint, the scrims, `Base.archived(for:)`, `AuroraBackground.lights(in:)` — is a `nonisolated static func`
@@ -170,5 +174,5 @@ warning here is a Swift 6 error later.
   `MonthRecapTests`, `StoreSampleTests`, `HealthPlanTests`, `ReminderScheduleTests`, `ServingsExportTests`,
   `ExportSheetTests`, `LandingTests`, `RollingFigureTests`, `PremiumRimTests`, `AppThemeTests`,
   `AuroraPaletteTests`, `VesselLibraryTests`, `VesselGlyphTests`, `DrinkTests`, `LiveWaterPlanTests`,
-  `LiveWaterContentTests` or `CaffeineTests` to make them compile. They are compile-time canaries: fix the declaration
+  `LiveWaterContentTests`, `CaffeineTests` or `VolumeUnitTests` to make them compile. They are compile-time canaries: fix the declaration
   they read instead

@@ -156,6 +156,9 @@ from before this design was read, kept deliberately rather than renamed for its 
   membership edit.
   `bolt.fill` and every control it uses exist on iOS 17, so it adds no version check
   (spec `2026-11-28-caffeine-design.md` D2)
+- `VolumeUnit` lives in `DataManager.swift` and *Other* in `WaterLog.swift`, both already in all three, so 1.7 adds no
+  shared file and no membership edit. The device's measurement system is iOS 16's and watchOS 9's, below both floors,
+  so fluid ounces add no version check (spec `2026-12-15-release-1-7-design.md`)
 - `StoreSample` — the store capture's seed — is app-only and DEBUG-only, its whole body inside
   `#if DEBUG`, and stays out of every exception set. `Tools/CaptureScreenshots.sh` and
   `Tools/CapturePairScreenshots.sh` drive the store capture; `CaptureWatchScreenshot.sh` is gone,

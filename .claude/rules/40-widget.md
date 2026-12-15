@@ -57,11 +57,14 @@ target the file joins.
   the marker, never `guard let … else { water = 0 }`
 - `WaterSnapshot.percentage` stays `Int((progressUnclamped * 100).rounded())` — never "tidied" to
   `water * 100 / goal`, which rounds differently from the app
-- `WaterSnapshot.serving` comes from `DataManager.usualServing(in:)` — the one definition the Siri
-  shortcut also logs
+- `WaterSnapshot.serving` comes from `DataManager.usualServing(in:unit:)` — the Glass as poured in the
+  snapshot's unit, the one definition the Siri shortcut also logs
 - `WaterSnapshot.theme` — the stored theme — and `WaterSnapshot.servingGlyph` — Home's middle glyph,
   from the library or `vesselSlots` — are resolved in `snapshot(...)` from the cache and defaulted, so
   the memberwise callers build. Reading them writes nothing
+- `WaterSnapshot.unit` — the stored unit, or the device's measurement system's while none is stored — is
+  resolved in `snapshot(...)` the same way, the measurement system injected beside the clock. Every figure a
+  widget draws or speaks is in it, through `VolumeUnit`
 - Do not add a seventh file to the shared set. Anything both processes need goes into one of the
   existing six; `WaterSnapshot` and `AppLanguage` live in `DataManager.swift` for exactly this reason
 - Any change here keeps `readingLeavesTheStoreUntouched` and `readingAnEmptySuiteDoesNotCreateKeys`
@@ -102,6 +105,8 @@ target the file joins.
 - Never treat the `@Parameter` literals (`default: 250`, `inclusiveRange: (1, 100_000)`) as the
   serving or the clamp — they exist because macro arguments must be compile-time constants, and
   Shortcuts can pass any amount in that range
+- The parameter is millilitres in every unit: it is the action's documented unit in Shortcuts, and its summary
+  says *ml* whichever unit the app shows
 - `perform()` must **not** re-resolve the amount from the suite. It logs the decoded `@Parameter`,
   because overriding it would silently discard what a Shortcuts automation, a Back Tap or Siri
   passed in — which is the entire reason `inclusiveRange` exists
@@ -215,7 +220,7 @@ target the file joins.
   `defaultServing`, and never an amount resolved when the control is pressed
 - It draws no figure — its title and Home's middle glyph, `snapshot.servingGlyph`, and nothing else
   (rule `70-privacy`). `usualSlot` is the one name for the slot the one-tap doors log; the snapshot and
-  `usualServing(in:)` read it, so never spell the index here
+  `usualServing(in:unit:)` read it, so never spell the index here
 - Its title is resolved in the extension's process from `snapshot.language.bundle` and handed to
   `Text` as a finished `String`, so it is in the app's language whichever process draws it
 - Its gallery strings are `AddWaterIntent`'s own title and description, as static literals
@@ -251,6 +256,8 @@ target the file joins.
 - The content is built from a `WaterSnapshot` by `ContentState(snapshot:)`, so its percentage is
   `WaterSnapshot.percentage`. Past its stale date, the day's end, it draws that snapshot `rolledOver()`, as the
   midnight entry does
+- The content carries the unit the app resolved, `unitCode`, optional, so an activity started before 1.7 still decodes
+  and draws in millilitres
 - Its button is `Button(intent: LiveActivityGlassIntent())`, `.buttonStyle(.plain)`, framed to
   `PourButton.minimumTarget`. The extension's copy of the intent never runs: iOS runs a `LiveActivityIntent` in
   the app's process, whose copy logs the Glass. Both copies keep one title, `isDiscoverable = false`,

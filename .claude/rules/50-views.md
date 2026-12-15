@@ -29,6 +29,10 @@ persist anything.
 - The theme reaches a view as `@Environment(\.aurora)`, the palette of the `\.theme` its root injected
   beside `\.strings` and `\.locale`. A view never names a palette — `Aurora.classic` only for water —
   and never switches on a theme (rule `60-design-system`)
+- The unit reaches a view as `@Environment(\.volumeUnit)`, injected at every root beside `\.strings` and
+  `\.locale` — the manager's on the phone, the snapshot's in a widget, the mirror's on the watch. A view draws a volume
+  through `VolumeUnit` and the unit's own key, and never converts one itself (spec `2026-12-15-release-1-7-design.md`
+  §3.5)
 
 ## Arithmetic belongs to the model
 - A `body` must not recompute a figure the model already publishes. Take the total and the goal off
@@ -42,6 +46,9 @@ persist anything.
   third copy is a bug waiting to round differently
 - A `Slider`'s `Binding<Double>` bridge must `rounded()`, never truncate — the `step` snaps the
   value, and `rounded()` is what stops floating-point dust from reaching the store
+- In fluid ounces a `Slider` runs over whole ounces on its menu's ounce twin, and writes the ounces kept as
+  millilitres only when moved: a value seeded from millilitres starts at its shown ounces and is never rewritten by
+  being shown
 - Volumes stay `Int`. `Double` appears only as a drawing fraction
 - A sentence built from a key with an argument goes through one of two helpers, with the injected
   `\.locale`: `strings.figure(_:_:locale:)` for a `%n$@` key fed volumes it formats itself, and
@@ -60,6 +67,9 @@ persist anything.
   `servingStep`, `WelcomeView.goalRange`/`goalStep`, and since set C the vessels' 50–2,000 ml by 50 on
   the view that edits them — never on `DataManager`. A second screen
   asking the same question reads the first screen's declaration
+- Since 1.7 each menu has its fluid-ounce twin on the same view: the whole steps whose millilitres, kept, lie inside
+  it — the goal 36–132 fl oz by 4, a serving 2–33 by 1, a vessel 2–67 by 1 — so a value set in ounces never falls
+  outside the millilitre menu (spec `2026-12-15-release-1-7-design.md` §3.4)
 - A menu is what a screen *offers*; a **preference is what the user chose**, and rule `20-state`
   makes `DataManager` the only thing allowed to persist one. `dailyGoal` is the precedent: its range
   still lives on `WelcomeView` while its value lives on the model. The quick-add vessels are the
@@ -113,6 +123,9 @@ persist anything.
   default text size in every language (`theFiveDrinksFitHomeOnTheNarrowestPhoneInEveryLanguage`), and balanced
   lines inside the sheet's card. The sheet edits a serving's drink with its amount and time, in one call (spec
   `2026-11-27-other-drinks-design.md` R3, D4, §6)
+- Since 1.7 the sheet offers six drinks and Home five, `Drink.home`: *Other*, the sixth, is the sheet's alone,
+  because six capsules do not fit the narrowest iPhone's row at the default text size in any language (spec
+  `2026-12-15-release-1-7-design.md` §2)
 - A `ViewThatFits` is offered its row's whole width (`.frame(maxWidth: .infinity)`) and chooses
   among whole controls, never among labels inside one `Button`; a one-line candidate carries
   `.fixedSize()`. Without them Home's *Undo* was sized as one form and drew another, and drew
@@ -172,6 +185,8 @@ persist anything.
 - The Appearance card sets the theme and the icon in place: a swatch's tap is one call,
   `manager.theme = …`, and an icon's tap goes through `AppIconSwitcher`, never `UIApplication` from a
   view. Aurora and the standard icon are free for everyone; the others open the paywall where locked
+- Settings' *Units* sets the unit in place, in the Language card under *Language*: a segment's tap is one call,
+  `manager.volumeUnit = …`, drawn as the welcome's kilograms-and-pounds switch is. Free for everyone
 - `.safeAreaInset` reserves the bar's height for **scrolling**, not for the resting layout. A screen
   whose last card sits under the bar needs its own bottom padding
 - Declare `.preferredColorScheme(.dark)` once per hosting controller — on `RootTabView` for the

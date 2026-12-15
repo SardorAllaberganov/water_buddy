@@ -44,6 +44,11 @@ it is the only thing the widget can read.
   `[limit, coffee, tea]`, discarded whole on any anomaly, as `Key.reminderSchedule` is. `Key.caffeineCutoff` absent is
   off; it holds the hour, and anything outside `10...20` reads as off. Only the app writes either. Every `DataManager`
   reads both, so a widget tap files the cut-off the app set; no snapshot, mirror or activity content carries them
+- `Key.volumeUnit` carries meaning in its absence too (spec `2026-12-15-release-1-7-design.md` §3.1): absent is the
+  device's own measurement system — fluid ounces in a US region, millilitres elsewhere — until the user first chooses.
+  It holds `ml` or `floz`, written for either choice, and anything else reads as absent. Only the app writes it. Every
+  `DataManager` and the widget's snapshot read it; the Live Activity's content and the wrist's mirror carry the unit
+  it resolves to, never the device's region
 - Set B's two keys carry meaning in their absence too: `Key.reminderSchedule` absent is the standard
   schedule — choosing *Standard schedule* removes it — and `Key.onlyWhenBehind` absent is off.
   `Key.reminderSchedule` is a positional `[Int]` of four — first, last, every, the quiet-weekday mask —
@@ -159,6 +164,10 @@ Since set C the mirror also carries the theme's code, `themeCode`, and Home's th
 own catalogue. Both fields are optional, so a mirror from before them still decodes and `schemaVersion`
 stays 1; an older watch app ignores them (spec `2026-11-22-set-c-design.md` D18). The watch's suite
 gains no key: `Key.wristMirror` holds them with the rest.
+
+Since 1.7 it also carries the phone's unit, resolved, `unitCode`, and `servings` as poured in it — each vessel's
+shown ounces, kept, in fluid ounces. The field is optional, so `schemaVersion` stays 1 and an older watch app ignores
+it. Before its first mirror the watch follows its own region (spec `2026-12-15-release-1-7-design.md` §3.5).
 
 ## Target membership
 - Any Swift file more than one target needs is listed in a

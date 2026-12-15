@@ -34,6 +34,8 @@ after the body above had already conceded it.
   know, reads as water. `addLog`'s `drink` defaults to water, and every one-tap door logs water; an edit of the
   drink alone is saved, recomputed and announced like any other. Every drink counts in full, so no sum reads it
   (spec `2026-11-27-other-drinks-design.md` R2, R4, §3)
+- Since 1.7 there are six drinks: *Other*, `other`, counts in full, carries no caffeine and is written to Apple Health
+  as Water, like the rest; a build before 1.7 reads its code as water (spec `2026-12-15-release-1-7-design.md` §2)
 - `claimReviewRequest(version:)` joins that surface. It writes `Key.reviewRequestedVersion` and
   nothing else: it decides through `mayRequestReview(reachedToday:streak:askedVersion:version:)` and
   writes the version **before** it answers `true`, so nothing can ask without recording it. It
@@ -49,6 +51,16 @@ after the body above had already conceded it.
   writes `Key.caffeine` — removing it for `Caffeine.standard` — and nothing else: no doorbell, no reschedule, no
   wrist publish, since nothing outside the app draws it. The `caffeineCutoff` setter writes `Key.caffeineCutoff` —
   removing it for off — and reschedules, as set B's setters do. Neither knows Premium
+- `volumeUnit` joins that surface (spec `2026-12-15-release-1-7-design.md` §3.1). Its setter writes `Key.volumeUnit`'s
+  code for either choice — the key is absent only until the user first chooses, the device's measurement system
+  deciding till then — rings the widget doorbell and publishes to the wrist, and reschedules nothing: no reminder
+  carries a figure. It knows nothing of Premium
+- **A volume is whole millilitres everywhere but on screen** (spec `2026-12-15-release-1-7-design.md` §3.2, §3.3).
+  `VolumeUnit` alone converts, in `Int` arithmetic, saturating: a figure shown in ounces is the nearest whole ounce,
+  half up, and a figure set in ounces is kept as the fewest whole millilitres that hold it. In fluid ounces what the
+  user sets is whole ounces; a vessel pours its shown ounces, kept, and its stored amount never changes; a total beside
+  the goal never reads the goal's figure before the goal is reached. `usualServing(in:unit:)` is the Glass as poured in
+  the unit — the one figure every one-tap door logs and draws
 - `reminderSchedule` and `onlyWhenBehind` join that surface. Each setter writes its own key and
   reschedules, and rings no doorbell and publishes nothing to the wrist: nothing outside the app draws
   them. Setting `.standard` removes `Key.reminderSchedule`. Neither knows Premium — Settings decides who
@@ -174,11 +186,14 @@ after the body above had already conceded it.
 - `DataManager` stays `@MainActor`. Anything an extension's `nonisolated` code must reach —
   `defaultServing`, `defaultServings`, `maximumDailyIntake`, `appGroupIdentifier`, `isAppExtension`,
   `snapshot(defaults:calendar:now:)`, `dayOrdinal(for:in:)`, `resolveLanguage(in:)`,
-  `resolveServings(in:)`, `usualServing(in:)`, `resolveTheme(in:)`, `resolveVessels(in:)` — is declared
+  `resolveServings(in:)`, `usualServing(in:unit:)`, `resolveTheme(in:)`, `resolveVessels(in:)`,
+  `resolveVolumeUnit(in:measurementSystem:)` — is declared
   `nonisolated static` (rule `43-concurrency`)
 - The clock and calendar are injected (`now: @escaping () -> Date = Date.init`,
   `calendar: Calendar = .waterBuddyDay`). Call `now()`, never a bare `Date()`, in any rollover,
   fetch-bounds or reminder-planning logic (rule `30-rollover`)
+- So is the device's measurement system, since 1.7 (`measurementSystem:`, defaulting to the device's at a
+  composition root): it decides the unit while `Key.volumeUnit` is absent, and a test passes its own
 - **The quick-add amounts are stored state, not a constant.** `Key.servings` holds a positional
   `[Int]` of exactly three — Home's three vessels, Cup, Glass and Bottle until a library puts others
   there — and index 1 is the vessel the widget draws and logs. `defaultServing` is now only the fallback the resolver returns and the middle of

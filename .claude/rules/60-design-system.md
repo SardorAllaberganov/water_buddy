@@ -178,6 +178,8 @@ measured.
   fraction (`progress`, `progressUnclamped`, `WaterSurface.level`) or inside a `Slider` binding that
   rounds back to `Int` on the way out — and at HealthKit's boundary, in `HealthMirror.Source.live()`, from
   an `Int` and rounded back to one
+- A fluid ounce is never a `Double` either: `VolumeUnit` converts in whole numbers, and a figure in ounces is drawn
+  whole, never with a decimal
 
 ## Haptics
 - Fire only through `Haptics.confirm`, `Haptics.pour`, `Haptics.goalReached`, `Haptics.select` and
@@ -233,7 +235,7 @@ measured.
 - Every figure on a face carries `.privacySensitive()`, and every shape draws its quiet form — the
   drop and an empty gauge, and on the rectangle *Hydration* over an empty bar — whenever
   `redactionReasons` contains `.privacy`
-- The rectangle draws the app screen's own line, `WristPlan.Face.millilitreLine(in:locale:)`; the
+- The rectangle draws the app screen's own line from `WristPlan.Face`, in the phone's unit since 1.7; the
   faces and the screen read one `WristPlan.Face`
 
 ## App icons

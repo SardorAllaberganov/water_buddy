@@ -117,6 +117,10 @@ rather than re-deriving it.
   Where Home's row outgrows the screen, which it does only past the default size, it scrolls rather than
   squeezing a capsule; the sheet's wraps onto balanced lines inside its card, so no drink waits behind a scroll
   (spec `2026-11-27-other-drinks-design.md` §5, §6)
+- **A volume is spoken in the unit it is drawn in** (spec `2026-12-15-release-1-7-design.md` §3.6). Where this
+  file says *millilitres*, fluid ounces speak *fluid ounces* from the key's twin, with its plural forms. A serving
+  that is not whole ounces is drawn *≈ 8 fl oz* and spoken *about 8 fluid ounces*; a whole-ounce serving carries no
+  mark. *Other* is spoken as any drink is: *Other, 250 millilitres*
 - Put `.accessibilityLabel` / `.accessibilityValue` / `.accessibilityHint` / `.accessibilityAddTraits`
   **on the control itself** — never on an `.accessibilityElement(children: .ignore)` wrapper around a
   `Button`, `Toggle` or `Slider`
@@ -127,8 +131,9 @@ rather than re-deriving it.
 - Hide duplicate figures **individually**, never on an enclosing stack that also contains a control
 - Every decorative layer is hidden: the aurora, the water surface, the readability scrim, the
   confetti, a row's drop glyph, the empty state's glyph
-- Every `Slider` carries an explicit `.accessibilityLabel` and an `.accessibilityValue` **in
-  millilitres** — the stock VoiceOver value is a percentage of the range, which announces nonsense
+- Every `Slider` carries an explicit `.accessibilityLabel` and an `.accessibilityValue` **in the
+  unit it shows**, millilitres or fluid ounces — the stock VoiceOver value is a percentage of the range,
+  which announces nonsense
 - Commit a slider's value from `.onChange(of:)` guarded by an `isDragging` flag, never
   `onEditingChanged` alone
 - A control's visible text and its VoiceOver label are **one string** resolved from the same bundle —
@@ -190,6 +195,8 @@ rather than re-deriving it.
 - Settings' *Language* is one button — label *Language*, value the chosen language's name, the note its
   hint. In the language sheet each choice is one button — label the language's own name, *Follow device*
   translated with its second line the value — `.isSelected` on the chosen one; the greetings are hidden
+- Settings' *Units* is two buttons under its heading, each labelled with the unit it draws — *Millilitres*,
+  *Fluid ounces* — `.isSelected` on the chosen one
 - *Your vessels*: each vessel is one button — label its name, value its amount in millilitres, the
   middle Home vessel's hint *Your Glass*. In the editor each icon is one button, label its spoken name,
   `.isSelected` on the chosen; the name field's label is *Name*; the amount slider speaks the vessel's
