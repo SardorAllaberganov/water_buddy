@@ -9,7 +9,7 @@ Autonomous bug fix — don't ask for hand-holding, just fix it.
 5. **Fix** — make the minimal change needed. Respect the layer boundaries and the one-writer rule (`20-state`)
 6. **Verify** — run the failing test GREEN, then the full gate:
    ```bash
-   xcrun simctl shutdown all
+   # Never `simctl shutdown all`: other sessions test on their own simulators at the same time.
    xcodebuild test -project WaterBuddy.xcodeproj -scheme WaterBuddy \
      -destination 'platform=iOS Simulator,OS=18.6,name=iPhone 16' \
      -only-testing:WaterBuddyTests -parallel-testing-enabled NO

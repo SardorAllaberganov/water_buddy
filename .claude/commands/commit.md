@@ -18,7 +18,7 @@ Then run the pre-commit gates for what changed:
 
 - **Any `.swift` under `WaterBuddy/` or the test targets changed** →
   ```bash
-  xcrun simctl shutdown all
+  # Never `simctl shutdown all`: other sessions test on their own simulators at the same time.
   xcodebuild test -project WaterBuddy.xcodeproj -scheme WaterBuddy \
     -destination 'platform=iOS Simulator,OS=18.6,name=iPhone 16' \
     -only-testing:WaterBuddyTests -parallel-testing-enabled NO

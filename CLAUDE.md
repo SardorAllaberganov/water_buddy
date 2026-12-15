@@ -122,8 +122,10 @@ something to record.
   anything you run to look at something.
 - Run `xcodebuild` in the **foreground**. A build you did not watch finish is not a build you can
   report on.
-- **One simulator at a time.** `xcrun simctl shutdown all`, boot the single device you are testing
-  on, and always pass `-parallel-testing-enabled NO`. A cloned run writes into a container you
+- **One simulator of our own at a time.** Boot the single device you are testing on, and always
+  pass `-parallel-testing-enabled NO`. Never `simctl shutdown all`, and never wait for another
+  session or ask it for a window: other sessions test their own apps on their own simulators at the
+  same time (the owner, 2026-12-15). A cloned run writes into a container you
   cannot then read back, which is exactly how a real bug gets mistaken for a broken test
   (rule `85-testing`).
 
@@ -141,7 +143,7 @@ something to record.
 - Never mark a task complete without proving it works
 - Run the full gate — **five invocations, not two, since the watch shipped** (rule `85-testing` has
   the exact, current commands; do not re-derive them by hand or copy stale ones from memory). One
-  simulator at a time, never a cloned parallel run, `xcrun simctl shutdown all` first:
+  simulator of our own, never a cloned parallel run, never `simctl shutdown all`:
   1. `xcodebuild test -scheme WaterBuddy -only-testing:WaterBuddyTests` — phone unit tests
   2. `xcodebuild test -scheme WaterBuddy -only-testing:WaterBuddyUITests
      -skip-testing:WaterBuddyUITests/AppStoreScreenshotUITests` — phone UI tests. The skip is

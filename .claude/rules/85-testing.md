@@ -152,13 +152,15 @@ held to the same non-negotiables, adapted for `WristModel` in place of `DataMana
 
 ## The gate
 Run `xcodebuild` in the **foreground**. A build you did not watch finish is not a build you can
-report on. One simulator at a time, and always `-parallel-testing-enabled NO` — a cloned run writes
-into a container you cannot then read back, which is how a real bug gets mistaken for a broken test.
+report on. One simulator of our own at a time, and always `-parallel-testing-enabled NO` — a cloned
+run writes into a container you cannot then read back, which is how a real bug gets mistaken for a
+broken test. Other sessions test on their own simulators at the same time: never shut them down,
+never wait for them (the owner, 2026-12-15).
 
 **Five invocations, not three** — two platforms, and no scheme compiles a sibling's sources:
 
 ```bash
-xcrun simctl shutdown all
+# Never `simctl shutdown all`: other sessions test on their own simulators at the same time.
 
 xcodebuild test -project WaterBuddy.xcodeproj -scheme WaterBuddy \
   -destination 'platform=iOS Simulator,OS=27.0,name=iPhone 17' \
