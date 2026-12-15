@@ -17410,3 +17410,42 @@ sessions' tests at loads from 4 to 271 on 10 cores. Known issue #252 is retired:
 
 **Left:** the owner's — `/commit` of these records and the 148th pass's; the upload of 1.7 (12) on their word, then the
 device checks; Phase 0.
+
+## [2026-12-15] — 1.7 (12) archived, uploaded and submitted for review; `main` moved to it
+
+**What happened.** The owner said "If all features are done push to main and submit it for review". Every 1.6 and 1.7 item was
+built, committed and gated on iOS 27.0 and 18.6; what was left is the owner's device checks, which the manual release waits
+for (the 1.6 plan's D5, `AppStore/README.md` §1 step 10), so the release went ahead.
+- **The archive** (14:52), Release, `generic/platform=iOS`, from a clean `git archive` of `39144fa` — the owner's uncommitted
+  `AppShortcuts.xcstrings` left out — read before `main` moved (`tasks/lessons.md`, 2026-11-07): 1.7 (12) on all four bundles,
+  the App Group on each and HealthKit on the app alone, one privacy manifest, `es-419` in each, `NSSupportsLiveActivities`,
+  both Health keys, four alternate icons, `minos` 17.0 and 26.0, no DEBUG-only word, 0 errors, the 14 known warnings.
+- **`main`:** `4b5c8f3..39144fa`, pushed; the local `main` fast-forwarded to it.
+- **The site,** on the owner's "Yes, push them": the policy (*15 December 2026*) and the support page, `d2b6d8f..d47f7a4`.
+- **The upload:** four tries failed on *Failed to Use Accounts* ("Invalid credentials in keychain"), the same outside the
+  sandbox, so the cause was Xcode's sign-in, not the sandbox. On the owner's "Signed in, go on", `xcodebuild -exportArchive`
+  (`app-store-connect`, destination upload) succeeded at 15:12:42; build 12 read *VALID* by 15:16, its export compliance
+  answered by the Info.plist.
+- **App Store Connect,** in the owner's Chrome on their choice:
+  - version 1.7 created, release manual, copied from 1.5;
+  - What's New, the description and the Promotional Text in en-US, en-GB, ru and es-MX, the App Review notes (3,995
+    characters) and the three purchases' review notes (258) set by `PATCH` from the signed-in page, their bytes handed in
+    through `file_upload` and checked by SHA-256 before and after; the keywords left as 1.5's, read back equal; the three
+    purchases still *Approved*;
+  - shot 6 replaced in both iPhone sets through `/iris/v1`; all 20 shots read back *COMPLETE*, in order, equal to the
+    repository's folders by MD5; the other languages keep using the English set;
+  - build 12 attached; *Add for Review*; ***Submit for Review* at about 15:17: *1 Item Submitted*, *Waiting for Review*.**
+
+**The rulings.** The owner's: "If all features are done push to main and submit it for review"; Claude in Chrome for
+Connect; "Yes, push them" for the site; "Signed in, go on". Mine: the device checks are the release's condition, not the
+submission's, as §1 step 10 says; the archive before `main`; text through the API rather than typing.
+
+**Files touched:** `docs/AI_CONTEXT.md`, `CLAUDE.md`, `AppStore/README.md`, the 1.7 spec, the 1.6 plan, `tasks/lessons.md` and
+this file. Outside the repository: the owner's site, `waterbuddy/privacy/` and `waterbuddy/support/`; App Store Connect.
+
+**Verification:** the archive read as above; the upload's *Upload succeeded* and the build's *VALID*; every Connect field
+and screenshot read back through Connect's API; the version's state read back as `WAITING_FOR_REVIEW`, `MANUAL`, build 12.
+Not run: the gate, as no code changed since the 149th pass.
+
+**Left:** the owner's — the device checks from TestFlight build 12, then the release by hand; App Analytics; `/commit` of
+these records.

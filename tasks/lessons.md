@@ -6802,3 +6802,23 @@ not reach the simulator's accessibility server — before any assertion of the a
 **The rule:** read a UI failure's message before counting it: an accessibility-server error says nothing about the app.
 When a run's first tests all fail that way, stop it rather than let it run for hours, record it as not run, and run it again
 when the load allows — never by holding another session's run.
+
+## 2026-12-15 — "Failed to Use Accounts" outside the sandbox too means Xcode's sign-in has expired
+
+**What happened.** 1.7's upload stopped at once on *Failed to Use Accounts* ("Invalid credentials in keychain"). Glazzy's
+lesson of 2026-11-29 blames the sandbox for that kind of failure, so I ran it outside the sandbox, and it failed the same.
+The owner signed in again in Xcode → Settings → Accounts, and the same command uploaded in eight seconds.
+**The rule:** when an export fails on accounts, run it once outside the sandbox. If it fails the same way there, the sign-in
+itself has expired: ask the owner to sign in again in Xcode and stop retrying — the account is theirs to renew.
+
+## 2026-12-15 — Connect's text fields take a `PATCH` from the page, fed by `file_upload`
+
+**What happened.** For 1.7, the version's twelve text fields in four languages, the App Review notes and the three purchases'
+review notes went in through Connect's own API from the signed-in page: the files were handed to an input made in the page
+by script through `file_upload`, checked there by SHA-256, and sent with `PATCH` — `/iris/v1/appStoreVersionLocalizations`,
+`/iris/v1/appStoreReviewDetails`, `/iris/v1/subscriptions`, and `/iris/v2/inAppPurchases` for the lifetime purchase. Nothing
+was typed or transcribed, and a 6,906-byte Russian description went in as exactly as a short one. The purchases stayed
+*Approved* after their notes changed.
+**The rule:** for a version's text, use the same path as for its screenshots: the exact files through `file_upload`, one
+harmless `PATCH` first (a field set to its own value), and every field read back by hash. Name the files apart before the
+upload — the input keeps names only.

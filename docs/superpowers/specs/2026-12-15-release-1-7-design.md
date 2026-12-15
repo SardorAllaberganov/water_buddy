@@ -287,3 +287,8 @@ code and green after. What the spec did not settle, settled while building:
   units, so eight unit tests that took the device's measurement system failed — figures in fluid ounces where they
   expected millilitres. They now pin metric, and 1335 pass there and on 27.0. The UI suite waits on that simulator's
   region (#252).
+- **Submitted** (2026-12-15, on the owner's "If all features are done push to main and submit it for review"): the UI
+  suite ran on 18.6 in the UK region first (#252, retired). 1.7 (12) was archived from `39144fa` and read, `main` moved
+  to it, the policy and support page published, build 12 uploaded once the owner had signed in to Xcode again, and the
+  version submitted at about 15:17, release manual. The screenshots stayed in millilitres (E12): only shot 6 changed,
+  1.6's.

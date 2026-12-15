@@ -26,8 +26,11 @@ publish all new features at once" (2026-12-14): 1.6's six items, committed on `r
 (`docs/superpowers/specs/2026-12-14-after-the-competitor-report-design.md`) — the reminder schedule's hours and interval free
 for everyone, the paywall in a new order with a new lead line, a second moment for the rating request and *Rate WaterBuddy*
 in Settings, the one-tap pour in the app's process, and the calculator's hot weather — and 1.7's two
-(`docs/superpowers/specs/2026-12-15-release-1-7-design.md`): fluid ounces, and a sixth drink, *Other*. Nothing is uploaded
-until you say so in your own message. How 1.5's upload went is in this file's history in git.
+(`docs/superpowers/specs/2026-12-15-release-1-7-design.md`): fluid ounces, and a sixth drink, *Other*. **On your "If all
+features are done push to main and submit it for review" (2026-12-15) it was uploaded and submitted at about 15:17:
+*Waiting for Review*, release manual.** Steps 1 and 3–10 below are done, each field and screenshot read back from
+Connect; step 2's device checks, from TestFlight build 12, and step 11 are yours, and the release by hand once step 2's
+checks pass. How 1.5's upload went is in this file's history in git.
 
 0. **On 1.5's live page, if it is not done yet:** paste 1.6's Promotional Text, the one written for the live 1.5 — the files
    as they stood at `65e8c5b` (`git show 65e8c5b:AppStore/promotional-text.txt`, and the same under `en-GB/`, `ru/` and

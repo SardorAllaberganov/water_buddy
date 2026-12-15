@@ -4,6 +4,14 @@ Orientation for anyone (human or model) picking this repo up cold.
 Authority order is unchanged: **DocC on the type you are changing** → `.claude/rules/` →
 `CLAUDE.md` → this file. This document records *where the work stands*, never what the rules say.
 
+**Last updated:** 2026-12-15, 15:19 (hundred-and-fiftieth pass: on the owner's "If all features are done push to main and
+submit it for review" — 1.7 (12) archived, uploaded and submitted, `main` moved; these records staged, not committed).
+What it wrote:
+- *Current state*: a new headline; known issue #248: a note;
+- `HISTORY.md` (a checkpoint), `CLAUDE.md`'s `AppStore/` row, `AppStore/README.md` §1, the 1.7 spec's §6, the 1.6 plan's
+  Phase 0, two lessons, the Git block. Counts unchanged: 176 `.swift` files, **1335** phone `@Test`, **84** watch, **100**
+  UI `func test`.
+
 **Last updated:** 2026-12-15, 14:31 (hundred-and-forty-ninth pass: on the owner's "Run them now" — the UI suite on iOS
 18.6, in the UK region; these records staged, not committed). What it wrote:
 - *Current state*: a new headline;
@@ -3319,6 +3327,30 @@ on 2026-09-01, as part of the watchOS plan's final documentation task (owner edi
 issue #15.
 
 ## Current state
+
+**1.7 (12) is submitted for review — *Waiting for Review*, release manual; `main` is at its commit; these records staged,
+not committed.** On the owner's "If all features are done push to main and submit it for review". Every 1.6 and 1.7 item
+was built, committed and gated on iOS 27.0 and 18.6; what was left is the owner's device checks, which the manual release
+waits for (the 1.6 plan's D5, `AppStore/README.md` §1 step 10).
+- **The archive,** Release, `generic/platform=iOS`, from a clean `git archive` of `39144fa` (the owner's uncommitted
+  `AppShortcuts.xcstrings` left out), 14:52: 1.7 (12) on all four bundles, the App Group on each and HealthKit on the app
+  alone, one privacy manifest, `es-419` in each, `NSSupportsLiveActivities`, both Health keys, four alternate icons, `minos`
+  17.0 and 26.0, no DEBUG-only word, 0 errors and the 14 known warnings by file and message.
+- **`main`** fast-forwarded `4b5c8f3..39144fa` and pushed, after the archive (`tasks/lessons.md`, 2026-11-07).
+- **The site:** the policy (*15 December 2026*) and the support page pushed to the owner's site, `d2b6d8f..d47f7a4`, on
+  their "Yes, push them".
+- **The upload** failed four times on *Failed to Use Accounts* — inside the sandbox and outside it — until the owner signed in
+  again in Xcode; then `xcodebuild -exportArchive` (`app-store-connect`, destination upload) at 15:12, *VALID* by 15:16, no
+  export-compliance question.
+- **App Store Connect,** in the owner's Chrome on their choice: version 1.7 created (release manual); What's New, the
+  description and the Promotional Text in en-US, en-GB, ru and es-MX, the App Review notes and the three purchases' review
+  notes (all still *Approved*) set by `PATCH` to `/iris/v1` from the signed-in page, each read back equal to its file by
+  SHA-256; the keywords left as 1.5's and read back equal; shot 6 replaced in both iPhone sets through the API, all 20 shots
+  read back *COMPLETE*, in order, equal to the repository's folders by MD5; build 12 attached; *Add for Review*, then
+  ***Submit for Review* at about 15:17: *1 Item Submitted*, *Waiting for Review*.**
+- **Left:** the owner's — the device checks from TestFlight build 12 (#248, #156, #245, #247, *Rate WaterBuddy*, a US
+  region), then the release by hand; if #248 fails first, the version comes out of review for a build 13 (the 1.6 plan's
+  D5); App Analytics (Phase 0.1); `/commit` of these records.
 
 **1.6 and 1.7 pass their phone tests on iOS 18.6 — the UI suite run there in the UK region, every failure passing alone;
 these records staged, nothing uploaded.** On the owner's "Run them now", from the build the unit tests passed on.
@@ -8137,6 +8169,14 @@ both roots rendering at accessibility text sizes.
   device run happened after 21:00 when today was empty anyway, so it was not independently exercised.
 
 ### Git
+
+**Read at 15:19 on 2026-12-15, after the hundred-and-fiftieth pass's files were added by name: on `release/1.7`,
+HEAD `39144fa`, level with `origin/release/1.7`; `main` and `origin/main` at `39144fa` too, fast-forwarded and pushed in
+this pass; the other branches as the blocks below read them. Staged 7, all modified: `AppStore/README.md`, `CLAUDE.md`,
+`HISTORY.md`, `docs/AI_CONTEXT.md`, the 1.6 plan, the 1.7 spec and `tasks/lessons.md`. Unstaged 5, on purpose: the
+owner's — `.claude/settings.json`, the two watch schemes, `WaterBuddy/AppShortcuts.xcstrings` and the untracked
+`AppStore/PPO/`. `git diff --cached --check` clean.** This file is added again once this block is written. No
+`git commit`.
 
 **Read at 14:32 on 2026-12-15, after the hundred-and-forty-ninth pass's files were added by name: on `release/1.7`,
 HEAD `7999447`, level with `origin/release/1.7`; the other nine branches as the blocks below read them. Staged 3, all
@@ -13651,6 +13691,10 @@ fixes, and each stated in `DataManager.currentReminderSlots()`'s own DocC:
     Activity in the Dynamic Island went from 208 % to 220 % at once: the stored 250 ml Glass, 4,150 → 4,400 ml on Home. The
     widgets' buttons, a locked phone, a press before the first unlock, the watch and Shortcuts' *Add Water* still need the
     device.)*
+    *(2026-12-15, the 150th pass: 1.7 (12) carries the one-tap pour and is submitted for review with release manual, so it
+    ships only when the owner releases it. Build 12 is on TestFlight for this check. If it fails first: the buttons go back
+    to `AddWaterIntent`, What's New loses its fourth paragraph in all four languages, and the version is removed from
+    review for a build 13 (D5).)*
 249. **The ounce menus stop short of the millilitre menus' ends** (2026-12-15, release 1.7, the review before staging; spec
     `2026-12-15-release-1-7-design.md` §3.4, rule `50-views`). Each ounce menu is the whole steps whose millilitres, kept, lie
     inside its millilitre menu — the goal 36–132 fl oz by 4 inside 1,000–4,000 ml, a serving 2–33 inside 50–1,000, a vessel

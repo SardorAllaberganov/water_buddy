@@ -46,6 +46,9 @@ moves behind Premium (*The Premium line*, `docs/ROADMAP.md` §1).
 | 0.3 | From TestFlight build 10: buy, restore and lapse (#156); the Live Activity (#245); caffeine (#247) | A payer's first failure costs the most |
 | 0.4 | Fast-forward `main` to `release/1.5` and push (D12) | New work starts from what is live |
 
+*(2026-12-15: 0.4 went past 1.5 — `main` was fast-forwarded to 1.7's `39144fa` on the owner's "push to main", when 1.7 (12),
+which carries 1.6, was submitted for review. 0.2's text for the live 1.5 was not pasted; 1.7 carries its own.)*
+
 ### Release 1.6 — small, and soon
 
 | # | Item | Free or Premium | Size | Rules it touches |
