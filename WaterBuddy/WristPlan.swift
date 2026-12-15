@@ -151,8 +151,13 @@ extension WristPlan {
         }
 
         /// What a face draws in the gallery and as its placeholder: 62%, the figure the circular face
-        /// has always shown there.
-        static let sample = Face(total: 1_240, goal: 2_000)
+        /// has always shown there — **in the unit the watch's own region measures in.** The gallery shows nothing
+        /// stored, so it cannot know the phone's unit, and draws in the watch's own language already: a watch in a US
+        /// region offers its faces in fluid ounces (#250). `measurementSystem` is read at the composition root, the
+        /// provider, as ``WristPlan/face(mirror:outbox:now:calendar:measurementSystem:)``'s is.
+        static func sample(measurementSystem: Locale.MeasurementSystem) -> Face {
+            Face(total: 1_240, goal: 2_000, unit: VolumeUnit(measurementSystem: measurementSystem))
+        }
     }
 
     /// Today's face from the watch's store: ``todaysTotal(mirror:outbox:now:calendar:)`` against the

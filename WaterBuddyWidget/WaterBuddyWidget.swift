@@ -101,13 +101,23 @@ extension WaterSnapshot {
     /// has a visible surface and the readout has two digits — and a week of four days met, so the
     /// week widget advertises itself with bars rather than with its empty state. Built for the days
     /// ending on `date`, because a cached week is keyed by day.
-    static func sample(at date: Date) -> WaterSnapshot {
+    ///
+    /// **In the unit the device's region measures in.** The gallery shows nothing stored — no figure, and so no unit
+    /// either — and already draws in the device's own language: an iPhone in a US region offers its widgets in fluid
+    /// ounces (#250). The Glass is poured in that unit, as ``DataManager/usualServing(in:unit:)`` pours it for a real
+    /// snapshot. `measurementSystem` defaults to the device's here, at the composition root, as
+    /// ``DataManager/snapshot(defaults:calendar:now:measurementSystem:)``'s does.
+    static func sample(at date: Date,
+                       measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem) -> WaterSnapshot {
+        let unit = VolumeUnit(measurementSystem: measurementSystem)
         let days = DaySummary.window(days: DataManager.historyWindow, endingOn: date, in: .waterBuddyDay)
         let totals = [2_100, 1_600, 2_000, 2_300, 1_200, 2_050, 1_150]   // oldest first; today last
         return WaterSnapshot(
             currentWater: 1_150,
             dailyGoal: DataManager.defaultDailyGoal,
-            weekTotals: Dictionary(zip(days.map { $0.ordinal }, totals), uniquingKeysWith: { first, _ in first })
+            serving: unit.poured(DataManager.defaultServing),
+            weekTotals: Dictionary(zip(days.map { $0.ordinal }, totals), uniquingKeysWith: { first, _ in first }),
+            unit: unit
         )
     }
 }

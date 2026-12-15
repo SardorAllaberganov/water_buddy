@@ -21,7 +21,8 @@ struct WristWidgetEntry: TimelineEntry {
 
 struct WristWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> WristWidgetEntry {
-        WristWidgetEntry(date: .now, face: .sample, language: .system)
+        // The gallery's sample in the watch's own region's unit, as it is in the watch's own language (#250).
+        WristWidgetEntry(date: .now, face: .sample(measurementSystem: Locale.current.measurementSystem), language: .system)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WristWidgetEntry) -> Void) {

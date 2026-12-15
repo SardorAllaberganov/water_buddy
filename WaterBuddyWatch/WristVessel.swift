@@ -112,6 +112,6 @@ struct WristVessel: View {
 }
 
 #Preview {
-    WristVessel(face: .sample, diameter: 100)
+    WristVessel(face: .sample(measurementSystem: .metric), diameter: 100)
         .background(WristAurora())
 }

@@ -194,17 +194,17 @@ private struct WristFaceCard: View {
 #Preview("Circle", as: .accessoryCircular) {
     WaterBuddyWatchWidget()
 } timeline: {
-    WristWidgetEntry(date: .now, face: .sample, language: .system)
+    WristWidgetEntry(date: .now, face: .sample(measurementSystem: .metric), language: .system)
 }
 
 #Preview("Rectangle", as: .accessoryRectangular) {
     WaterBuddyWatchWidget()
 } timeline: {
-    WristWidgetEntry(date: .now, face: .sample, language: .system)
+    WristWidgetEntry(date: .now, face: .sample(measurementSystem: .metric), language: .system)
 }
 
 #Preview("Corner", as: .accessoryCorner) {
     WaterBuddyWatchWidget()
 } timeline: {
-    WristWidgetEntry(date: .now, face: .sample, language: .system)
+    WristWidgetEntry(date: .now, face: .sample(measurementSystem: .metric), language: .system)
 }

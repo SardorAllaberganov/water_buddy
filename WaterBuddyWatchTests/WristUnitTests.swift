@@ -60,6 +60,18 @@ struct WristUnitTests {
         #expect(beforeAnyMirror.goal == DataManager.defaultDailyGoal, "the unit changes the reading, never the figure kept")
     }
 
+    /// The gallery and the placeholder show nothing stored, so their sample reads the watch's own region, as they read its
+    /// own language (#250). Worked by hand: 1,240 of 2,000 ml is 62%, and reads 42 of 68 fl oz.
+    @Test func theGallerysFaceDrawsInTheWatchsRegionsUnit() throws {
+        let english = try #require(shipped("en"))
+        let us = WristPlan.Face.sample(measurementSystem: .us)
+        #expect(us.unit == .fluidOunces)
+        #expect(us.volumeLine(in: english, locale: AppLanguage.english.locale) == "42 of 68 fl oz")
+        #expect(WristPlan.Face.sample(measurementSystem: .metric).unit == .millilitres)
+        #expect(WristPlan.Face.sample(measurementSystem: .uk).unit == .millilitres, "the UK measures water in millilitres")
+        #expect(us.total == 1_240 && us.goal == 2_000 && us.percentage == 62, "the unit changes the reading, never the figures")
+    }
+
     @Test func theLineAndTheLabelsSayFluidOunces() throws {
         let english = try #require(shipped("en"))
         let en = AppLanguage.english.locale
