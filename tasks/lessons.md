@@ -6780,3 +6780,15 @@ of 1.2, 1.5 and 2.5 seconds, opened nothing; Control Center's control, already p
 
 **The rule:** treat the Lock Screen widget's look as a device check; on the simulator check its source instead — every
 volume through `unit.key` and the unit's figures — and say which of the two was done.
+
+## 2026-12-15 — An iOS 18 simulator with no region set measures in US units
+
+**What happened.** 1.7's phone tests ran on *WaterBuddy Gate 18.6* for the first time since fluid ounces. Eight unit tests
+failed, every figure in US units: 330 ml poured as 325, the wrist mirror's [150, 250, 500] as [148, 237, 503], *Today's Water*
+in fluid ounces. Neither gate simulator sets a region: iOS 27.0's then measures in metric, iOS 18.6's in US units, and those
+eight took the device's measurement system by default — so they passed on 27.0 and nowhere else. The UI suite failed 7 of its
+first 17 there for the same reason: a fresh start follows the region.
+
+**The rule:** a test that checks a figure built by a `DataManager`, a snapshot or a wrist mirror pins the measurement system,
+whatever simulator the gate uses today. And a green run on one runtime says nothing about another runtime's defaults: before
+a UI run on a simulator new to a feature that reads the device, check what that simulator's device says.

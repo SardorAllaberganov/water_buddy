@@ -283,3 +283,7 @@ code and green after. What the spec did not settle, settled while building:
   logged *8 fl oz*, 237 ml, with the app in the background. Setting the simulator's region to the United States was
   refused by the permission check, so a US region stays the owner's to see; the Lock Screen's customization did not
   open on the simulator; the recap's renderer is handed the unit in code, not yet seen (#251).
+- **On iOS 18.6** (2026-12-15, later, on the owner's "go next"): its simulator, with no region set, measures in US
+  units, so eight unit tests that took the device's measurement system failed — figures in fluid ounces where they
+  expected millilitres. They now pin metric, and 1335 pass there and on 27.0. The UI suite waits on that simulator's
+  region (#252).

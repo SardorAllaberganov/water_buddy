@@ -17323,3 +17323,46 @@ file. `docs/STATE.md` and `docs/DESIGN.md` unchanged: no key and no token moved.
 (a US region's gallery and fresh start, the Lock Screen widget, VoiceOver, Siri, the Watch), *Rate WaterBuddy*, #156, #245
 and #247; on 1.5's live page, 1.6's Promotional Text from `65e8c5b`; the policy and support pages published; `main`
 fast-forwarded; App Store Connect's analytics since 30 November.
+
+## [2026-12-15] — 1.7 (12)'s phone tests on iOS 18.6: eight region-bound unit tests pinned to metric
+
+**What changed.** On the owner's "yes go", the 146th pass's 13 files were committed as `d947f7d` (the gallery fix, 6 files)
+and `d0f89e5` (the records, 7) and pushed: `origin/release/1.7` at `d0f89e5`. Then, on their "go next": the approved plan's
+build items were all done and the rest waits on the owner, so the next step was the one check missing before 1.6 and 1.7
+ship together — no runtime below 27 had run them, and the app's floor is iOS 17.
+
+- **The window.** Other sessions were testing beside this one. An order was first agreed with three of them; at 12:05 the
+  shared gate guide (`~/.claude/skills/app-dev/references/gate.md`, *Before*) gained the owner's rule — "You run as a
+  multi-thread in own session, in own simulator": sessions test in parallel on their own simulators and never wait for one
+  another — so the run started at 12:06, the queue was released, and the run's wait for a load under 14 was dropped.
+- **The run on *WaterBuddy Gate 18.6*:** a clean build-for-testing, 39 warning lines as on 27.0; the unit tests, 1335 in 146
+  suites, 8 failing with 12 issues, each a figure in US units — 330 ml poured as 325, the mirror's [150, 250, 500] as
+  [148, 237, 503], *Today's Water* in fluid ounces. Neither gate simulator sets a region; iOS 27.0's then measures in metric,
+  iOS 18.6's in US units, and eight tests took the device's measurement system by default. The UI suite's first group failed
+  7 of 17 before the run was stopped: a fresh start opens in fluid ounces there.
+- **The fix, tests only:** the eight pin `.metric` — `SiriPhraseTests`' manager fixture (three tests), two snapshots in
+  `ServingSeamTests`, `HomeViewTests`' snapshot, `TodaysWaterTests`' after-midnight snapshot, `WaterSnapshotTests`' middle
+  vessel and `WristSyncTests`' mirror — as `LiveWaterTests` already did. No product code moved: in US units those figures are
+  the design (spec E4, E7).
+
+**Rulings it rests on:** rule `85-testing` — inject the measurement system; the gate's simulators are metric — and the shared
+gate guide's parallel rule, as written there by Glazzy's session.
+
+**Another session's edits, left for the owner.** Glazzy's session reports that, at the owner's ask, it edited `CLAUDE.md`,
+`.claude/rules/85-testing.md`, `.claude/commands/fix_bug.md` and `.claude/commands/commit.md` in this tree — `xcrun simctl
+shutdown all` removed, sessions testing in parallel, `-parallel-testing-enabled NO` kept — and asked that they be committed
+with the next commit. They change this project's governing rules, so they stay unstaged until the owner says so here.
+
+**Verification, run in this pass:**
+- the unit tests on iOS 18.6 before the fix: 8 failing with 12 issues (above); after it, 1335 in 146 suites passed on
+  *WaterBuddy Gate 18.6*, and 1335 in 146 on *WaterBuddy Gate 27* (iOS 27.0);
+- the build after the fix: no warning in the six files;
+- not run: the UI suite on 18.6 (#252), or on 27.0 again — the change touches unit tests alone; the watch tests and both
+  widget builds — nothing they compile moved.
+
+**Files touched:** `WaterBuddyTests/SiriPhraseTests.swift`, `ServingSeamTests.swift`, `HomeViewTests.swift`,
+`TodaysWaterTests.swift`, `WaterSnapshotTests.swift` and `WristSyncTests.swift`; `docs/AI_CONTEXT.md`, the 1.7 spec,
+`tasks/lessons.md` and this file.
+
+**Left:** the owner's — the 18.6 simulator's region, or the UI suite pinning the unit (#252); the four files Glazzy's session
+edited; `/commit` of this pass; the upload of 1.7 (12) on their word, then the device checks; Phase 0.
