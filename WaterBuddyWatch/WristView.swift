@@ -3,7 +3,7 @@
 //  WaterBuddyWatch
 //
 //  The one screen (`docs/superpowers/specs/2026-08-31-waterbuddy-watchos-design.md` §8): the
-//  vessel, the millilitre line under it, a row of three pour buttons — Cup, Glass, Bottle, the Glass
+//  vessel, the volume line under it, a row of three pour buttons — Cup, Glass, Bottle, the Glass
 //  the screen's primary surface — and "Synced Nm ago", always present, never an alert. Deliberately
 //  no settings, goal editor, history or reminders here; each would author state the watch cannot
 //  own (v1 scope, owner-confirmed).
@@ -186,8 +186,8 @@ struct WristView: View {
                         vessel(face)
                         lineUnderTheVessel(face)
                         WristPourRow(
-                            servings: Self.pourRow(from: model.mirror),
-                            glassID: Self.primary(from: model.mirror).id,
+                            servings: Self.pourRow(from: model.mirror, unit: model.unit),
+                            glassID: Self.primary(from: model.mirror, unit: model.unit).id,
                             rowWidth: proxy.size.width - 2 * wristScreenInset
                         ) { model.pour(amount: $0) }
                         attributionLine
@@ -214,7 +214,7 @@ struct WristView: View {
     /// *1,240 of 2,000 ml*, out of the water and under the vessel (#44). Hidden: the vessel speaks
     /// the same figures (rule `65-accessibility`).
     private func lineUnderTheVessel(_ face: WristPlan.Face) -> some View {
-        Text(face.millilitreLine(in: strings, locale: locale))
+        Text(face.volumeLine(in: strings, locale: locale))
             .font(.footnote.weight(.semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
@@ -242,8 +242,12 @@ struct WristView: View {
     /// `mirror.servings` when a mirror has arrived; `DataManager.defaultServings` before the first
     /// sync — never an empty row, and never invented amounts the phone hasn't confirmed once one
     /// has arrived.
-    nonisolated static func resolveServings(from mirror: WristMirror?) -> [Int] {
-        mirror?.servings ?? DataManager.defaultServings
+    ///
+    /// Before the first sync, the standard amounts as they pour in `unit` — in fluid ounces 148, 237 and 503 ml, the whole
+    /// ounces drawn — so the row pours what it shows. A mirror's amounts are already the phone's, poured in its unit, and
+    /// pass through untouched (spec `2026-12-15-release-1-7-design.md` §3.5).
+    nonisolated static func resolveServings(from mirror: WristMirror?, unit: VolumeUnit) -> [Int] {
+        mirror?.servings ?? DataManager.defaultServings.map(unit.poured)
     }
 
     /// The theme the phone last sent, or Aurora — before a sync, from an older phone, and for a code this build does
@@ -275,8 +279,8 @@ struct WristView: View {
     /// shorter of the two is what keeps a malformed publish a *smaller row* rather than a crash —
     /// the same discard-rather-than-repair instinct rule `20-state` applies to
     /// `resolveServings(in:)`, one device further out.
-    nonisolated static func servings(from mirror: WristMirror?) -> [WristServing] {
-        zip(faces(from: mirror).enumerated(), resolveServings(from: mirror)).map { face, amount in
+    nonisolated static func servings(from mirror: WristMirror?, unit: VolumeUnit) -> [WristServing] {
+        zip(faces(from: mirror).enumerated(), resolveServings(from: mirror, unit: unit)).map { face, amount in
             WristServing(slot: face.offset, nameKey: face.element.nameKey, customName: face.element.name,
                          symbol: face.element.symbol, amount: amount)
         }
@@ -293,12 +297,13 @@ struct WristView: View {
     /// figure `AddWaterIntent.init()` seeds for a caller that has expressed no preference. A Glass
     /// that cannot be tapped is a worse failure than one that pours the default, because it is the
     /// screen's primary action.
-    nonisolated static func primary(from mirror: WristMirror?) -> WristServing {
-        let amounts = resolveServings(from: mirror)
+    nonisolated static func primary(from mirror: WristMirror?, unit: VolumeUnit) -> WristServing {
+        let amounts = resolveServings(from: mirror, unit: unit)
         let face = faces(from: mirror)[DataManager.usualSlot]
         return WristServing(
             slot: DataManager.usualSlot, nameKey: face.nameKey, customName: face.name, symbol: face.symbol,
-            amount: amounts.indices.contains(DataManager.usualSlot) ? amounts[DataManager.usualSlot] : DataManager.defaultServing
+            amount: amounts.indices.contains(DataManager.usualSlot)
+                ? amounts[DataManager.usualSlot] : unit.poured(DataManager.defaultServing)
         )
     }
 
@@ -308,8 +313,8 @@ struct WristView: View {
     /// Filters by **position**, not by comparing amounts: two vessels are allowed to hold the same
     /// figure (rule `20-state` forbids sorting or deduping the triple for exactly this reason), so
     /// dropping "the one equal to the primary" would silently empty a slot the user authored.
-    nonisolated static func secondary(from mirror: WristMirror?) -> [WristServing] {
-        servings(from: mirror)
+    nonisolated static func secondary(from mirror: WristMirror?, unit: VolumeUnit) -> [WristServing] {
+        servings(from: mirror, unit: unit)
             .enumerated()
             .filter { $0.offset != DataManager.usualSlot }
             .map(\.element)
@@ -323,9 +328,9 @@ struct WristView: View {
     /// the default, because on this screen the row is the only action there is. A slot whose amount
     /// the mirror does not carry is left out, as the menu always left it out. Each found by slot,
     /// never by name: two vessels may share one (D17).
-    nonisolated static func pourRow(from mirror: WristMirror?) -> [WristServing] {
-        let primary = primary(from: mirror)
-        let others = secondary(from: mirror)
+    nonisolated static func pourRow(from mirror: WristMirror?, unit: VolumeUnit) -> [WristServing] {
+        let primary = primary(from: mirror, unit: unit)
+        let others = secondary(from: mirror, unit: unit)
         return vesselSlots.indices.compactMap { slot in
             slot == primary.slot ? primary : others.first { $0.slot == slot }
         }
@@ -333,14 +338,15 @@ struct WristView: View {
 
     /// A pour button's VoiceOver label — the phone's own quick-add sentence (`HomeView`), so a
     /// serving is spoken alike on both devices, in the form its count takes.
-    nonisolated static func pourLabel(for serving: WristServing, strings: Bundle, locale: Locale) -> String {
-        strings.localized("%1$@, add %2$d millilitres", serving.name(in: strings), serving.amount, locale: locale)
+    nonisolated static func pourLabel(for serving: WristServing, unit: VolumeUnit, strings: Bundle, locale: Locale) -> String {
+        strings.localized(unit.key("%1$@, add %2$d millilitres"), serving.name(in: strings), unit.shown(serving.amount),
+                          locale: locale)
     }
 
     /// The amount a button carries — inside the Glass's capsule, under a disc — grouped as `locale`
     /// groups it.
-    nonisolated static func amountLabel(_ amount: Int, strings: Bundle, locale: Locale) -> String {
-        strings.localized("%1$d ml", amount, locale: locale)
+    nonisolated static func amountLabel(_ amount: Int, unit: VolumeUnit, strings: Bundle, locale: Locale) -> String {
+        strings.localized(unit.key("%1$d ml"), unit.shown(amount), locale: locale)
     }
 
     /// The one always-on-screen line that says how much to trust the number above it.
@@ -421,6 +427,7 @@ private struct WristPourRow: View {
     let pour: (Int) -> Void
 
     @Environment(\.strings) private var strings
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var scaledDisc: CGFloat = wristDiscDiameter
@@ -456,7 +463,7 @@ private struct WristPourRow: View {
             Button { pour(serving.amount) } label: { face(of: serving, isGlass: isGlass, carriesAmount: inside) }
                 .buttonStyle(.plain)
                 // The phone's own quick-add sentence, so a serving is spoken alike on both devices.
-                .accessibilityLabel(WristView.pourLabel(for: serving, strings: strings, locale: locale))
+                .accessibilityLabel(WristView.pourLabel(for: serving, unit: unit, strings: strings, locale: locale))
             if !inside {
                 amount(serving)
                     // The button's label already speaks the amount (rule `65-accessibility`).
@@ -472,7 +479,7 @@ private struct WristPourRow: View {
     /// size,** and a row it does not fit scrolls sideways instead, so no amount is ever cut short.
     @ViewBuilder
     private func amount(_ serving: WristServing) -> some View {
-        let text = Text(WristView.amountLabel(serving.amount, strings: strings, locale: locale))
+        let text = Text(WristView.amountLabel(serving.amount, unit: unit, strings: strings, locale: locale))
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
@@ -493,7 +500,7 @@ private struct WristPourRow: View {
         if carriesAmount {
             HStack(spacing: wristAmountSpacing) {
                 Image(systemName: serving.symbol)
-                Text(WristView.amountLabel(serving.amount, strings: strings, locale: locale)).fixedSize()
+                Text(WristView.amountLabel(serving.amount, unit: unit, strings: strings, locale: locale)).fixedSize()
             }
             .font(.footnote.weight(.heavy))
             .fontDesign(.rounded)

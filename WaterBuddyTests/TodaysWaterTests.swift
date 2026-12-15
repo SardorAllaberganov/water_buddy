@@ -270,3 +270,22 @@ struct TodaysWaterIntentTests {
         #expect(WaterBuddyShortcuts.appShortcuts.count == 2)
     }
 }
+
+/// Siri's answer in fluid ounces (spec `2026-12-15-release-1-7-design.md` §3.5): in the snapshot's unit, the total beside
+/// the goal never reading the goal's figure early — 1,997 ml alone shows 68 — and what is left the goal's figure less it.
+/// Worked by hand: 2,000 ml is 68 fl oz, 2,100 ml 71.
+struct TodaysWaterInOuncesTests {
+
+    private func inOunces(_ water: Int) -> WaterSnapshot {
+        WaterSnapshot(currentWater: water, dailyGoal: 2_000, unit: .fluidOunces)
+    }
+
+    @Test func siriAnswersInTheSnapshotsUnit() {
+        #expect(said(TodaysWaterIntent.answer(for: inOunces(0)), in: "en")
+                == "Nothing logged yet today — 68 fluid ounces to go.")
+        #expect(said(TodaysWaterIntent.answer(for: inOunces(1_997)), in: "en")
+                == "67 fluid ounces so far today — 1 fluid ounce to go.")
+        #expect(said(TodaysWaterIntent.answer(for: inOunces(2_100)), in: "en")
+                == "71 fluid ounces so far today — you've reached your goal.")
+    }
+}

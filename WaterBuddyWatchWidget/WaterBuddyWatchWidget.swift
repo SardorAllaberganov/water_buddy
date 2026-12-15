@@ -68,7 +68,9 @@ struct WristWidgetProvider: TimelineProvider {
         // The face has to agree with the app beside it: same store, same fallback, same arithmetic.
         WristWidgetEntry(
             date: date,
-            face: WristPlan.face(mirror: mirror, outbox: outbox, now: date, calendar: calendar),
+            // The watch's own region decides the unit before the first mirror, read here at the composition root.
+            face: WristPlan.face(mirror: mirror, outbox: outbox, now: date, calendar: calendar,
+                                 measurementSystem: Locale.current.measurementSystem),
             language: AppLanguage(code: mirror?.languageCode)
         )
     }

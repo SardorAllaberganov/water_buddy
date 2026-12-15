@@ -26,7 +26,8 @@ struct ScreenMetricsTests {
     /// every language the app speaks — so the row scrolls only at the larger sizes (`DrinkPicker`). Measured
     /// in the font the capsules draw, from each language's own names, every capsule at its bold width, which
     /// it keeps whether chosen or not. The walk found the first row 337 pt wide in English against Home's 327
-    /// (2026-11-27).
+    /// (2026-11-27). Home's five are `Drink.home`: a sixth, *Other*, would need 360–404 pt, so it is the sheet's alone
+    /// (spec `2026-12-15-release-1-7-design.md` §2).
     @Test func theFiveDrinksFitHomeOnTheNarrowestPhoneInEveryLanguage() {
         let row = 375 - HomeView.columnPadding.leading - HomeView.columnPadding.trailing
         func font(_ weight: UIFont.Weight) -> UIFont {
@@ -39,10 +40,10 @@ struct ScreenMetricsTests {
             return max(text + 2 * DrinkPicker.capsuleInset, DrinkPicker.capsuleMinimumWidth)
         }
         for language in AppLanguage.selectable {
-            let names = Drink.allCases.map { language.bundle.localizedString(forKey: $0.nameKey, value: nil, table: nil) }
+            let names = Drink.home.map { language.bundle.localizedString(forKey: $0.nameKey, value: nil, table: nil) }
             // English's names are its keys; any other language that returns them never resolved its bundle.
             if language != .english {
-                #expect(names != Drink.allCases.map(\.nameKey), "\(language.rawValue)'s names did not resolve")
+                #expect(names != Drink.home.map(\.nameKey), "\(language.rawValue)'s names did not resolve")
             }
             let width = names.map(capsule).reduce(0, +) + DrinkPicker.spacing * CGFloat(names.count - 1)
             #expect(width <= row, "\(language.rawValue)'s row is \(width) pt against \(row)")

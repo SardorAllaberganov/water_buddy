@@ -473,6 +473,28 @@ struct FreshStartTests {
         #expect(unknown.theme == .aurora)
     }
 
+    /// The unit's argument (spec `2026-12-15-release-1-7-design.md` §3.7): the unit set through its setter in the fresh
+    /// start's own suite, nowhere without it, nothing for a code this build does not know, and gone at the next launch.
+    @Test func theUnitArgumentActsOnlyBesideTheFreshStart() throws {
+        defer { UserDefaults(suiteName: WaterBuddyApp.freshStartSuite)?.removePersistentDomain(forName: WaterBuddyApp.freshStartSuite) }
+        let stored = { UserDefaults(suiteName: WaterBuddyApp.freshStartSuite)?.string(forKey: DataManager.Key.volumeUnit) }
+        #expect(WaterBuddyApp.freshStartManager(arguments: ["WaterBuddy", WaterBuddyApp.unitArgument, "floz"]) == nil)
+
+        let ounces = try #require(WaterBuddyApp.freshStartManager(
+            arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES", WaterBuddyApp.unitArgument, "floz"]))
+        #expect(ounces.volumeUnit == .fluidOunces)
+        #expect(stored() == "floz", "the unit was not set through its setter")
+
+        let millilitres = try #require(WaterBuddyApp.freshStartManager(
+            arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES", WaterBuddyApp.unitArgument, "ml"]))
+        #expect(millilitres.volumeUnit == .millilitres)
+        #expect(stored() == "ml")
+
+        _ = try #require(WaterBuddyApp.freshStartManager(
+            arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES", WaterBuddyApp.unitArgument, "cups"]))
+        #expect(stored() == nil, "an unknown code chose a unit, or the last launch's outlived it")
+    }
+
     @Test func theHeldPremiumNeedsTheFreshStart() {
         #expect(WaterBuddyApp.premiumSource(arguments: ["WaterBuddy", WaterBuddyApp.premiumHeldArgument, "YES"]) == nil)
         #expect(WaterBuddyApp.premiumSource(arguments: ["WaterBuddy", WaterBuddyApp.freshStartArgument, "YES"]) == nil)

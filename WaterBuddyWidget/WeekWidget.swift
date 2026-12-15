@@ -68,6 +68,7 @@ struct WeekView: View {
         .environment(\.colorScheme, .dark)
         .environment(\.strings, entry.snapshot.language.bundle)
         .environment(\.locale, entry.snapshot.language.locale)
+        .environment(\.volumeUnit, entry.snapshot.unit)
         // The stored theme, read from the same snapshot: the aurora and the met bars wear it (set C).
         .environment(\.theme, entry.snapshot.theme)
     }
@@ -95,6 +96,7 @@ private struct WeekCard: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     /// The title's size at default Dynamic Type — a real magnitude, never a unitless `1`
@@ -139,9 +141,9 @@ private struct WeekCard: View {
             return strings.localizedString(forKey: "Open WaterBuddy to see your week.", value: nil, table: nil)
         }
         return strings.localized(
-            "Average %1$d millilitres. Best %2$d millilitres. Goal met on %3$d of %4$d days.",
-            DaySummary.average(of: week),
-            DaySummary.best(of: week),
+            unit.key("Average %1$d millilitres. Best %2$d millilitres. Goal met on %3$d of %4$d days."),
+            unit.shown(DaySummary.average(of: week)),
+            unit.shown(DaySummary.best(of: week)),
             DaySummary.daysMet(in: week, goal: goal),
             week.count,
             locale: locale

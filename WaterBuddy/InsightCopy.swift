@@ -38,34 +38,38 @@ nonisolated enum InsightCopy {
     }
 
     /// `content` as sentences, the suggestion's amount and name taken from `library` — Home's three, in slot order.
-    static func page(for content: WeekInsights.Content, library: VesselLibrary, in strings: Bundle, locale: Locale) -> Page {
+    static func page(for content: WeekInsights.Content, library: VesselLibrary, unit: VolumeUnit,
+                     in strings: Bundle, locale: Locale) -> Page {
         let slot = content.suggestion?.vessel(in: library.amounts)
         let detail: String?
         if let suggestion = content.suggestion, let slot {
-            detail = Self.suggestion(suggestion, amount: library.home[slot].amount, in: strings, locale: locale)
+            detail = Self.suggestion(suggestion, amount: library.home[slot].amount, unit: unit, in: strings, locale: locale)
         } else {
-            detail = content.detail.map { sentence(for: $0, in: strings, locale: locale) }
+            detail = content.detail.map { sentence(for: $0, unit: unit, in: strings, locale: locale) }
         }
         return Page(
-            oneThing: sentence(for: content.oneThing, in: strings, locale: locale),
+            oneThing: sentence(for: content.oneThing, unit: unit, in: strings, locale: locale),
             detail: detail,
-            working: content.working.map { sentence(for: $0, in: strings, locale: locale) },
-            worthKnowing: content.worthKnowing.map { sentence(for: $0, in: strings, locale: locale) },
+            working: content.working.map { sentence(for: $0, unit: unit, in: strings, locale: locale) },
+            worthKnowing: content.worthKnowing.map { sentence(for: $0, unit: unit, in: strings, locale: locale) },
             vessel: slot.flatMap { library.home.indices.contains($0) ? library.home[$0].name(in: strings) : nil }
         )
     }
 
     /// One finding as a sentence.
-    static func sentence(for finding: WeekInsights.Finding, in strings: Bundle, locale: Locale) -> String {
+    /// In `unit` (spec `2026-12-15-release-1-7-design.md` §3.5): a difference is a gap, never drawn as nothing, and an
+    /// average beside its goal never reads the goal's figure early. ``InsightWriter/accepts(_:for:)`` already counts
+    /// *oz* and *ounces* among the stated words, so a note keeps the facts' unit.
+    static func sentence(for finding: WeekInsights.Finding, unit: VolumeUnit, in strings: Bundle, locale: Locale) -> String {
         switch finding {
         case .weekendsLower(let millilitres):
-            strings.figure("Weekends ran %1$@ ml a day below weekdays.", millilitres, locale: locale)
+            strings.figure(unit.key("Weekends ran %1$@ ml a day below weekdays."), unit.gap(millilitres), locale: locale)
         case .weekdaysLower(let millilitres):
-            strings.figure("Weekdays ran %1$@ ml a day below weekends.", millilitres, locale: locale)
+            strings.figure(unit.key("Weekdays ran %1$@ ml a day below weekends."), unit.gap(millilitres), locale: locale)
         case .lessThanBefore(let millilitres):
-            strings.figure("%1$@ ml a day less than the week before.", millilitres, locale: locale)
+            strings.figure(unit.key("%1$@ ml a day less than the week before."), unit.gap(millilitres), locale: locale)
         case .shortOfGoal(let millilitres):
-            strings.figure("An average day was %1$@ ml short of your goal.", millilitres, locale: locale)
+            strings.figure(unit.key("An average day was %1$@ ml short of your goal."), unit.gap(millilitres), locale: locale)
         case .everyDayMet:
             strings.localizedString(forKey: "Every day on goal.", value: nil, table: nil)
         case .everyWeekdayMet:
@@ -75,7 +79,7 @@ nonisolated enum InsightCopy {
         case .moreDaysMet(let days, let before):
             strings.localized("Goal met on %1$d days, up from %2$d.", days, before, locale: locale)
         case .moreThanBefore(let millilitres):
-            strings.figure("%1$@ ml a day more than the week before.", millilitres, locale: locale)
+            strings.figure(unit.key("%1$@ ml a day more than the week before."), unit.gap(millilitres), locale: locale)
         case .earlierStart(let minutes):
             strings.localized("Your first drink came %1$d minutes earlier than the week before.", minutes, locale: locale)
         case .daysMet(let days, let of):
@@ -92,13 +96,16 @@ nonisolated enum InsightCopy {
                 locale: locale
             )
         case .average(let millilitres, let goal):
-            strings.figure("An average day: %1$@ ml, against a goal of %2$@ ml.", millilitres, goal, locale: locale)
+            strings.figure(unit.key("An average day: %1$@ ml, against a goal of %2$@ ml."),
+                           unit.total(millilitres, against: goal), unit.shown(goal), locale: locale)
         }
     }
 
     /// A shortfall's suggestion: `amount` more, when the week fell short. It promises only that it would
     /// *help close the gap*, which is true of any amount (spec §3.3).
-    static func suggestion(_ suggestion: WeekInsights.Suggestion, amount: Int, in strings: Bundle, locale: Locale) -> String {
+    /// `amount` is the suggested vessel's stored millilitres, drawn as it pours in `unit` — the figure Home's button shows.
+    static func suggestion(_ suggestion: WeekInsights.Suggestion, amount: Int, unit: VolumeUnit,
+                           in strings: Bundle, locale: Locale) -> String {
         let key = switch suggestion.when {
         case .weekendDays: "Another %1$@ ml on each weekend day would help close the gap."
         case .weekdays: "Another %1$@ ml on each weekday would help close the gap."
@@ -106,6 +113,6 @@ nonisolated enum InsightCopy {
         case .each(.afternoon): "Another %1$@ ml each afternoon would help close the gap."
         case .each(.evening): "Another %1$@ ml each evening would help close the gap."
         }
-        return strings.figure(key, amount, locale: locale)
+        return strings.figure(unit.key(key), unit.shown(unit.poured(amount)), locale: locale)
     }
 }

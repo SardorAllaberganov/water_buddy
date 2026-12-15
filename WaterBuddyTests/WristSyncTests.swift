@@ -566,7 +566,7 @@ struct WristPlanTests {
     func aFaceBeforeAnySyncDrawsAgainstTheDefaultGoal() {
         let now = Date(timeIntervalSince1970: 1_767_279_600) // 2026-01-01 15:00 UTC
         let pour = WristPour(id: UUID(), amount: 500, at: now)
-        let face = WristPlan.face(mirror: nil, outbox: [pour], now: now, calendar: Self.utc)
+        let face = WristPlan.face(mirror: nil, outbox: [pour], now: now, calendar: Self.utc, measurementSystem: .metric)
         #expect(face == WristPlan.Face(total: 500, goal: DataManager.defaultDailyGoal))
         #expect(face.percentage == 25)
         #expect(face.progress == 0.25)
@@ -580,7 +580,7 @@ struct WristPlanTests {
         )
         let now = Date(timeIntervalSince1970: 1_767_279_600)
         let pour = WristPour(id: UUID(), amount: 250, at: now)
-        let face = WristPlan.face(mirror: mirror, outbox: [pour], now: now, calendar: Self.utc)
+        let face = WristPlan.face(mirror: mirror, outbox: [pour], now: now, calendar: Self.utc, measurementSystem: .metric)
         #expect(face == WristPlan.Face(total: 2_050, goal: 2_000))
         // 102, not 103: 2,050 / 2,000 × 100 is 102.49999999999999 in `Double`, and the phone's own
         // percentage rounds it the same way — the face keeps the complication's formula unchanged.
@@ -596,8 +596,8 @@ struct WristPlanTests {
         let end = Date(timeIntervalSince1970: 1_767_312_000)
         let mirror = Self.mirror(phoneDayStart: Date(timeIntervalSince1970: 1_767_225_600), phoneDayEnd: end)
         let newDaysPour = WristPour(id: UUID(), amount: 250, at: end)
-        #expect(WristPlan.face(mirror: mirror, outbox: [], now: end.addingTimeInterval(-1), calendar: Self.utc).total == 1_800)
-        #expect(WristPlan.face(mirror: mirror, outbox: [newDaysPour], now: end, calendar: Self.utc)
+        #expect(WristPlan.face(mirror: mirror, outbox: [], now: end.addingTimeInterval(-1), calendar: Self.utc, measurementSystem: .metric).total == 1_800)
+        #expect(WristPlan.face(mirror: mirror, outbox: [newDaysPour], now: end, calendar: Self.utc, measurementSystem: .metric)
                 == WristPlan.Face(total: 250, goal: 2_000))
     }
 
@@ -681,7 +681,7 @@ struct WristPlanTests {
         let face = WristPlan.Face(total: 1_240, goal: 2_000)
         let locale = Locale(identifier: "en")
         #expect(face.spokenFigures(in: english, locale: locale) == "62 percent. 1,240 of 2,000 millilitres.")
-        #expect(face.millilitreLine(in: english, locale: locale) == "1,240 of 2,000 ml")
+        #expect(face.volumeLine(in: english, locale: locale) == "1,240 of 2,000 ml")
     }
 }
 

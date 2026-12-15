@@ -93,14 +93,14 @@ struct UsualServingTests {
 
     @Test func nothingStoredLogsTheDefaultGlass() {
         withTempDefaults { defaults in
-            #expect(DataManager.usualServing(in: defaults) == DataManager.defaultServing)
+            #expect(DataManager.usualServing(in: defaults, unit: .millilitres) == DataManager.defaultServing)
         }
     }
 
     @Test func anEditedGlassIsWhatSiriLogs() {
         withTempDefaults { defaults in
             defaults.set([200, 330, 750], forKey: DataManager.Key.servings)
-            #expect(DataManager.usualServing(in: defaults) == 330)
+            #expect(DataManager.usualServing(in: defaults, unit: .millilitres) == 330)
         }
     }
 
@@ -111,7 +111,7 @@ struct UsualServingTests {
         for stored in malformed {
             withTempDefaults { defaults in
                 defaults.set(stored, forKey: DataManager.Key.servings)
-                #expect(DataManager.usualServing(in: defaults) == DataManager.defaultServing,
+                #expect(DataManager.usualServing(in: defaults, unit: .millilitres) == DataManager.defaultServing,
                         "stored \(String(describing: stored))")
             }
         }
@@ -125,7 +125,7 @@ struct UsualServingTests {
             withTempDefaults { defaults in
                 if let triple { defaults.set(triple, forKey: DataManager.Key.servings) }
                 let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 10, 7))
-                #expect(snapshot.serving == DataManager.usualServing(in: defaults),
+                #expect(snapshot.serving == DataManager.usualServing(in: defaults, unit: snapshot.unit),
                         "stored \(String(describing: triple))")
             }
         }

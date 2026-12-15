@@ -170,11 +170,13 @@ final class InsightWriter {
         """
 
     /// Words that state a quantity, a unit or a day — a figure with no digit in it. English only, the one
-    /// language the model is handed.
+    /// language the model is handed. Both units' words are here, so a note keeps its facts' unit either way: until the
+    /// 1.7 review only the ounce's were, and a note giving a fact in fluid ounces back in millilitres passed.
     nonisolated static let statedWords: Set<String> = [
         "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
         "dozen", "hundred", "thousand", "half", "once", "twice", "double", "triple",
         "litre", "litres", "liter", "liters", "ounce", "ounces", "oz", "percent",
+        "ml", "millilitre", "millilitres", "milliliter", "milliliters",
         "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
     ]
 

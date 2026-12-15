@@ -798,6 +798,9 @@ private struct LanguageCard: View {
     /// on the card that stays, because the sheet closes in the same moment.
     @State private var switches = 0
 
+    /// Bumped when *Units* changes the unit shown: the selection tick, from the user's own tap.
+    @State private var unitPicks = 0
+
     private var note: String {
         strings.localizedString(
             forKey: "The app switches straight away. The widget follows on its next refresh.", value: nil, table: nil
@@ -811,7 +814,24 @@ private struct LanguageCard: View {
             : AnyLayout(HStackLayout(spacing: 12))
     }
 
+    /// The card: *Language*, which opens its sheet, and under it *Units*, set in place (spec
+    /// `2026-12-15-release-1-7-design.md` §3.1, E10). Two controls, so the pane is not the pressable surface; each
+    /// control is its own (rule `60-design-system`).
     var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            languageButton
+            unitsSwitch
+        }
+        .settingsCard()
+        // A choice among peers, so the selection tick, as the tabs and the days give (``Haptics/select``).
+        .sensoryFeedback(Haptics.select, trigger: switches)
+        .sensoryFeedback(Haptics.select, trigger: unitPicks)
+        .sheet(item: $choosing) { opened in
+            LanguageSheet(opened: opened, chose: { switches += 1 })
+        }
+    }
+
+    private var languageButton: some View {
         Button {
             opens += 1
             choosing = manager.language
@@ -845,17 +865,52 @@ private struct LanguageCard: View {
                 Text(note)
                     .cardNote()
             }
-            .settingsCard(interactive: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         // One element: the title, the language it is in, and the note as its hint (rule `65-accessibility`).
         .accessibilityLabel(Text("Language", bundle: strings))
         .accessibilityValue(manager.language.name(in: strings))
         .accessibilityHint(Text(note))
-        // A choice among peers, so the selection tick, as the tabs and the days give (``Haptics/select``).
-        .sensoryFeedback(Haptics.select, trigger: switches)
-        .sheet(item: $choosing) { opened in
-            LanguageSheet(opened: opened, chose: { switches += 1 })
+    }
+
+    /// *Units*: millilitres or fluid ounces, drawn as the welcome's kilograms-and-pounds switch is. A tap is one call,
+    /// `manager.volumeUnit = …`, which writes either choice, so a choice outlives a change of region. Free for everyone.
+    /// Each segment is one button, its label the word it draws, `.isSelected` on the unit shown (rule `65-accessibility`).
+    private var unitsSwitch: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Units", bundle: strings)
+                .cardTitle()
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 2) {
+                ForEach(VolumeUnit.allCases, id: \.self) { choice in
+                    let isSelected = choice == manager.volumeUnit
+                    Button {
+                        manager.volumeUnit = choice
+                        if !isSelected { unitPicks += 1 }
+                    } label: {
+                        Text(LocalizedStringKey(choice.nameKey), bundle: strings)
+                            .font(.subheadline.weight(isSelected ? .bold : .semibold))
+                            // The goal card's measured 0.88 for its footnotes, on this card's glass
+                            // (`docs/DESIGN.md`, *Settings, measured*): this label is larger, so it holds more.
+                            .foregroundStyle(.white.opacity(isSelected ? 1 : 0.88))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background {
+                                Capsule()
+                                    .fill(.white.opacity(isSelected ? LiquidGlass.Selection.fillOpacity : 0))
+                                    .strokeBorder(.white.opacity(isSelected ? LiquidGlass.Selection.rimOpacity : 0), lineWidth: 1)
+                                    .scaleEffect(isSelected ? 1 : 0.9)
+                                    .animation(Motion.land, value: isSelected)
+                            }
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+                }
+            }
         }
     }
 }
@@ -1363,6 +1418,7 @@ private struct GoalCard: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     @Environment(DataManager.self) private var manager
     @Environment(\.aurora) private var aurora
@@ -1421,18 +1477,18 @@ private struct GoalCard: View {
             Spacer(minLength: 12)
 
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(goal, format: .number)
+                Text(unit.shown(goal), format: .number)
                     // Bounded so the largest accessibility sizes cannot push the figure through
                     // the edges of the card containing it (rule `65-accessibility`).
                     .font(.system(size: min(readoutSize, 48), weight: .bold, design: .rounded))
                     .tracking(-0.8)
                     .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(goal)))
+                    .contentTransition(.numericText(value: Double(unit.shown(goal))))
 
                 // Sized as a ratio of the figure it annotates, never with its own text style: a
                 // fixed style and a scaled figure cross over at the accessibility sizes and the
                 // unit ends up larger than the number.
-                Text("ml", bundle: strings)
+                Text(LocalizedStringKey(unit.key("ml")), bundle: strings)
                     .font(.system(size: min(readoutSize, 48) * Self.unitRatio, weight: .semibold, design: .rounded))
                     // The canvas's 0.9: 7.76 / 10.38 / 7.82:1 on iOS 27.0 / 26.5 / 18.6
                     // (`docs/DESIGN.md`, *Settings, measured*).
@@ -1459,8 +1515,8 @@ private struct GoalCard: View {
         VStack(spacing: 8) {
             Slider(
                 value: sliderValue,
-                in: Double(WelcomeView.goalRange.lowerBound)...Double(WelcomeView.goalRange.upperBound),
-                step: Double(WelcomeView.goalStep),
+                in: Double(WelcomeView.goalMenu(in: unit).range.lowerBound)...Double(WelcomeView.goalMenu(in: unit).range.upperBound),
+                step: Double(WelcomeView.goalMenu(in: unit).step),
                 onEditingChanged: { editing in
                     isDragging = editing
                     if !editing { commitIfChanged() }
@@ -1470,12 +1526,12 @@ private struct GoalCard: View {
             // A `Slider`'s stock VoiceOver value is a percentage of its range, which here would
             // announce "50%" for 2,500 ml — a number that appears nowhere in the product.
             .accessibilityLabel(Text("Daily water goal", bundle: strings))
-            .accessibilityValue(strings.localized("%1$d millilitres", goal, locale: locale))
+            .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(goal), locale: locale))
 
             HStack {
-                Text(WelcomeView.goalRange.lowerBound, format: .number)
+                Text(WelcomeView.goalMenu(in: unit).range.lowerBound, format: .number)
                 Spacer()
-                Text(WelcomeView.goalRange.upperBound, format: .number)
+                Text(WelcomeView.goalMenu(in: unit).range.upperBound, format: .number)
             }
             .font(.footnote.weight(.semibold))
             .monospacedDigit()
@@ -1522,13 +1578,15 @@ private struct GoalCard: View {
     ///
     /// Only the slider writes through here, so this is where a step is counted — under a finger
     /// only: a VoiceOver adjustment commits at once and takes `confirm`'s haptic for itself.
+    /// In the unit's figures: in fluid ounces over the ounce menu, keeping the figure set only when it moved — a goal
+    /// kept in millilitres reads its shown ounces and is never rewritten by being shown (rule `50-views`).
     private var sliderValue: Binding<Double> {
         Binding(
-            get: { Double(goal) },
+            get: { Double(unit.shown(goal)) },
             set: { value in
                 let stepped = Int(value.rounded())
-                guard stepped != goal else { return }
-                goal = stepped
+                guard stepped != unit.shown(goal) else { return }
+                goal = unit.kept(stepped)
                 if isDragging { steps += 1 }
             }
         )

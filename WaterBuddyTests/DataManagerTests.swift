@@ -136,6 +136,7 @@ struct DataManagerTests {
             manager.servings = [200, 300, 600]        // servings
             _ = manager.addVessel(glyph: .flask, name: "Office", amount: 400)   // vessels
             manager.theme = .lagoon                   // theme
+            manager.volumeUnit = .fluidOunces         // volumeUnit
             manager.language = .russian                    // language
             manager.remindersEnabled = true           // remindersEnabled
             manager.healthEnabled = true              // healthEnabled
@@ -179,6 +180,7 @@ struct DataManagerTests {
             )
             #expect(live.contains(DataManager.Key.vessels), "the library wrote nothing, so the roster's check never saw its key")
             #expect(live.contains(DataManager.Key.theme), "the theme wrote nothing, so the roster's check never saw its key")
+            #expect(live.contains(DataManager.Key.volumeUnit), "the unit wrote nothing, so the roster's check never saw its key")
         }
     }
 

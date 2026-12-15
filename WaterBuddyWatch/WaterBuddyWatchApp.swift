@@ -73,6 +73,8 @@ private struct WristRoot: View {
         WristView()
             .environment(\.strings, model.language.bundle)
             .environment(\.locale, model.language.locale)
+            // The phone's unit, carried on the mirror, or the watch's own region before the first (spec 1.7 §3.5).
+            .environment(\.volumeUnit, model.unit)
             // The phone's theme, carried on the mirror: the watch's sky and glass wear it (set C, D18).
             .environment(\.theme, model.theme)
     }

@@ -37,7 +37,7 @@ private final class Bench {
         defaults = try #require(UserDefaults(suiteName: name))
         container = try ModelContainer(for: WaterLog.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         manager = DataManager(
-            defaults: defaults, modelContainer: container, calendar: utcDay, now: today,
+            defaults: defaults, modelContainer: container, calendar: utcDay, now: today, measurementSystem: { .metric },
             reloadWidgets: {}, rescheduleReminders: { _ in }, publishWrist: { _ in }
         )
     }
@@ -143,6 +143,33 @@ struct LiveWaterTests {
         #expect(started.serving == bench.manager.servings[DataManager.usualSlot])
         #expect(activities.staleDates.last == DataManager.nextDayBoundary(after: today(), calendar: utcDay),
                 "it goes stale at the day's end")
+    }
+
+    /// In fluid ounces it carries the unit and the Glass as poured in it — the amount its button logs and speaks — and a
+    /// change of unit moves it once (spec `2026-12-15-release-1-7-design.md` §3.5; the 1.7 review found the app's content
+    /// built without the unit, so the activity drew millilitres).
+    @Test func itCarriesTheUnitAndTheGlassAsPouredAndFollowsAChangeOfUnit() async throws {
+        let bench = try Bench()
+        defer { bench.tearDown() }
+        let activities = FakeActivities()
+        bench.manager.volumeUnit = .fluidOunces
+        let live = makeLive(on: bench, activities)
+
+        live.enable()
+        await live.settled()
+
+        let started = try #require(activities.starts.first)
+        #expect(started.unitCode == "floz")
+        #expect(started.serving == 237, "the Glass's 250 ml shows 8 fl oz and pours 8 fl oz, kept: 237 ml")
+        #expect(started.serving == DataManager.usualServing(in: bench.defaults, unit: .fluidOunces), "what its button logs")
+
+        bench.manager.volumeUnit = .millilitres
+        await live.settled()
+
+        #expect(activities.updates.count == 1)
+        let last = try #require(activities.updates.last)
+        #expect(last.unitCode == "ml")
+        #expect(last.serving == 250)
     }
 
     @Test func iOSSayingNoLeavesTheSwitchOffAndStartsNothing() async throws {

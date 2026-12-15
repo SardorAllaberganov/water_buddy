@@ -105,9 +105,29 @@ struct WelcomeView: View {
     /// coarse enough that a drag lands on a round number the user can hold in their head.
     nonisolated static let goalStep = 100
 
+    /// The goal's menu in fluid ounces: the steps of 4 fl oz — half a cup — whose millilitres, kept, lie inside
+    /// ``goalRange``: 36 (1,065 ml) to 132 (3,904 ml), so 64, the standard 68, 80, 96 and 128, a gallon, all lie on it
+    /// (spec `2026-12-15-release-1-7-design.md` §3.4, E11). Settings' goal card offers it too.
+    nonisolated static let goalRangeOunces = 36...132
+    nonisolated static let goalStepOunces = 4
+
+    /// Whether `goal` reads as the calculator's `suggestion`: compared as drawn, in `unit`, never by the millilitres kept.
+    /// In fluid ounces the standard 2,000 ml and a suggestion of 68 fl oz, kept as 2,012 ml, are one goal to the eye,
+    /// and *Use 68 fl oz* beside a goal of 68 fl oz would offer nothing (the 1.7 review). `nonisolated`, for its suite
+    /// (rule `43-concurrency`).
+    nonisolated static func showsAsTheSuggestion(goal: Int, suggestion: Int, in unit: VolumeUnit) -> Bool {
+        unit.shown(goal) == unit.shown(suggestion)
+    }
+
+    /// The goal's menu in `unit`, in that unit's figures.
+    nonisolated static func goalMenu(in unit: VolumeUnit) -> (range: ClosedRange<Int>, step: Int) {
+        unit == .fluidOunces ? (goalRangeOunces, goalStepOunces) : (goalRange, goalStep)
+    }
+
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var volume
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.aurora) private var aurora
 
@@ -483,16 +503,16 @@ struct WelcomeView: View {
         let size = min(figureSize, WelcomeStyle.figureCeiling)
 
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(goal, format: .number)
+            Text(volume.shown(goal), format: .number)
                 .font(.system(size: size, weight: .bold, design: .rounded))
                 .tracking(WelcomeStyle.figureTracking)
                 .monospacedDigit()
-                .contentTransition(.numericText(value: Double(goal)))
+                .contentTransition(.numericText(value: Double(volume.shown(goal))))
 
             // Sized as a ratio of the figure it annotates, never with its own text style: a fixed
             // style and a scaled figure cross over at the accessibility sizes (rule
             // `65-accessibility`).
-            Text("ml", bundle: strings)
+            Text(LocalizedStringKey(volume.key("ml")), bundle: strings)
                 .font(.system(size: size * WelcomeStyle.unitRatio, weight: .bold, design: .rounded))
                 .foregroundStyle(.white.opacity(WelcomeStyle.unitOpacity))
         }
@@ -512,8 +532,8 @@ struct WelcomeView: View {
         VStack(spacing: 8) {
             Slider(
                 value: goalValue,
-                in: Double(Self.goalRange.lowerBound)...Double(Self.goalRange.upperBound),
-                step: Double(Self.goalStep),
+                in: Double(Self.goalMenu(in: volume).range.lowerBound)...Double(Self.goalMenu(in: volume).range.upperBound),
+                step: Double(Self.goalMenu(in: volume).step),
                 onEditingChanged: { isDraggingGoal = $0 }
             )
             .tint(aurora.accent)
@@ -526,9 +546,9 @@ struct WelcomeView: View {
             .accessibilityValue(spokenMillilitres(goal))
 
             HStack {
-                Text(Self.goalRange.lowerBound, format: .number)
+                Text(Self.goalMenu(in: volume).range.lowerBound, format: .number)
                 Spacer()
-                Text(Self.goalRange.upperBound, format: .number)
+                Text(Self.goalMenu(in: volume).range.upperBound, format: .number)
             }
             .font(.footnote.weight(.semibold))
             .monospacedDigit()
@@ -541,13 +561,15 @@ struct WelcomeView: View {
     /// Bridges the `Int` this view holds to the `Double` a `Slider` requires. `rounded()`, never
     /// truncation, so floating-point dust cannot turn 2,000 into 1,999. A step is ticked only under
     /// a finger.
+    /// In the unit's figures: in fluid ounces it runs over the ounce menu and keeps the figure set, only when it moved — a
+    /// goal seeded in millilitres starts at its shown ounces and is never rewritten by being shown (rule `50-views`).
     private var goalValue: Binding<Double> {
         Binding(
-            get: { Double(goal) },
+            get: { Double(volume.shown(goal)) },
             set: { value in
                 let stepped = Int(value.rounded())
-                guard stepped != goal else { return }
-                goal = stepped
+                guard stepped != volume.shown(goal) else { return }
+                goal = volume.kept(stepped)
                 if isDraggingGoal { goalSteps += 1 }
             }
         )
@@ -806,8 +828,8 @@ struct WelcomeView: View {
 
     /// A volume as VoiceOver reads it: the noun in the form its count takes, the figure grouped as
     /// the language groups it (rule `50-views`).
-    private func spokenMillilitres(_ volume: Int) -> String {
-        strings.localized("%1$d millilitres", volume, locale: locale)
+    private func spokenMillilitres(_ millilitres: Int) -> String {
+        strings.localized(volume.key("%1$d millilitres"), volume.shown(millilitres), locale: locale)
     }
 }
 
@@ -907,13 +929,14 @@ private struct CalculatorPanel: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var volume
     @Environment(\.aurora) private var aurora
 
     /// Bumped by a unit or an activity picked: the tick. The wheel plays the system's own.
     @State private var picks = 0
 
     private var suggestion: Int {
-        GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: hot)
+        GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: hot, volume: volume)
     }
 
     var body: some View {
@@ -1132,13 +1155,13 @@ private struct CalculatorPanel: View {
     /// grouped figure and speaks a `%1$d` one (rule `50-views`).
     @ViewBuilder
     private var useRow: some View {
-        if goal == suggestion {
+        if WelcomeView.showsAsTheSuggestion(goal: goal, suggestion: suggestion, in: volume) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark")
                     .font(.body.weight(.bold))
                     .foregroundStyle(aurora.accent)
                     .accessibilityHidden(true)
-                Text(strings.figure("Your goal is %1$@ ml", suggestion, locale: locale))
+                Text(strings.figure(volume.key("Your goal is %1$@ ml"), volume.shown(suggestion), locale: locale))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white.opacity(WelcomeStyle.textOpacity))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1149,7 +1172,7 @@ private struct CalculatorPanel: View {
             Button {
                 onUse(suggestion)
             } label: {
-                Text(strings.figure("Use %1$@ ml", suggestion, locale: locale))
+                Text(strings.figure(volume.key("Use %1$@ ml"), volume.shown(suggestion), locale: locale))
                     .font(.body.weight(.bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -1160,7 +1183,7 @@ private struct CalculatorPanel: View {
                                  density: .sheer, elevation: .resting, interactive: true)
             }
             .buttonStyle(PressStyle())
-            .accessibilityLabel(strings.localized("Use %1$d millilitres", suggestion, locale: locale))
+            .accessibilityLabel(strings.localized(volume.key("Use %1$d millilitres"), volume.shown(suggestion), locale: locale))
         }
     }
 

@@ -22,8 +22,10 @@ struct VesselEditorSheet: View {
         var name: String
         var amount: Int
 
-        static func new() -> Draft {
-            Draft(id: "new", isNew: true, isStandard: false, glyph: .bottle, name: "", amount: 500)
+        /// A new vessel starts at the Bottle's 500 ml, or in fluid ounces at its 17, kept — 503 ml (spec
+        /// `2026-12-15-release-1-7-design.md` §3.4).
+        static func new(in unit: VolumeUnit) -> Draft {
+            Draft(id: "new", isNew: true, isStandard: false, glyph: .bottle, name: "", amount: unit.poured(500))
         }
 
         init(vessel: Vessel) {
@@ -40,6 +42,7 @@ struct VesselEditorSheet: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.dismiss) private var dismiss
 
     @State private var draft: Draft
@@ -143,18 +146,23 @@ struct VesselEditorSheet: View {
 
     private var amount: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(strings.figure("%1$@ ml", draft.amount, locale: locale))
+            Text(strings.figure(unit.key("%1$@ ml"), unit.shown(draft.amount), locale: locale))
                 .font(.title3.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .accessibilityHidden(true)
             Slider(
                 value: Binding(
-                    get: { Double(draft.amount) },
-                    set: { draft.amount = Int($0.rounded()) }
+                    // In the unit's figures, keeping the figure only when it moved (rule `50-views`).
+                    get: { Double(unit.shown(draft.amount)) },
+                    set: {
+                        let figure = Int($0.rounded())
+                        guard figure != unit.shown(draft.amount) else { return }
+                        draft.amount = unit.kept(figure)
+                    }
                 ),
-                in: Double(VesselSliders.range.lowerBound)...Double(VesselSliders.range.upperBound),
-                step: Double(VesselSliders.step)
+                in: Double(VesselSliders.menu(in: unit).range.lowerBound)...Double(VesselSliders.menu(in: unit).range.upperBound),
+                step: Double(VesselSliders.menu(in: unit).step)
             ) { editing in
                 isDragging = editing
                 if !editing { save() }
@@ -163,7 +171,7 @@ struct VesselEditorSheet: View {
             .accessibilityLabel(draft.isStandard
                 ? Text(LocalizedStringKey(draft.glyph.standardNameKey ?? "Glass"), bundle: strings)
                 : Text(draft.name.isEmpty ? strings.localizedString(forKey: "Amount", value: nil, table: nil) : draft.name))
-            .accessibilityValue(strings.localized("%1$d millilitres", draft.amount, locale: locale))
+            .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(draft.amount), locale: locale))
             .onChange(of: draft.amount) { _, _ in
                 // A VoiceOver adjustment is not a drag: commit it here (rule `65-accessibility`).
                 guard !isDragging else { return }

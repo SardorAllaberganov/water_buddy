@@ -114,6 +114,10 @@ extension WristPlan {
         let total: Int
         let goal: Int
 
+        /// The unit the figures are drawn and spoken in — the phone's, from the mirror (``WristPlan/unit(of:measurementSystem:)``).
+        /// The figures themselves stay millilitres: the unit is a reading (spec `2026-12-15-release-1-7-design.md` §3.5).
+        var unit: VolumeUnit = .millilitres
+
         /// How full the vessel is: the share of the goal, held to `0...1` — the water stops at the
         /// rim — and 0 for a goal of 0, which a corrupt mirror is the only way to carry.
         var progress: Double {
@@ -134,13 +138,16 @@ extension WristPlan {
         /// The vessel's own sentence — `WaterSnapshot.spokenFigures(in:locale:)`'s twin, the same key —
         /// so the screen and every face speak today alike.
         func spokenFigures(in strings: Bundle, locale: Locale) -> String {
-            strings.localized("%1$d percent. %2$d of %3$d millilitres.", percentage, total, goal, locale: locale)
+            strings.localized(unit.key("%1$d percent. %2$d of %3$d millilitres."), percentage,
+                              unit.total(total, against: goal), unit.shown(goal), locale: locale)
         }
 
         /// *1,240 of 2,000 ml* — the line under the vessel and the rectangle's middle line, the phone's
         /// own key, both figures grouped as `locale` groups them.
-        func millilitreLine(in strings: Bundle, locale: Locale) -> String {
-            strings.figure("%1$@ of %2$@ ml", total, goal, locale: locale)
+        /// The line under the vessel and on the rectangle, in ``unit``: the total beside the goal never reads the goal's
+        /// figure before the goal is reached (rule `20-state`).
+        func volumeLine(in strings: Bundle, locale: Locale) -> String {
+            strings.figure(unit.key("%1$@ of %2$@ ml"), unit.total(total, against: goal), unit.shown(goal), locale: locale)
         }
 
         /// What a face draws in the gallery and as its placeholder: 62%, the figure the circular face
@@ -151,10 +158,23 @@ extension WristPlan {
     /// Today's face from the watch's store: ``todaysTotal(mirror:outbox:now:calendar:)`` against the
     /// phone's goal, or ``DataManager/defaultDailyGoal`` before the first sync — the fallback
     /// `WristModel.displayGoal` has always used.
-    nonisolated static func face(mirror: WristMirror?, outbox: [WristPour], now: Date, calendar: Calendar) -> Face {
+    nonisolated static func face(
+        mirror: WristMirror?, outbox: [WristPour], now: Date, calendar: Calendar,
+        measurementSystem: Locale.MeasurementSystem
+    ) -> Face {
         Face(
             total: todaysTotal(mirror: mirror, outbox: outbox, now: now, calendar: calendar),
-            goal: mirror?.dailyGoal ?? DataManager.defaultDailyGoal
+            goal: mirror?.dailyGoal ?? DataManager.defaultDailyGoal,
+            unit: unit(of: mirror, measurementSystem: measurementSystem)
         )
+    }
+
+    /// The unit the watch draws in (spec `2026-12-15-release-1-7-design.md` §3.5): the phone's, as its mirror carries it;
+    /// millilitres for a mirror without one — an older phone composed it, drawing millilitres, and its servings are
+    /// millilitres; and before the first mirror the watch's own region, which `measurementSystem` brings, injected beside
+    /// the clock (rule `43-concurrency`).
+    nonisolated static func unit(of mirror: WristMirror?, measurementSystem: Locale.MeasurementSystem) -> VolumeUnit {
+        guard let mirror else { return VolumeUnit(measurementSystem: measurementSystem) }
+        return VolumeUnit(code: mirror.unitCode) ?? .millilitres
     }
 }

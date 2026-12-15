@@ -86,7 +86,7 @@ struct VesselStoreTests {
             let id = try #require(manager.addVessel(glyph: .bottle, name: "Stanley", amount: 1_180))
             manager.putOnHome(id: id, slot: DataManager.usualSlot)
 
-            #expect(DataManager.usualServing(in: defaults) == 1_180, "the widget, Siri, the control and the reminder read this")
+            #expect(DataManager.usualServing(in: defaults, unit: .millilitres) == 1_180, "the widget, Siri, the control and the reminder read this")
             #expect(defaults.array(forKey: DataManager.Key.servings) as? [Int] == [150, 1_180, 500])
             #expect(manager.servings == [150, 1_180, 500])
         }
@@ -190,7 +190,7 @@ struct VesselStoreTests {
 
             #expect(manager.vessels.isStandardOnHome)
             #expect(manager.vessels.vessel(id: id) != nil, "nothing is deleted")
-            #expect(DataManager.usualServing(in: defaults) == 250)
+            #expect(DataManager.usualServing(in: defaults, unit: .millilitres) == 250)
         }
     }
 

@@ -42,13 +42,17 @@ nonisolated enum GoalSuggestion {
     /// What hot weather or heavy sweating adds (D6).
     static let hotWeatherMillilitres = 500
 
-    /// The goal for `weight` in `unit` at `activity`, in the heat or not, on the slider's step and inside its range.
-    static func goal(weight: Int, unit: Unit, activity: Activity, hot: Bool) -> Int {
-        let step = WelcomeView.goalStep
+    /// The goal for `weight` in `unit` at `activity`, in the heat or not, on the slider's step and inside its range — the
+    /// slider `volume` offers: in fluid ounces the same millilitres rounded once to the nearest 4 fl oz, held to the ounce
+    /// menu and kept, so 70 kg and *Moderate* make 84 fl oz, 2,485 ml (spec `2026-12-15-release-1-7-design.md` §3.4). The
+    /// rounding is `VolumeUnit`'s, the one converter (rule `10-architecture`).
+    static func goal(weight: Int, unit: Unit, activity: Activity, hot: Bool, volume: VolumeUnit) -> Int {
         let total = millilitres(for: weight, in: unit) + activity.millilitres + (hot ? hotWeatherMillilitres : 0)
-        // Half-up to the nearest step: a total exactly between two takes the higher.
-        let rounded = (total + step / 2) / step * step
-        return min(max(rounded, WelcomeView.goalRange.lowerBound), WelcomeView.goalRange.upperBound)
+        // Half-up to the nearest step of the menu offered in `volume`, rounded once: a total exactly between two steps
+        // takes the higher. Then held to the menu, and kept — in millilitres the figure itself.
+        let menu = WelcomeView.goalMenu(in: volume)
+        let figure = volume.shown(total, toTheNearest: menu.step)
+        return volume.kept(min(max(figure, menu.range.lowerBound), menu.range.upperBound))
     }
 
     /// What `weight` contributes, to the nearest whole millilitre.

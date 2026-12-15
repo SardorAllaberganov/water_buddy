@@ -72,15 +72,23 @@ final class WaterLog {
     }
 }
 
-/// What a serving was: water, or one of the roadmap's four other drinks (spec
-/// `2026-11-27-other-drinks-design.md` R1). Every drink counts in full toward the day (R2), so nothing that
-/// sums servings reads this; History, Home's row and the export do.
+/// What a serving was: water, one of the roadmap's four other drinks (spec `2026-11-27-other-drinks-design.md`
+/// R1), or since 1.7 *Other*, for the long tail — shakes, kombucha, sodas (spec `2026-12-15-release-1-7-design.md`
+/// §2). Every drink counts in full toward the day (R2), so nothing that sums servings reads this; History, Home's
+/// row, the serving sheet and the export do.
 ///
 /// `nonisolated`, as `AppTheme` is: the export and a test that is not `@MainActor` read it (rule
-/// `43-concurrency`). The cases are in the row's order, and their raw values are the stored codes and the
-/// words the export writes, fixed English in every language (R6).
+/// `43-concurrency`). The cases are in the sheet's order, and their raw values are the stored codes and the
+/// words the export writes, fixed English in every language (R6). A build before 1.7 reads `other` as water, as
+/// any code it does not know.
 nonisolated enum Drink: String, CaseIterable, Sendable {
-    case water, tea, coffee, juice, milk
+    case water, tea, coffee, juice, milk, other
+
+    /// Home's row: the first five. Six capsules need 360–404 pt at the default text size, against the 327 Home
+    /// has on the narrowest iPhone, measured in each language on 2026-12-15; five need 302–322
+    /// (`theFiveDrinksFitHomeOnTheNarrowestPhoneInEveryLanguage`). So *Other* is the serving sheet's alone, where
+    /// the drinks wrap, and the sheet offers `allCases` (D9).
+    static let home: [Drink] = [.water, .tea, .coffee, .juice, .milk]
 
     /// The code ``WaterLog/drinkCode`` stores: `nil` for water, whose absence is the default.
     var code: String? { self == .water ? nil : rawValue }
@@ -111,6 +119,7 @@ nonisolated enum Drink: String, CaseIterable, Sendable {
         case .coffee: "Coffee"
         case .juice: "Juice"
         case .milk: "Milk"
+        case .other: "Other"
         }
     }
 }

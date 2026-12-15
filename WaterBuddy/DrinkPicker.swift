@@ -5,9 +5,9 @@
 
 import SwiftUI
 
-/// The five drinks as capsules — Home's row, above its vessels, and the serving sheet's, above the amount (spec
-/// `2026-11-27-other-drinks-design.md` §5, §6). Its own file because two screens draw it (rule `50-views`).
-/// App-only: no widget or watch draws a drink (R4).
+/// The drinks as capsules — Home's five, above its vessels, and the serving sheet's six, above the amount (spec
+/// `2026-11-27-other-drinks-design.md` §5, §6; `2026-12-15-release-1-7-design.md` §2). Its own file because two
+/// screens draw it (rule `50-views`). App-only: no widget or watch draws a drink (R4).
 ///
 /// **By name, with no glyphs** (D3): iOS has no symbol for milk, and the cup, mug and takeaway glyphs already
 /// name vessels. The chosen drink takes `LiquidGlass.Selection`'s fill and rim, as any selected slot does, and
@@ -17,11 +17,15 @@ import SwiftUI
 /// aurora, the five in one glass container, on one row. **In the sheet they are drawn inside its glass card**,
 /// as the shortcuts beside them are — glass is never laid on glass — on as few lines as fit.
 ///
-/// **The five fit one row of Home on the narrowest supported iPhone at the default text size, in every
-/// language** (`theFiveDrinksFitHomeOnTheNarrowestPhoneInEveryLanguage`). The walk found the first row, at 12 pt
+/// **Home's five fit one row on the narrowest supported iPhone at the default text size, in every language**
+/// (`theFiveDrinksFitHomeOnTheNarrowestPhoneInEveryLanguage`); a sixth does not, so *Other* is the sheet's
+/// (`Drink.home`). The walk found the first row, at 12 pt
 /// inside each capsule and 8 between them, 337 pt wide in English against the 327 a 375-pt iPhone leaves Home,
 /// and running past the sheet's card on every iPhone narrower than a Plus (2026-11-27): hence the 10 and the 6.
 struct DrinkPicker: View {
+
+    /// The drinks offered, in order: `Drink.home` on Home, `Drink.allCases` in the sheet.
+    let drinks: [Drink]
 
     /// The drink the row marks as chosen.
     let selection: Drink
@@ -66,7 +70,7 @@ struct DrinkPicker: View {
             }
         } else {
             // A card has edges a scrolling row runs past, and no drink should wait behind a scroll: in the sheet
-            // the five wrap, on the lines ``lines(widths:spacing:within:)`` chooses.
+            // the six wrap, on the lines ``lines(widths:spacing:within:)`` chooses.
             BalancedLines(spacing: Self.spacing) {
                 capsules
             }
@@ -84,7 +88,7 @@ struct DrinkPicker: View {
     }
 
     private var capsules: some View {
-        ForEach(Drink.allCases, id: \.self) { drink in
+        ForEach(drinks, id: \.self) { drink in
             capsule(drink)
         }
     }
@@ -153,7 +157,7 @@ struct DrinkPicker: View {
 
     /// The lines the sheet's drinks stand on, as indices in the row's order: the fewest lines on which every line
     /// fits `width`; of those, the split whose widest line is narrowest — five that need two lines stand three
-    /// over two, never four over a lone drink — and of equal splits, the one with more on its upper lines. A drink
+    /// over two, never four over a lone drink, and six three over three — and of equal splits, the one with more on its upper lines. A drink
     /// wider than `width` on its own still gets a line of its own, so none is ever dropped.
     nonisolated static func lines(widths: [CGFloat], spacing: CGFloat, within width: CGFloat) -> [[Int]] {
         let count = widths.count
@@ -194,7 +198,7 @@ struct DrinkPicker: View {
     }
 }
 
-/// The sheet's five on the lines ``DrinkPicker/lines(widths:spacing:within:)`` chooses, each line centred.
+/// The sheet's drinks on the lines ``DrinkPicker/lines(widths:spacing:within:)`` chooses, each line centred.
 private struct BalancedLines: Layout {
 
     let spacing: CGFloat

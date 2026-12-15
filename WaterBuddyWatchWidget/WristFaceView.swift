@@ -24,6 +24,7 @@ struct WristFaceRoot: View {
             .containerBackground(for: .widget) { Color.clear }
             .environment(\.strings, entry.language.bundle)
             .environment(\.locale, entry.language.locale)
+            .environment(\.volumeUnit, entry.face.unit)
     }
 }
 
@@ -169,7 +170,7 @@ private struct WristFaceCard: View {
             // The quiet form keeps the line's height, so the bar does not move up the face. It marks
             // nothing sensitive, because it draws nothing to hide: under the privacy reason a marked
             // line is drawn as the system's grey placeholder, where the quiet form draws nothing.
-            Text(quiet ? " " : face.millilitreLine(in: strings, locale: locale))
+            Text(quiet ? " " : face.volumeLine(in: strings, locale: locale))
                 .font(.body.weight(.semibold))
                 .privacySensitive(!quiet)
 

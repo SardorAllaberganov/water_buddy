@@ -131,6 +131,11 @@ struct WaterBuddyApp: App {
     /// is set B's (spec `2026-11-28-caffeine-design.md` §10). Alone it does nothing.
     static let caffeineSeedArgument = "-WaterBuddyCaffeineSeed"
 
+    /// DEBUG's unit for a test: the value after it is a unit's code, `ml` or `floz`, set through the setter in the fresh
+    /// start's own suite — `UnitsUITests` passes it (spec `2026-12-15-release-1-7-design.md` §3.7). Alone it does nothing,
+    /// and a code this build does not know sets nothing.
+    static let unitArgument = "-WaterBuddyUnit"
+
     /// The seed's settings: a limit and two strengths off the standard ones, so a screen that draws them shows the
     /// seed's, and the cut-off at its suggested hour.
     static let caffeineSeed = Caffeine.standard.with(limit: 300).with(coffee: 60)
@@ -210,6 +215,10 @@ struct WaterBuddyApp: App {
         }
         if let index = arguments.firstIndex(of: themeArgument), arguments.indices.contains(index + 1) {
             manager.theme = AppTheme(code: arguments[index + 1])
+        }
+        if let index = arguments.firstIndex(of: unitArgument), arguments.indices.contains(index + 1),
+           let unit = VolumeUnit(code: arguments[index + 1]) {
+            manager.volumeUnit = unit
         }
         return manager
     }
@@ -295,6 +304,8 @@ private struct RootView: View {
         // tree redraws without a relaunch.
         .environment(\.strings, manager.language.bundle)
         .environment(\.locale, manager.language.locale)
+        // The unit every volume is drawn and spoken in, beside them, for the language's reason (rule `50-views`).
+        .environment(\.volumeUnit, manager.volumeUnit)
         // The theme beside them, read from the model, so a choice redraws every screen and every sheet at once
         // (rule `50-views`). Animated once, here — a tap's one-off change, never a loop (rule `65-accessibility`).
         .environment(\.theme, manager.theme)

@@ -45,7 +45,7 @@ struct RecapImageTests {
     @Test func theImageIsTenEightyPixelsWide() throws {
         let month = try #require(september())
         let image = try #require(RecapCard.image(of: month, strings: AppLanguage.english.bundle,
-                                                 locale: AppLanguage.english.locale, theme: .aurora))
+                                                 locale: AppLanguage.english.locale, theme: .aurora, unit: .millilitres))
         #expect(image.size.width * image.scale == 1_080)
     }
 
@@ -100,7 +100,7 @@ struct RecapImageTests {
         let month = try #require(september())
         #expect(language.bundle.bundleURL.lastPathComponent == "\(language.code ?? "").lproj",
                 "the \(language.code ?? "") strings did not resolve")
-        let image = try #require(RecapCard.image(of: month, strings: language.bundle, locale: language.locale, theme: .aurora))
+        let image = try #require(RecapCard.image(of: month, strings: language.bundle, locale: language.locale, theme: .aurora, unit: .millilitres))
         #expect(image.size.width * image.scale == 1_080)
     }
 
@@ -116,9 +116,9 @@ struct RecapImageTests {
         #expect(august.total == 31 * DataManager.maximumDailyIntake)
         let strings = AppLanguage.russian.bundle
         let locale = AppLanguage.russian.locale
-        let image = try #require(RecapCard.image(of: august, strings: strings, locale: locale, theme: .aurora))
+        let image = try #require(RecapCard.image(of: august, strings: strings, locale: locale, theme: .aurora, unit: .millilitres))
         let september = try #require(september())
-        let thirty = try #require(RecapCard.image(of: september, strings: strings, locale: locale, theme: .aurora))
+        let thirty = try #require(RecapCard.image(of: september, strings: strings, locale: locale, theme: .aurora, unit: .millilitres))
         #expect(image.size.width * image.scale == 1_080)
         #expect(image.size.height > thirty.size.height, "the 31st day's row is missing")
     }
@@ -144,7 +144,7 @@ struct RecapImageTests {
         guard #available(iOS 18.2, *) else { return }
         let month = try #require(september())
         let rendered = try #require(RecapCard.image(of: month, strings: AppLanguage.english.bundle,
-                                                    locale: AppLanguage.english.locale, theme: .aurora))
+                                                    locale: AppLanguage.english.locale, theme: .aurora, unit: .millilitres))
         let data = try await RecapSheet.sharedItem(rendered).exported(as: .png)
         let received = try #require(UIImage(data: data))
         #expect(received.cgImage?.width == 1_080)

@@ -33,7 +33,7 @@ struct WristViewLogicTests {
 
     @Test
     func fallsBackToTheDefaultServingsWithNoMirrorYet() {
-        let resolved = WristView.resolveServings(from: nil)
+        let resolved = WristView.resolveServings(from: nil, unit: .millilitres)
         #expect(resolved == DataManager.defaultServings)
     }
 
@@ -44,7 +44,7 @@ struct WristViewLogicTests {
             servings: [100, 200, 300], languageCode: nil, isGoalSet: true,
             composedAt: .now, phoneDayStart: .now, phoneDayEnd: .now, acked: []
         )
-        #expect(WristView.resolveServings(from: mirror) == [100, 200, 300])
+        #expect(WristView.resolveServings(from: mirror, unit: .millilitres) == [100, 200, 300])
     }
 
     @Test
@@ -186,7 +186,7 @@ struct WristViewLogicTests {
     /// aligned while silently sliding the other, which is a wrong icon over a right number.
     @Test
     func theVesselPoursThePhonesMiddleVessel() {
-        let primary = WristView.primary(from: Self.mirror(isGoalSet: true, servings: [100, 200, 300]))
+        let primary = WristView.primary(from: Self.mirror(isGoalSet: true, servings: [100, 200, 300]), unit: .millilitres)
         #expect(primary.amount == 200)
         #expect(primary.nameKey == "Glass")
         #expect(primary.symbol == "mug.fill")
@@ -194,7 +194,7 @@ struct WristViewLogicTests {
 
     @Test
     func theVesselPoursTheDefaultServingBeforeAnySync() {
-        #expect(WristView.primary(from: nil).amount == DataManager.defaultServing)
+        #expect(WristView.primary(from: nil, unit: .millilitres).amount == DataManager.defaultServing)
     }
 
     /// The hardening this restructure actually required, and the reason it is a test and not a
@@ -206,7 +206,7 @@ struct WristViewLogicTests {
     /// screen's only pour action down with it.
     @Test
     func aMirrorTooShortToNameAMiddleVesselStillPoursTheDefault() {
-        let primary = WristView.primary(from: Self.mirror(isGoalSet: true, servings: [100]))
+        let primary = WristView.primary(from: Self.mirror(isGoalSet: true, servings: [100]), unit: .millilitres)
         #expect(primary.amount == DataManager.defaultServing)
     }
 
@@ -215,7 +215,7 @@ struct WristViewLogicTests {
     /// slots, and would not notice the menu offering Cup twice or dropping Bottle for Glass.
     @Test
     func theMenuOffersEverySlotExceptTheOneTheVesselPours() {
-        let menu = WristView.secondary(from: Self.mirror(isGoalSet: true, servings: [100, 200, 300]))
+        let menu = WristView.secondary(from: Self.mirror(isGoalSet: true, servings: [100, 200, 300]), unit: .millilitres)
         #expect(menu == [
             WristServing(slot: 0, nameKey: "Cup", customName: nil, symbol: "cup.and.saucer.fill", amount: 100),
             WristServing(slot: 2, nameKey: "Bottle", customName: nil, symbol: "waterbottle.fill", amount: 300),
@@ -229,8 +229,8 @@ struct WristViewLogicTests {
     @Test
     func aMirrorWithNoServingsOffersAnEmptyMenuRatherThanInventedAmounts() {
         let mirror = Self.mirror(isGoalSet: true, servings: [])
-        #expect(WristView.secondary(from: mirror).isEmpty)
-        #expect(WristView.primary(from: mirror).amount == DataManager.defaultServing)
+        #expect(WristView.secondary(from: mirror, unit: .millilitres).isEmpty)
+        #expect(WristView.primary(from: mirror, unit: .millilitres).amount == DataManager.defaultServing)
     }
 
     // MARK: - The pour row (spec 2026-10-20 §3.4)
@@ -239,25 +239,25 @@ struct WristViewLogicTests {
     /// order both, so a slot sliding onto the wrong amount fails too (lesson (b)).
     @Test
     func theRowOffersCupGlassAndBottleInTheirSlotsOrder() {
-        let row = WristView.pourRow(from: Self.mirror(isGoalSet: true, servings: [100, 200, 300]))
+        let row = WristView.pourRow(from: Self.mirror(isGoalSet: true, servings: [100, 200, 300]), unit: .millilitres)
         #expect(row == [
             WristServing(slot: 0, nameKey: "Cup", customName: nil, symbol: "cup.and.saucer.fill", amount: 100),
             WristServing(slot: 1, nameKey: "Glass", customName: nil, symbol: "mug.fill", amount: 200),
             WristServing(slot: 2, nameKey: "Bottle", customName: nil, symbol: "waterbottle.fill", amount: 300),
         ])
-        #expect(WristView.pourRow(from: nil).map(\.amount) == DataManager.defaultServings)
+        #expect(WristView.pourRow(from: nil, unit: .millilitres).map(\.amount) == DataManager.defaultServings)
     }
 
     /// Review focus 1: the wire's `[Int]` is not re-checked on this side. A short or empty mirror
     /// leaves a smaller row — never an empty one, and never one without the Glass.
     @Test
     func theRowKeepsTheGlassForAShortOrEmptyMirror() {
-        let short = WristView.pourRow(from: Self.mirror(isGoalSet: true, servings: [100]))
+        let short = WristView.pourRow(from: Self.mirror(isGoalSet: true, servings: [100]), unit: .millilitres)
         #expect(short == [
             WristServing(slot: 0, nameKey: "Cup", customName: nil, symbol: "cup.and.saucer.fill", amount: 100),
             WristServing(slot: 1, nameKey: "Glass", customName: nil, symbol: "mug.fill", amount: DataManager.defaultServing),
         ])
-        let empty = WristView.pourRow(from: Self.mirror(isGoalSet: true, servings: []))
+        let empty = WristView.pourRow(from: Self.mirror(isGoalSet: true, servings: []), unit: .millilitres)
         #expect(empty == [WristServing(slot: 1, nameKey: "Glass", customName: nil, symbol: "mug.fill", amount: DataManager.defaultServing)])
     }
 
@@ -267,8 +267,8 @@ struct WristViewLogicTests {
         let english = try #require(shipped("en"))
         let en = AppLanguage.english.locale
         let bottle = WristServing(slot: 2, nameKey: "Bottle", customName: nil, symbol: "waterbottle.fill", amount: 1_000)
-        #expect(WristView.amountLabel(bottle.amount, strings: english, locale: en) == "1,000 ml")
-        #expect(WristView.pourLabel(for: bottle, strings: english, locale: en) == "Bottle, add 1,000 millilitres")
+        #expect(WristView.amountLabel(bottle.amount, unit: .millilitres, strings: english, locale: en) == "1,000 ml")
+        #expect(WristView.pourLabel(for: bottle, unit: .millilitres, strings: english, locale: en) == "Bottle, add 1,000 millilitres")
     }
 
     /// The phone's own sentence for a quick-add vessel, in each language, in the form its count takes.
@@ -282,7 +282,7 @@ struct WristViewLogicTests {
             "uz": "Stakan, 250 millilitr qo‘shish",
             "es-419": "Vaso, agregar 250 mililitros",
         ]
-        #expect(WristView.pourLabel(for: glass, strings: strings, locale: Locale(identifier: language)) == expected[language])
+        #expect(WristView.pourLabel(for: glass, unit: .millilitres, strings: strings, locale: Locale(identifier: language)) == expected[language])
     }
 
     /// Review focus 5: the phone set to Russian, whatever the watch speaks — the line and the labels
@@ -290,9 +290,9 @@ struct WristViewLogicTests {
     @Test
     func theLineAndTheLabelsFollowThePhonesLanguage() {
         let russian = AppLanguage(code: "ru")
-        let line = WristPlan.Face(total: 1_250, goal: 2_000).millilitreLine(in: russian.bundle, locale: russian.locale)
+        let line = WristPlan.Face(total: 1_250, goal: 2_000).volumeLine(in: russian.bundle, locale: russian.locale)
         let label = WristView.pourLabel(for: WristServing(slot: 1, nameKey: "Glass", customName: nil, symbol: "mug.fill", amount: 250),
-                                        strings: russian.bundle, locale: russian.locale)
+                                        unit: .millilitres, strings: russian.bundle, locale: russian.locale)
         #expect(line.hasSuffix(" мл") && line.contains(" из "), "\(line) is not the Russian line")
         #expect(!line.contains(","), "\(line) groups with the English separator")
         #expect(label.hasPrefix("Стакан"), "\(label) is not the Russian label")
@@ -307,7 +307,7 @@ struct WristViewLogicTests {
         let english = try #require(shipped("en"))
         let russian = try #require(shipped("ru"))
         let uzbek = try #require(shipped("uz"))
-        let slots = WristView.servings(from: nil)
+        let slots = WristView.servings(from: nil, unit: .millilitres)
 
         let inEnglish = slots.map { $0.name(in: english) }
         let inRussian = slots.map { $0.name(in: russian) }
@@ -329,16 +329,16 @@ struct WristViewLogicTests {
         let uzbek = try #require(shipped("uz"))
         let en = AppLanguage.english.locale
 
-        #expect(WristPlan.Face(total: 1_250, goal: 2_000).millilitreLine(in: english, locale: en) == "1,250 of 2,000 ml")
-        #expect(WristPlan.Face(total: 0, goal: 2_000).millilitreLine(in: english, locale: en) == "0 of 2,000 ml")
-        #expect(WristPlan.Face(total: 12_500, goal: 10_000).millilitreLine(in: english, locale: en) == "12,500 of 10,000 ml")
+        #expect(WristPlan.Face(total: 1_250, goal: 2_000).volumeLine(in: english, locale: en) == "1,250 of 2,000 ml")
+        #expect(WristPlan.Face(total: 0, goal: 2_000).volumeLine(in: english, locale: en) == "0 of 2,000 ml")
+        #expect(WristPlan.Face(total: 12_500, goal: 10_000).volumeLine(in: english, locale: en) == "12,500 of 10,000 ml")
 
         let others: [(Bundle, Locale, String, String)] = [
             (russian, AppLanguage.russian.locale, "мл", "12502000"),
             (uzbek, AppLanguage.uzbek.locale, "ml", "20001250"),
         ]
         for (strings, locale, unit, digitsInOrder) in others {
-            let text = WristPlan.Face(total: 1_250, goal: 2_000).millilitreLine(in: strings, locale: locale)
+            let text = WristPlan.Face(total: 1_250, goal: 2_000).volumeLine(in: strings, locale: locale)
             #expect(text.hasSuffix(" \(unit)"), "\(text) does not end in its own unit")
             #expect(text.filter(\.isNumber) == digitsInOrder, "\(text) lost, gained or misplaced a digit")
             #expect(!text.contains("1250") && !text.contains("2000"), "\(text) is not grouped")
@@ -424,12 +424,12 @@ struct WristViewLogicTests {
         let mirror = Self.mirror(vessels: [
             WristMirror.Vessel(glyph: "cup", name: nil), WristMirror.Vessel(glyph: "bottle", name: "Stanley"), WristMirror.Vessel(glyph: "bottle", name: nil),
         ])
-        let row = WristView.servings(from: mirror)
+        let row = WristView.servings(from: mirror, unit: .millilitres)
         #expect(row.map(\.slot) == [0, 1, 2])
         #expect(row.map(\.symbol) == ["cup.and.saucer.fill", "waterbottle.fill", "waterbottle.fill"])
         #expect(row[1].name(in: .main) == "Stanley")
         #expect(row[2].nameKey == "Bottle", "a standard vessel keeps its own name wherever it stands")
-        #expect(WristView.primary(from: mirror).amount == 1_180)
+        #expect(WristView.primary(from: mirror, unit: .millilitres).amount == 1_180)
     }
 
     /// Review Focus 3, on the wrist.
@@ -437,7 +437,7 @@ struct WristViewLogicTests {
         let mirror = Self.mirror(vessels: [
             WristMirror.Vessel(glyph: "flask", name: "Gym"), WristMirror.Vessel(glyph: "glass", name: nil), WristMirror.Vessel(glyph: "drop", name: "Gym"),
         ], servings: [300, 250, 700])
-        let row = WristView.pourRow(from: mirror)
+        let row = WristView.pourRow(from: mirror, unit: .millilitres)
         #expect(row.count == 3)
         #expect(Set(row.map(\.id)).count == 3)
         #expect(row.map(\.amount) == [300, 250, 700])
@@ -447,12 +447,12 @@ struct WristViewLogicTests {
         let mirror = Self.mirror(vessels: [
             WristMirror.Vessel(glyph: "teapot", name: "Tea"), WristMirror.Vessel(glyph: "glass", name: nil), WristMirror.Vessel(glyph: "bottle", name: nil),
         ])
-        #expect(WristView.servings(from: mirror)[0].symbol == "cup.and.saucer.fill")
+        #expect(WristView.servings(from: mirror, unit: .millilitres)[0].symbol == "cup.and.saucer.fill")
     }
 
     @Test func aMirrorWithoutVesselsOrWithTheWrongCountDrawsTheStandardThree() {
         for vessels in [nil, [WristMirror.Vessel(glyph: "cup", name: nil)]] as [[WristMirror.Vessel]?] {
-            #expect(WristView.servings(from: Self.mirror(vessels: vessels)).map(\.nameKey) == ["Cup", "Glass", "Bottle"])
+            #expect(WristView.servings(from: Self.mirror(vessels: vessels), unit: .millilitres).map(\.nameKey) == ["Cup", "Glass", "Bottle"])
         }
     }
 

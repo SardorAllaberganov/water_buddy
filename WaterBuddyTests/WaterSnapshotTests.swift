@@ -433,7 +433,7 @@ struct WaterSnapshotTests {
             let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 28))
 
             #expect(snapshot.serving == 330)
-            #expect(snapshot.serving == HomeView.servings(library: .standard(amounts: [200, 330, 750]))[1].amount,
+            #expect(snapshot.serving == HomeView.servings(library: .standard(amounts: [200, 330, 750]), unit: .millilitres)[1].amount,
                     "one value, read by both front doors")
         }
     }

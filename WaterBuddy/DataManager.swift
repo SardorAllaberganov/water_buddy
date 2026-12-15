@@ -150,6 +150,13 @@ final class DataManager {
         /// Written by the app alone; read by every `DataManager`, the widget's snapshot and, through the mirror's
         /// `themeCode`, the watch. `nonisolated`: `DataManager/resolveTheme(in:)` names it on the widget's path.
         nonisolated static let theme = prefix + "theme"
+        /// The unit volumes are shown in, as ``VolumeUnit``'s code — `ml` or `floz`. **Absent until the user first
+        /// chooses**, the device's measurement system deciding till then; either choice is written, so a change of region
+        /// later changes nothing. A code this build does not know reads as absent (spec `2026-12-15-release-1-7-design.md`
+        /// §3.1). Written by the app alone; read by every `DataManager` and the widget's snapshot, and carried — resolved,
+        /// never the region — by the Live Activity's content and the wrist's mirror. `nonisolated`:
+        /// ``DataManager/resolveVolumeUnit(in:measurementSystem:)``, on the widget's read path, names it.
+        nonisolated static let volumeUnit = prefix + "volumeUnit"
         /// The three quick-add amounts, as a positional `[Int]` of exactly three: Cup, Glass,
         /// Bottle. **Absent means the user has kept the defaults**, which is why nothing
         /// materialises it — `resolveServings(in:)` answers absence itself, the way
@@ -217,7 +224,7 @@ final class DataManager {
             currentWater, dailyGoal, lastActiveDay, isGoalSet,
             didMigrateFromStandard, remindersEnabled, healthEnabled, liveActivity, reminderSchedule, onlyWhenBehind,
             caffeine, caffeineCutoff,
-            language, theme, servings, vessels, reviewRequestedVersion,
+            language, theme, volumeUnit, servings, vessels, reviewRequestedVersion,
             weekTotals, wristOutbox, wristMirror, wristApplied,
         ]
     }
@@ -233,6 +240,9 @@ final class DataManager {
     @ObservationIgnored private let modelContext: ModelContext
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
+    /// The device's measurement system, which decides the unit while the user has chosen none — injected beside the
+    /// clock, so a test does not depend on the simulator's region (rule `43-concurrency`).
+    @ObservationIgnored private let measurementSystem: () -> Locale.MeasurementSystem
     @ObservationIgnored private let reloadWidgets: () -> Void
     @ObservationIgnored private let rescheduleReminders: ([ReminderPlan.Slot]) -> Void
     /// Takes the suite to publish from **as a parameter**, like `rescheduleReminders` takes its
@@ -284,6 +294,8 @@ final class DataManager {
     @ObservationIgnored private var storedCaffeineCutoff: Int?
     @ObservationIgnored private var storedLanguage: AppLanguage
     @ObservationIgnored private var storedTheme: AppTheme
+    /// The unit the user chose, or `nil` while they have chosen none — ``volumeUnit`` then follows the region.
+    @ObservationIgnored private var storedVolumeUnit: VolumeUnit?
     @ObservationIgnored private var storedServings: [Int]
     @ObservationIgnored private var storedVessels: VesselLibrary?
 
@@ -860,6 +872,29 @@ final class DataManager {
         }
     }
 
+    /// The unit every volume is drawn and spoken in (spec `2026-12-15-release-1-7-design.md` §3.1): the user's choice,
+    /// or the device's measurement system's while there is none — fluid ounces in a US region, millilitres elsewhere.
+    ///
+    /// Written through like ``theme``, except that **either choice writes its code**: the key is absent only until the
+    /// user first chooses, and a choice must not follow the region after it. It rings the widget doorbell — every widget
+    /// draws a figure — and publishes to the wrist, whose screen and faces draw one; the Live Activity follows through
+    /// `LiveWater`'s observation. **It reschedules nothing**: no reminder carries a figure. It knows nothing of Premium.
+    var volumeUnit: VolumeUnit {
+        get {
+            access(keyPath: \.volumeUnit)
+            return storedVolumeUnit ?? VolumeUnit(measurementSystem: measurementSystem())
+        }
+        set {
+            guard newValue != storedVolumeUnit else { return }
+            withMutation(keyPath: \.volumeUnit) {
+                storedVolumeUnit = newValue
+                defaults.set(newValue.code, forKey: Key.volumeUnit)
+            }
+            reloadWidgets()
+            publishWrist(defaults)
+        }
+    }
+
     /// Fraction of the goal reached today, clamped to `0...1`.
     ///
     /// Safe to hand straight to `ProgressView(value:)` or `Gauge`.
@@ -938,6 +973,8 @@ final class DataManager {
     ///   - defaults: The store to persist into. Defaults to the App Group suite.
     ///   - calendar: Decides when "today" ends. Defaults to the user's local Gregorian day.
     ///   - now: The clock. Injectable so the daily rollover is testable without waiting a day.
+    ///   - measurementSystem: The device's, which decides the unit while the user has chosen none. Injectable as the
+    ///     clock is, so a test does not depend on the simulator's region.
     ///   - reloadWidgets: Called after every mutation to nudge WidgetKit.
     @available(watchOS, unavailable, message: "The watch is not a writer of the phone's stores.")
     init(
@@ -945,6 +982,7 @@ final class DataManager {
         modelContainer: ModelContainer = DataManager.sharedModelContainer,
         calendar: Calendar = .waterBuddyDay,
         now: @escaping () -> Date = Date.init,
+        measurementSystem: @escaping () -> Locale.MeasurementSystem = { Locale.current.measurementSystem },
         reloadWidgets: @escaping () -> Void = DataManager.requestWidgetReload,
         rescheduleReminders: @escaping ([ReminderPlan.Slot]) -> Void = DataManager.requestReminderReschedule,
         publishWrist: @escaping (UserDefaults) -> Void = DataManager.requestWristPublish
@@ -953,6 +991,7 @@ final class DataManager {
         self.modelContext = ModelContext(modelContainer)
         self.calendar = calendar
         self.now = now
+        self.measurementSystem = measurementSystem
         self.reloadWidgets = reloadWidgets
         self.rescheduleReminders = rescheduleReminders
         self.publishWrist = publishWrist
@@ -966,6 +1005,7 @@ final class DataManager {
         storedCaffeineCutoff = Self.resolveCaffeineCutoff(in: defaults)
         storedLanguage = Self.resolveLanguage(in: defaults)
         storedTheme = Self.resolveTheme(in: defaults)
+        storedVolumeUnit = VolumeUnit(code: defaults.string(forKey: Key.volumeUnit))
         storedServings = Self.resolveServings(in: defaults)
         storedVessels = Self.resolveVessels(in: defaults)
         // A crash between a library change's two writes is healed here, by the app alone (§3.6).
@@ -2214,6 +2254,11 @@ final class DataManager {
             withMutation(keyPath: \.theme) { storedTheme = theme }
         }
 
+        let unit = VolumeUnit(code: defaults.string(forKey: Key.volumeUnit))
+        if unit != storedVolumeUnit {
+            withMutation(keyPath: \.volumeUnit) { storedVolumeUnit = unit }
+        }
+
         // Only the app writes this flag, and a widget extension can outlive the write. Without the
         // re-read, `AddWaterIntent` plans from the value its process launched with: an empty plan
         // that clears the reminders just switched on, or a full one that brings back the ones just
@@ -2276,6 +2321,14 @@ final class DataManager {
     /// `nonisolated static`, as ``resolveLanguage(in:)`` is, for the widget's read path.
     nonisolated static func resolveTheme(in defaults: UserDefaults) -> AppTheme {
         AppTheme(code: defaults.string(forKey: Key.theme))
+    }
+
+    /// The unit the user chose, or the one `measurementSystem` measures in while they have chosen none — or chose
+    /// something this build does not know. `nonisolated static`, as ``resolveTheme(in:)`` is, for the widget's read path;
+    /// the measurement system is a parameter, never `Locale.current`, so a test can pass its own (rule `43-concurrency`).
+    nonisolated static func resolveVolumeUnit(in defaults: UserDefaults,
+                                              measurementSystem: Locale.MeasurementSystem) -> VolumeUnit {
+        VolumeUnit(code: defaults.string(forKey: Key.volumeUnit)) ?? VolumeUnit(measurementSystem: measurementSystem)
     }
 
     /// A missing key reads as `0` through `integer(forKey:)`, and a `0` goal would make the
@@ -2372,17 +2425,19 @@ final class DataManager {
         return schedule
     }
 
-    /// The serving every one-tap door logs: the middle quick-add vessel, the Glass.
+    /// The serving every one-tap door logs: the middle quick-add vessel, the Glass, **as poured in `unit`** — its
+    /// millilitres, or in fluid ounces its nearest whole ounce kept: a 250 ml Glass pours 237 ml, so the 8 fl oz each door
+    /// draws is what it logs (spec `2026-12-15-release-1-7-design.md` §3.3.2, E4).
     ///
     /// **One definition, so the widget's button and the Siri shortcut cannot read different slots.**
     /// Each used to need "index 1" spelled where it read the triple; a `[1]` drifting in one place
     /// would make two front doors log different amounts, with nothing to show it but arithmetic.
-    /// ``snapshot(defaults:calendar:now:)`` and `LogServingIntent` both call this.
+    /// ``snapshot(defaults:calendar:now:measurementSystem:)`` and `LogServingIntent` both call this.
     ///
     /// `nonisolated static` for the reason ``resolveServings(in:)`` is: the widget's timeline provider
     /// carries no isolation and reaches it through `snapshot`.
-    nonisolated static func usualServing(in defaults: UserDefaults) -> Int {
-        resolveServings(in: defaults)[usualSlot]
+    nonisolated static func usualServing(in defaults: UserDefaults, unit: VolumeUnit) -> Int {
+        unit.poured(resolveServings(in: defaults)[usualSlot])
     }
 
     /// The glyph every one-tap door draws for what it logs: Home's middle vessel's, from the library, or the
@@ -2705,7 +2760,12 @@ final class DataManager {
     #if canImport(WatchConnectivity)
     /// Composes the current state into a `WristMirror` — the pure half of publishing, kept separate
     /// from the `WCSession` call so it is testable without a paired watch (`WristPublishTests`).
-    nonisolated static func composeWristMirror(from defaults: UserDefaults, calendar: Calendar, now: Date) -> WristMirror {
+    nonisolated static func composeWristMirror(
+        from defaults: UserDefaults,
+        calendar: Calendar,
+        now: Date,
+        measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem
+    ) -> WristMirror {
         // Flattened across **every** retained day, not just today's bucket: a watch pour authored
         // while offline, or from a day before the outbox last synced, still needs to be named in
         // `acked` before the watch will retire it — restricting this to today's day-ordinal would
@@ -2726,13 +2786,14 @@ final class DataManager {
         // and read raw, a cache still holding yesterday's total would go out under today's
         // `phoneDayStart`, inside a window the watch now trusts (spec §17). `snapshot` applies the
         // same `lastActiveDay` rule the phone's own widget draws by.
-        let today = snapshot(defaults: defaults, calendar: calendar, now: now)
+        let today = snapshot(defaults: defaults, calendar: calendar, now: now, measurementSystem: measurementSystem)
 
         return WristMirror(
             schemaVersion: WristMirror.currentSchemaVersion,
             currentWater: today.currentWater,
             dailyGoal: resolveDailyGoal(in: defaults),
-            servings: resolveServings(in: defaults),
+            // Home's three as poured in the unit, so the watch logs the whole ounces it draws (§3.3.2).
+            servings: resolveServings(in: defaults).map(today.unit.poured),
             languageCode: resolveLanguage(in: defaults).code,
             isGoalSet: resolveIsGoalSet(in: defaults, goal: resolveDailyGoal(in: defaults)),
             composedAt: now,
@@ -2742,7 +2803,9 @@ final class DataManager {
             // Home's three, once a library exists: the watch draws what the phone's row draws (D18).
             vessels: resolveVessels(in: defaults)?.home.map { WristMirror.Vessel(glyph: $0.glyph.rawValue, name: $0.name) },
             // The theme the watch draws in, `nil` for Aurora (D18).
-            themeCode: resolveTheme(in: defaults).code
+            themeCode: resolveTheme(in: defaults).code,
+            // The unit resolved here, never the region: the watch draws the phone's (§3.5).
+            unitCode: today.unit.code
         )
     }
 
@@ -3213,6 +3276,168 @@ extension Bundle {
             format: localizedString(forKey: key, value: nil, table: nil),
             arguments: volumes.map { $0.formatted(.number.locale(locale)) }
         )
+    }
+}
+
+// MARK: - The unit a volume is shown in
+
+/// The unit a volume is drawn and spoken in: millilitres, or US fluid ounces (roadmap 1.7.1, spec
+/// `2026-12-15-release-1-7-design.md` §3). **A reading of millilitres, never a record of its own**: every volume is
+/// stored, passed and logged as whole millilitres, and this type alone converts — to draw or speak a figure, or to keep
+/// one the user set in ounces (rule `20-state`).
+///
+/// A US fluid ounce is 231 cubic inches ÷ 128 = 29.5735295625 ml, exactly ``numerator`` ⁄ ``denominator``, so every
+/// conversion is one division of whole numbers, as `GoalSuggestion`'s pounds are — no `Double` holds a volume (rule
+/// `60-design-system`) — and saturates rather than overflowing.
+///
+/// **Its roundings agree with each other** (§3.3): a figure shown is the nearest whole ounce; one set in ounces is kept
+/// as the fewest whole millilitres that hold it, so it reads back the same and a day of such servings adds up; a vessel
+/// pours its shown ounces, kept; a total beside its goal never reads the goal's figure early.
+///
+/// `nonisolated` and `Sendable`, Foundation only, as `Caffeine` is: the widget's read path, the watch and suites off
+/// the main actor read it (rule `43-concurrency`). Here, because all four targets compile this file and the shared set
+/// does not grow (rule `15-project`).
+nonisolated enum VolumeUnit: String, CaseIterable, Sendable {
+    case millilitres = "ml"
+    case fluidOunces = "floz"
+
+    /// A US fluid ounce is `numerator ⁄ denominator` millilitres: 29.5735295625, exactly.
+    static let numerator = 473_176_473
+    static let denominator = 16_000_000
+
+    /// The largest magnitude ``shown(_:)`` and ``kept(_:)`` convert exactly; past it a figure saturates. Neither is
+    /// reached by a volume this app holds — a month at the daily cap is 3.1 million ml — but nothing handed in traps.
+    private static let shownCeiling = (Int.max - numerator) / (2 * denominator)
+    private static let keptCeiling = (Int.max - denominator) / numerator
+
+    /// The stored code — ``DataManager/Key/volumeUnit``'s value — and the mirror's and the activity's.
+    var code: String { rawValue }
+
+    /// Its name's key in the app's catalogue, for Settings' *Units*: one string for sight and speech.
+    var nameKey: String {
+        switch self {
+        case .millilitres: "Millilitres"
+        case .fluidOunces: "Fluid ounces"
+        }
+    }
+
+    /// A stored code; `nil` for none, and for one this build does not know, which then reads as absent.
+    init?(code: String?) {
+        guard let code, let unit = VolumeUnit(rawValue: code) else { return nil }
+        self = unit
+    }
+
+    /// The unit a region measures in, while the user has chosen none: fluid ounces where it measures in US units,
+    /// millilitres everywhere else, the UK's included. The region, never the app's language, as the welcome's kilograms
+    /// and pounds (spec §3.1, D7, D8).
+    init(measurementSystem: Locale.MeasurementSystem) {
+        self = measurementSystem == .us ? .fluidOunces : .millilitres
+    }
+
+    /// The figure drawn for `millilitres`: in fluid ounces the nearest whole ounce,
+    /// `(2 · ml · 16,000,000 + 473,176,473) ÷ (2 · 473,176,473)` — a tie cannot happen, since the numerator is odd and the
+    /// divisor even — and in millilitres the millilitres. A negative figure converts as its magnitude, signed.
+    func shown(_ millilitres: Int) -> Int {
+        guard self == .fluidOunces else { return millilitres }
+        let magnitude = Int(min(millilitres.magnitude, UInt(Self.shownCeiling)))
+        let figure = (2 * magnitude * Self.denominator + Self.numerator) / (2 * Self.numerator)
+        return millilitres < 0 ? -figure : figure
+    }
+
+    /// The millilitres kept for a figure set in this unit: in fluid ounces the fewest whole millilitres that hold it,
+    /// `⌈figure · 473,176,473 ÷ 16,000,000⌉`, so ``shown(_:)`` reads it back as the same figure.
+    func kept(_ figure: Int) -> Int {
+        guard self == .fluidOunces else { return figure }
+        let magnitude = Int(min(figure.magnitude, UInt(Self.keptCeiling)))
+        let millilitres = (magnitude * Self.numerator + Self.denominator - 1) / Self.denominator
+        return figure < 0 ? -millilitres : millilitres
+    }
+
+    /// Whether `millilitres` is a whole figure in this unit — kept from one. A serving that is not, in fluid ounces, is
+    /// drawn *≈ 8 fl oz* (§3.3.4, E5). Always, in millilitres.
+    func isWhole(_ millilitres: Int) -> Bool {
+        kept(shown(millilitres)) == millilitres
+    }
+
+    /// What a vessel of `millilitres` pours in this unit: in fluid ounces its shown figure, kept, and never less than one
+    /// ounce — a 250 ml Glass shows 8 fl oz and pours 237 ml — so every pour adds up (§3.3.2, E4). The vessel's stored
+    /// amount does not change. In millilitres, the millilitres.
+    func poured(_ millilitres: Int) -> Int {
+        guard self == .fluidOunces else { return millilitres }
+        return kept(max(1, shown(millilitres)))
+    }
+
+    /// `millilitres` on a menu of whole steps: the nearest multiple of `step` in this unit, half up, rounded **once** —
+    /// never to the ounce and then to the step, which can land a step away (2,543 ml is 86 fl oz to the ounce, which
+    /// rounds to 88, and 84 in one rounding). The welcome's suggestion lands on its slider's step through it (spec
+    /// `2026-12-15-release-1-7-design.md` §3.4). A step of 1 or less is ``shown(_:)``. Saturating, its sign kept.
+    func shown(_ millilitres: Int, toTheNearest step: Int) -> Int {
+        guard step > 1 else { return shown(millilitres) }
+        let step = min(step, Self.largestStep)
+        let figure: Int
+        switch self {
+        case .millilitres:
+            let magnitude = Int(min(millilitres.magnitude, UInt(Int.max - step)))
+            figure = (magnitude + step / 2) / step * step
+        case .fluidOunces:
+            // ml ÷ (step × 29.5735295625), half up, in whole numbers:
+            // (2 · ml · 16,000,000 + step · 473,176,473) ÷ (2 · step · 473,176,473), then back onto the step.
+            let ceiling = (Int.max - step * Self.numerator) / (2 * Self.denominator)
+            let magnitude = Int(min(millilitres.magnitude, UInt(ceiling)))
+            figure = (2 * magnitude * Self.denominator + step * Self.numerator) / (2 * step * Self.numerator) * step
+        }
+        return millilitres < 0 ? -figure : figure
+    }
+
+    /// The largest step ``shown(_:toTheNearest:)`` takes, so `step × numerator` cannot overflow: far past any menu.
+    private static let largestStep = 1_000_000
+
+    /// A total drawn beside its goal: never the goal's figure before the goal is reached (§3.3.3). Below the goal it
+    /// reads at most one under the goal's figure — 1,997 ml would otherwise read 68 of 68 fl oz.
+    func total(_ millilitres: Int, against goal: Int) -> Int {
+        let figure = shown(millilitres)
+        guard millilitres < goal else { return figure }
+        return max(0, min(figure, shown(goal) - 1))
+    }
+
+    /// What is left of the goal: the goal's figure less ``total(_:against:)``, so the two always add up to the goal's
+    /// figure and nothing is left only once the goal is reached.
+    func remaining(_ millilitres: Int, of goal: Int) -> Int {
+        guard millilitres < goal else { return 0 }
+        return shown(goal) - total(millilitres, against: goal)
+    }
+
+    /// A gap — how far behind, how far short, another so much — drawn: never nothing while there is one.
+    func gap(_ millilitres: Int) -> Int {
+        guard millilitres > 0 else { return 0 }
+        return max(1, shown(millilitres))
+    }
+
+    /// The key a figure in this unit is drawn or spoken through: `millilitreKey` itself, or in fluid ounces its twin,
+    /// named after it — *ml* becomes *fl oz* and *millilitres* *fluid ounces* — so a key and its twin sit side by side in
+    /// every catalogue, and one choice is made here for every surface (§3.6). Never handed a key a figure in this unit
+    /// does not reach: caffeine's strengths per 100 ml stay millilitres (E7). `LocalizationTests` holds every twin.
+    func key(_ millilitreKey: String) -> String {
+        guard self == .fluidOunces else { return millilitreKey }
+        guard millilitreKey != "ml" else { return "fl oz" }
+        return millilitreKey
+            .replacingOccurrences(of: "millilitres", with: "fluid ounces")
+            .replacingOccurrences(of: " ml", with: " fl oz")
+    }
+}
+
+private struct VolumeUnitKey: EnvironmentKey {
+    /// Millilitres, the unit every figure was drawn in before 1.7, for a preview or a detached subtree.
+    static let defaultValue: VolumeUnit = .millilitres
+}
+
+extension EnvironmentValues {
+
+    /// The unit every volume in this subtree is drawn and spoken in — injected at each root beside ``strings`` and
+    /// `\.locale`: the manager's on the phone, the snapshot's in a widget, the mirror's on the watch (rule `50-views`).
+    var volumeUnit: VolumeUnit {
+        get { self[VolumeUnitKey.self] }
+        set { self[VolumeUnitKey.self] = newValue }
     }
 }
 
@@ -4296,6 +4521,11 @@ struct WaterSnapshot: Sendable, Equatable {
     /// the fields above it, so the memberwise callers build.
     nonisolated var theme: AppTheme = .aurora
 
+    /// The unit every figure a widget draws or speaks is in — the stored one, or the device's measurement system's while
+    /// none is stored (spec `2026-12-15-release-1-7-design.md` §3.5). ``serving`` is already poured in it. Defaulted, like
+    /// the fields above it.
+    nonisolated var unit: VolumeUnit = .millilitres
+
     /// Fraction of the goal reached today, clamped to `0...1`.
     nonisolated var progress: Double {
         min(max(progressUnclamped, 0), 1)
@@ -4448,12 +4678,13 @@ nonisolated struct Caffeine: Equatable, Hashable, Sendable, Identifiable {
     /// What `.sheet(item:)` tells one opening from another (rule `50-views`).
     var id: [Int] { stored }
 
-    /// Milligrams in every 100 ml of the drink: coffee's and tea's are the user's; water, juice and milk carry none.
+    /// Milligrams in every 100 ml of the drink: coffee's and tea's are the user's; water, juice, milk and *Other*
+    /// carry none — *Other* is the long tail, and a guess at its caffeine would be a figure the user never set.
     func strength(of drink: Drink) -> Int {
         switch drink {
         case .coffee: return coffee
         case .tea: return tea
-        case .water, .juice, .milk: return 0
+        case .water, .juice, .milk, .other: return 0
         }
     }
 
@@ -4519,6 +4750,9 @@ nonisolated struct LiveWaterAttributes: Codable, Hashable, Sendable {
         var languageCode: String?
         /// ``AppTheme/code``: `nil` is Aurora.
         var themeCode: String?
+        /// The unit the app resolved, `nil` in an activity started before 1.7, which therefore still decodes and draws
+        /// in millilitres (spec `2026-12-15-release-1-7-design.md` §3.5).
+        var unitCode: String? = nil
     }
 }
 
@@ -4532,7 +4766,8 @@ extension LiveWaterAttributes.ContentState {
             serving: snapshot.serving,
             servingGlyph: snapshot.servingGlyph,
             languageCode: snapshot.language.code,
-            themeCode: snapshot.theme.code
+            themeCode: snapshot.theme.code,
+            unitCode: snapshot.unit.code
         )
     }
 
@@ -4546,7 +4781,8 @@ extension LiveWaterAttributes.ContentState {
             language: AppLanguage(code: languageCode),
             serving: serving,
             servingGlyph: servingGlyph,
-            theme: AppTheme(code: themeCode)
+            theme: AppTheme(code: themeCode),
+            unit: VolumeUnit(code: unitCode) ?? .millilitres
         )
         return stale ? drawn.rolledOver() : drawn
     }
@@ -4656,6 +4892,10 @@ nonisolated struct WristMirror: Codable, Sendable, Equatable {
     /// The theme's code since set C — `nil` for Aurora, and in a mirror from before it. A defaulted optional `var`,
     /// for ``vessels``' reasons.
     var themeCode: String? = nil
+    /// The phone's unit since 1.7, resolved — never its region — and ``servings`` are poured in it, so the watch logs
+    /// the whole ounces it draws. `nil` in a mirror from before it, when the watch follows its own region. A defaulted
+    /// optional `var`, for ``vessels``' reasons (spec `2026-12-15-release-1-7-design.md` §3.5).
+    var unitCode: String? = nil
 
     /// One of Home's three vessels as the watch draws it: its glyph's code (``VesselGlyph``'s raw value) and the
     /// name the user typed — `nil` for a standard vessel, which the watch names from its own catalogue in the
@@ -5073,7 +5313,8 @@ extension DataManager {
     nonisolated static func snapshot(
         defaults: UserDefaults = DataManager.sharedDefaults,
         calendar: Calendar = .waterBuddyDay,
-        now: Date = Date()
+        now: Date = Date(),
+        measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem
     ) -> WaterSnapshot {
         var water = defaults.integer(forKey: Key.currentWater).clamped(to: 0...maximumDailyIntake)
 
@@ -5085,20 +5326,23 @@ extension DataManager {
             water = 0
         }
 
+        let unit = resolveVolumeUnit(in: defaults, measurementSystem: measurementSystem)
         return WaterSnapshot(
             currentWater: water,
             dailyGoal: resolveDailyGoal(in: defaults),
             language: resolveLanguage(in: defaults),
             // The middle vessel — the one the widget's single button logs and draws, and the one the
-            // Siri shortcut logs.
-            serving: usualServing(in: defaults),
+            // Siri shortcut logs — as poured in the unit.
+            serving: usualServing(in: defaults, unit: unit),
             // The week widget's bars; the day of `now` is laid over them from `water`
             // (``WaterSnapshot/week(endingOn:calendar:)``).
             weekTotals: readWeekTotals(from: defaults),
             // That middle vessel's glyph, which the Control Center control draws (D19).
             servingGlyph: usualGlyph(in: defaults),
             // The theme the Home Screen and week widgets draw in (§3.5).
-            theme: resolveTheme(in: defaults)
+            theme: resolveTheme(in: defaults),
+            // The unit every widget draws and speaks a figure in (spec `2026-12-15-release-1-7-design.md` §3.5).
+            unit: unit
         )
     }
 

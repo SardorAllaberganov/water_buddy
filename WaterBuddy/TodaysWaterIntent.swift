@@ -57,25 +57,45 @@ struct TodaysWaterIntent: AppIntent {
     /// Each key is written out rather than left to the interpolation, so the catalogue's key is
     /// positional and Russian can put its figures where its grammar wants them (rule `70-privacy`);
     /// the figures ride in the default value.
+    ///
+    /// **In the snapshot's unit** (spec `2026-12-15-release-1-7-design.md` §3.5): the total beside the goal never reads the
+    /// goal's figure early, and what is left is the goal's figure less it, so the two add up. A resource's key is a
+    /// static string, so each unit's keys are written out.
     nonisolated static func answer(for snapshot: WaterSnapshot) -> LocalizedStringResource {
-        let water = snapshot.currentWater
-        let left = snapshot.remaining
-        if water == 0 {
-            return LocalizedStringResource(
-                "Nothing logged yet today — %1$lld millilitres to go.",
-                defaultValue: "Nothing logged yet today — \(left) millilitres to go."
-            )
+        let unit = snapshot.unit
+        let water = unit.total(snapshot.currentWater, against: snapshot.dailyGoal)
+        let left = unit.remaining(snapshot.currentWater, of: snapshot.dailyGoal)
+        if snapshot.currentWater == 0 {
+            return unit == .fluidOunces
+                ? LocalizedStringResource(
+                    "Nothing logged yet today — %1$lld fluid ounces to go.",
+                    defaultValue: "Nothing logged yet today — \(left) fluid ounces to go."
+                )
+                : LocalizedStringResource(
+                    "Nothing logged yet today — %1$lld millilitres to go.",
+                    defaultValue: "Nothing logged yet today — \(left) millilitres to go."
+                )
         }
         if snapshot.hasReachedGoal {
-            return LocalizedStringResource(
-                "%1$lld millilitres so far today — you've reached your goal.",
-                defaultValue: "\(water) millilitres so far today — you've reached your goal."
-            )
+            return unit == .fluidOunces
+                ? LocalizedStringResource(
+                    "%1$lld fluid ounces so far today — you've reached your goal.",
+                    defaultValue: "\(water) fluid ounces so far today — you've reached your goal."
+                )
+                : LocalizedStringResource(
+                    "%1$lld millilitres so far today — you've reached your goal.",
+                    defaultValue: "\(water) millilitres so far today — you've reached your goal."
+                )
         }
-        return LocalizedStringResource(
-            "%1$lld millilitres so far today — %2$lld millilitres to go.",
-            defaultValue: "\(water) millilitres so far today — \(left) millilitres to go."
-        )
+        return unit == .fluidOunces
+            ? LocalizedStringResource(
+                "%1$lld fluid ounces so far today — %2$lld fluid ounces to go.",
+                defaultValue: "\(water) fluid ounces so far today — \(left) fluid ounces to go."
+            )
+            : LocalizedStringResource(
+                "%1$lld millilitres so far today — %2$lld millilitres to go.",
+                defaultValue: "\(water) millilitres so far today — \(left) millilitres to go."
+            )
     }
 
     /// `@MainActor`, as on both sibling intents, though nothing here needs it — ``answer(for:)`` and

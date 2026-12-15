@@ -156,15 +156,19 @@ final class LiveWater {
     }
 
     /// Today as the manager holds it: the figures the widgets' snapshot carries, read from the observed state, so a
-    /// change to any of them is watched.
+    /// change to any of them is watched — the unit among them, and the Glass as poured in it, which is what the button
+    /// logs, as ``DataManager/usualServing(in:unit:)`` is the widgets' (spec `2026-12-15-release-1-7-design.md` §3.5;
+    /// until the 1.7 review the content carried neither, and the activity drew millilitres in fluid ounces).
     private var today: WaterSnapshot {
-        WaterSnapshot(
+        let unit = manager.volumeUnit
+        return WaterSnapshot(
             currentWater: manager.currentWater,
             dailyGoal: manager.dailyGoal,
             language: manager.language,
-            serving: manager.servings[DataManager.usualSlot],
+            serving: unit.poured(manager.servings[DataManager.usualSlot]),
             servingGlyph: manager.vessels.home[DataManager.usualSlot].glyph.symbol,
-            theme: manager.theme
+            theme: manager.theme,
+            unit: unit
         )
     }
 

@@ -21,6 +21,7 @@ struct CaffeineSheet: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     /// Bumped by every step and switch, for the selection tick (rule `60-design-system`).
@@ -101,7 +102,9 @@ struct CaffeineSheet: View {
     private func strength(of drink: Drink, title: LocalizedStringKey, menu: [Int],
                           changed: @escaping (Int) -> Caffeine) -> some View {
         let value = manager.caffeine.strength(of: drink)
-        let glass = manager.servings[DataManager.usualSlot]
+        // The Glass as it pours in the unit, so the line says what a US label does: 95 mg in an 8 fl oz Glass of coffee.
+        // The strengths stay per 100 ml in both units (spec `2026-12-15-release-1-7-design.md` E7).
+        let glass = unit.poured(manager.servings[DataManager.usualSlot])
         return VStack(alignment: .leading, spacing: 4) {
             stepper(
                 title,
@@ -110,7 +113,7 @@ struct CaffeineSheet: View {
                 drawn: strings.figure("%1$@ mg per 100 ml", value, locale: locale),
                 spoken: strings.localized("%1$d milligrams per 100 millilitres", value, locale: locale)
             )
-            Text(strings.figure("A %1$@ ml serving: %2$@ mg", glass,
+            Text(strings.figure(unit.key("A %1$@ ml serving: %2$@ mg"), unit.shown(glass),
                                 manager.caffeine.milligrams(in: glass, of: drink), locale: locale))
                 .note()
                 // The stepper already speaks the strength; the line is the same figure worked out.

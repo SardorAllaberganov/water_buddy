@@ -105,7 +105,7 @@ struct HistoryServingTests {
     /// show a different figure from the row the user tapped, so the bounds widen to contain it.
     @Test(arguments: [1, 50, 250, 1_000, 1_150, 4_000, DataManager.maximumDailyIntake])
     func theSliderBoundsAlwaysContainTheServingBeingEdited(amount: Int) {
-        let bounds = HistoryView.sliderBounds(forAmount: amount)
+        let bounds = HistoryView.sliderBounds(forAmount: amount, unit: .millilitres)
 
         #expect(bounds.contains(amount))
         #expect(bounds.lowerBound <= HistoryView.servingRange.lowerBound)
@@ -117,7 +117,7 @@ struct HistoryServingTests {
     /// be able to show every one — including a vessel a hand-edited suite put outside the offer.
     @Test(arguments: [[150, 250, 500], [1, 30, 5_000], [1_000, 1_000, 1_000], []])
     func theSliderBoundsContainEveryVesselShortcut(vessels: [Int]) {
-        let bounds = HistoryView.sliderBounds(forAmount: 250, vessels: vessels)
+        let bounds = HistoryView.sliderBounds(forAmount: 250, vessels: vessels, unit: .millilitres)
 
         for vessel in vessels {
             #expect(bounds.contains(vessel))
@@ -161,22 +161,22 @@ struct HistoryLayoutTests {
     @Test func aServingIsNamedForTheVesselItsAmountEquals() {
         let amounts = [150, 250, 500]
 
-        #expect(HistoryView.vessel(forAmount: 150, library: .standard(amounts: amounts))?.nameKey == "Cup")
-        #expect(HistoryView.vessel(forAmount: 250, library: .standard(amounts: amounts))?.nameKey == "Glass")
-        #expect(HistoryView.vessel(forAmount: 500, library: .standard(amounts: amounts))?.nameKey == "Bottle")
+        #expect(HistoryView.vessel(forAmount: 150, library: .standard(amounts: amounts), unit: .millilitres)?.nameKey == "Cup")
+        #expect(HistoryView.vessel(forAmount: 250, library: .standard(amounts: amounts), unit: .millilitres)?.nameKey == "Glass")
+        #expect(HistoryView.vessel(forAmount: 500, library: .standard(amounts: amounts), unit: .millilitres)?.nameKey == "Bottle")
     }
 
     /// A log stores an amount and nothing else, so any other amount has no name to draw.
     @Test func anAmountNoVesselHoldsIsNotNamed() {
-        #expect(HistoryView.vessel(forAmount: 300, library: .standard(amounts: [150, 250, 500])) == nil)
-        #expect(HistoryView.vessel(forAmount: 250, library: VesselLibrary(home: [], more: [])) == nil)
+        #expect(HistoryView.vessel(forAmount: 300, library: .standard(amounts: [150, 250, 500]), unit: .millilitres) == nil)
+        #expect(HistoryView.vessel(forAmount: 250, library: VesselLibrary(home: [], more: []), unit: .millilitres) == nil)
     }
 
     /// Two vessels may hold one amount — the user is allowed to choose that. The Glass is what
     /// every one-tap door logs, so it is the likelier source and is checked first.
     @Test func theGlassIsCheckedFirstWhenTwoVesselsShareAnAmount() {
-        #expect(HistoryView.vessel(forAmount: 250, library: .standard(amounts: [250, 250, 500]))?.nameKey == "Glass")
-        #expect(HistoryView.vessel(forAmount: 250, library: .standard(amounts: [250, 300, 250]))?.nameKey == "Cup")
+        #expect(HistoryView.vessel(forAmount: 250, library: .standard(amounts: [250, 250, 500]), unit: .millilitres)?.nameKey == "Glass")
+        #expect(HistoryView.vessel(forAmount: 250, library: .standard(amounts: [250, 300, 250]), unit: .millilitres)?.nameKey == "Cup")
     }
 
     // MARK: The strip

@@ -68,6 +68,19 @@ struct HistoryView: View {
     /// enough that a drag lands on a round number.
     static let servingStep = 50
 
+    /// The menu's fluid-ounce twin: the whole ounces whose millilitres, kept, lie inside ``servingRange`` — 2 fl oz
+    /// (60 ml) to 33 (976 ml), by one — so switching back never shows a serving outside it (spec
+    /// `2026-12-15-release-1-7-design.md` §3.4, rule `50-views`).
+    static let servingRangeOunces = 2...33
+
+    /// The ounce menu's step: one, since an ounce is already more than half of ``servingStep``.
+    static let servingStepOunces = 1
+
+    /// The serving menu in `unit`, in that unit's figures.
+    static func servingMenu(in unit: VolumeUnit) -> (range: ClosedRange<Int>, step: Int) {
+        unit == .fluidOunces ? (servingRangeOunces, servingStepOunces) : (servingRange, servingStep)
+    }
+
     /// The bounds the editor's slider actually offers for a serving of `amount`.
     ///
     /// ``servingRange`` is the menu, but it cannot be the whole story. The seed migration inserts a
@@ -83,11 +96,15 @@ struct HistoryView: View {
     ///
     /// `max(1, …)` keeps the range well-formed even for a value the store should never hold, so a
     /// corrupt row opens an editor rather than trapping on an invalid `ClosedRange`.
-    static func sliderBounds(forAmount amount: Int, vessels: [Int] = []) -> ClosedRange<Int> {
-        let offered = ([amount] + vessels).map { max(1, $0) }
-        let least = offered.min() ?? servingRange.lowerBound
-        let most = offered.max() ?? servingRange.upperBound
-        return min(servingRange.lowerBound, least)...max(servingRange.upperBound, most)
+    ///
+    /// **In `unit`'s figures**: in fluid ounces the ounce menu, widened to the figures the amount and the vessels show
+    /// (spec `2026-12-15-release-1-7-design.md` §3.4).
+    static func sliderBounds(forAmount amount: Int, vessels: [Int] = [], unit: VolumeUnit) -> ClosedRange<Int> {
+        let menu = servingMenu(in: unit).range
+        let offered = ([amount] + vessels).map { max(1, unit.shown($0)) }
+        let least = offered.min() ?? menu.lowerBound
+        let most = offered.max() ?? menu.upperBound
+        return min(menu.lowerBound, least)...max(menu.upperBound, most)
     }
 
     /// The day the screen shows: the selection while the window still holds it, otherwise today.
@@ -148,9 +165,13 @@ struct HistoryView: View {
     /// a guess from today's vessels: it is shown, never spoken, and it changes when the vessels
     /// do. The Glass is checked first — it is what the widget, Siri, the Control Center control
     /// and the watch all log, so when two vessels hold one amount it is the likelier source.
-    nonisolated static func vessel(forAmount amount: Int, library: VesselLibrary) -> HomeView.Serving? {
-        let row = HomeView.servings(library: library)
-        return row.first { $0.isUsual && $0.amount == amount } ?? row.first { $0.amount == amount }
+    ///
+    /// **It matches on the figure `unit` shows**, so in fluid ounces a Glass poured as 237 ml and one logged as 250 ml
+    /// before the switch are both the 8 fl oz Glass (spec `2026-12-15-release-1-7-design.md` §3.3.4).
+    nonisolated static func vessel(forAmount amount: Int, library: VesselLibrary, unit: VolumeUnit) -> HomeView.Serving? {
+        let row = HomeView.servings(library: library, unit: unit)
+        let figure = unit.shown(amount)
+        return row.first { $0.isUsual && unit.shown($0.amount) == figure } ?? row.first { unit.shown($0.amount) == figure }
     }
 
     /// The screen's side margin — the one every tab shares (``ScreenMetrics``). The week card's
@@ -237,19 +258,57 @@ struct HistoryView: View {
         (Decimal(millilitres) / 1_000).formatted(.number.precision(.fractionLength(1)).locale(locale))
     }
 
+    /// A month's total, drawn: litres to one decimal in millilitres, and grouped whole fluid ounces in ounces — no
+    /// pints or gallons (spec `2026-12-15-release-1-7-design.md` §3.3.5, E6). The month's figures and the recap's card
+    /// both draw it.
+    nonisolated static func drawnMonthTotal(_ millilitres: Int, unit: VolumeUnit, strings: Bundle, locale: Locale) -> String {
+        guard unit == .fluidOunces else {
+            return strings.localized("%1$@ L", litres(millilitres, locale: locale), locale: locale)
+        }
+        return strings.figure(unit.key("%1$@ ml"), unit.shown(millilitres), locale: locale)
+    }
+
+    /// A serving's amount as its row draws it: its figure in `unit`, marked *≈* where it is not whole in it — in fluid
+    /// ounces, a serving logged in millilitres before the switch or by a Shortcut (§3.3.4, E5). Whole servings carry no
+    /// mark, so the sign appears only where the figures cannot add up exactly.
+    nonisolated static func drawnAmount(_ millilitres: Int, unit: VolumeUnit, strings: Bundle, locale: Locale) -> String {
+        let key = unit.isWhole(millilitres) ? unit.key("%1$@ ml") : "≈ %1$@ fl oz"
+        return strings.figure(key, unit.shown(millilitres), locale: locale)
+    }
+
+    /// What VoiceOver says of a serving: its amount in `unit` — *about* where the row draws *≈* — and before it the drink,
+    /// when that is not water, and after it the caffeine, where there is some to say (spec
+    /// `2026-11-27-other-drinks-design.md` §6; `2026-12-15-release-1-7-design.md` §3.6).
+    nonisolated static func spokenServing(_ millilitres: Int, drink: String?, caffeine: Int?, unit: VolumeUnit,
+                                          strings: Bundle, locale: Locale) -> String {
+        let about = !unit.isWhole(millilitres)
+        let figure = unit.shown(millilitres)
+        guard let drink else {
+            return strings.localized(about ? "about %1$d fluid ounces" : unit.key("%1$d millilitres"), figure, locale: locale)
+        }
+        if let caffeine {
+            let key = about ? "%1$@, about %2$d fluid ounces, %3$d milligrams of caffeine"
+                : unit.key("%1$@, %2$d millilitres, %3$d milligrams of caffeine")
+            return strings.localized(key, drink, figure, caffeine, locale: locale)
+        }
+        return strings.localized(about ? "%1$@, about %2$d fluid ounces" : unit.key("%1$@, %2$d millilitres"),
+                                 drink, figure, locale: locale)
+    }
+
     /// A month's change, drawn — naming no month: Russian would need it in the prepositional case,
     /// which Foundation does not produce (spec `2026-10-22-month-view-design.md` §3.11). The month's
     /// figures and the recap's card both draw it (spec `2026-10-24-monthly-recap-design.md` §3.4).
-    nonisolated static func drawnChange(_ change: Int, strings: Bundle, locale: Locale) -> String {
-        if change > 0 { return strings.figure("Up %1$@ ml on the month before", change, locale: locale) }
-        if change < 0 { return strings.figure("Down %1$@ ml on the month before", -change, locale: locale) }
+    /// In `unit`, a change of a few millilitres drawn as at least one ounce: never *Up 0 fl oz*.
+    nonisolated static func drawnChange(_ change: Int, unit: VolumeUnit, strings: Bundle, locale: Locale) -> String {
+        if change > 0 { return strings.figure(unit.key("Up %1$@ ml on the month before"), unit.gap(change), locale: locale) }
+        if change < 0 { return strings.figure(unit.key("Down %1$@ ml on the month before"), unit.gap(-change), locale: locale) }
         return strings.localizedString(forKey: "The same as the month before", value: nil, table: nil)
     }
 
-    /// A month's change, spoken in millilitres.
-    nonisolated static func spokenChange(_ change: Int, strings: Bundle, locale: Locale) -> String {
-        if change > 0 { return strings.localized("Up %1$d millilitres on the month before", change, locale: locale) }
-        if change < 0 { return strings.localized("Down %1$d millilitres on the month before", -change, locale: locale) }
+    /// A month's change, spoken in the unit it is drawn in.
+    nonisolated static func spokenChange(_ change: Int, unit: VolumeUnit, strings: Bundle, locale: Locale) -> String {
+        if change > 0 { return strings.localized(unit.key("Up %1$d millilitres on the month before"), unit.gap(change), locale: locale) }
+        if change < 0 { return strings.localized(unit.key("Down %1$d millilitres on the month before"), unit.gap(-change), locale: locale) }
         return strings.localizedString(forKey: "The same as the month before", value: nil, table: nil)
     }
 
@@ -302,6 +361,7 @@ struct HistoryView: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PremiumStore.self) private var premium
@@ -497,7 +557,8 @@ struct HistoryView: View {
                 range: manager.correctionRange(),
                 // The middle vessel, `DataManager.usualSlot` — the serving the widget logs, so the sheet
                 // starts where the user's own "usual glass" is, whatever vessel stands there.
-                startingAmount: manager.servings[DataManager.usualSlot]
+                // As poured in the unit: in fluid ounces the Glass's whole ounces, kept (spec `2026-12-15` §3.3.2).
+                startingAmount: unit.poured(manager.servings[DataManager.usualSlot])
             ) { saved in
                 // Follow the serving to the day it landed on. The model answers which day that is,
                 // on its own calendar — a view holds none (rule `30-rollover`).
@@ -660,7 +721,7 @@ struct HistoryView: View {
 
                     // Read-only, for every day (spec §3.4): no sheet, no swipe.
                     ForEach(logs, id: \.id) { log in
-                        ServingRow(log: log, vessel: Self.vessel(forAmount: log.amount, library: manager.vessels),
+                        ServingRow(log: log, vessel: Self.vessel(forAmount: log.amount, library: manager.vessels, unit: unit),
                                    caffeine: caffeine(of: log), edit: nil)
                             .historyRow(top: 5, bottom: 5, sides: Self.margin)
                     }
@@ -740,7 +801,7 @@ struct HistoryView: View {
     /// nothing the page would not (§3.5). Only an English page is handed to it.
     @ViewBuilder
     private func insightPanes(_ insights: WeekInsights, _ content: WeekInsights.Content) -> some View {
-        let page = InsightCopy.page(for: content, library: manager.vessels, in: strings, locale: locale)
+        let page = InsightCopy.page(for: content, library: manager.vessels, unit: unit, in: strings, locale: locale)
         let english = InsightWriter.speaksEnglish(manager.language)
         let note = english ? writer.note(for: page) : nil
         let shown = note ?? page
@@ -844,7 +905,8 @@ struct HistoryView: View {
             // that computed it for itself is how the two start disagreeing
             // (rule `10-architecture`). Grouped by the app's locale, like Home's.
             VStack(alignment: .leading, spacing: 4) {
-                Text(strings.figure("%1$@ of %2$@ ml", shownTotal, manager.dailyGoal, locale: locale))
+                Text(strings.figure(unit.key("%1$@ of %2$@ ml"), unit.total(shownTotal, against: manager.dailyGoal),
+                                    unit.shown(manager.dailyGoal), locale: locale))
                     .fontDesign(.rounded)
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(shownTotal)))
@@ -915,7 +977,9 @@ struct HistoryView: View {
     private func heading(_ title: Text) -> some View {
         title
             .accessibilityLabel(spokenDay)
-            .accessibilityValue(strings.localized("%1$d of %2$d millilitres", shownTotal, manager.dailyGoal, locale: locale))
+            .accessibilityValue(strings.localized(unit.key("%1$d of %2$d millilitres"),
+                                                  unit.total(shownTotal, against: manager.dailyGoal),
+                                                  unit.shown(manager.dailyGoal), locale: locale))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -963,7 +1027,7 @@ struct HistoryView: View {
                 log: log,
                 // The amounts are read here, in a `body`, which is what registers the observation
                 // that renames a row after the vessels are edited.
-                vessel: Self.vessel(forAmount: log.amount, library: manager.vessels),
+                vessel: Self.vessel(forAmount: log.amount, library: manager.vessels, unit: unit),
                 caffeine: caffeine(of: log)
             ) { editor = .editing(log) }
             .arrives(arrived, order: 2)
@@ -1095,6 +1159,7 @@ private struct HistoryCard: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.aurora) private var aurora
@@ -1188,9 +1253,9 @@ private struct HistoryCard: View {
             // ride on its title as a value, and the figures that draw them are hidden below.
             // Spoken grouped, as the figures are drawn (rule `50-views`).
             .accessibilityValue(strings.localized(
-                "Average %1$d millilitres. Best %2$d millilitres. Goal met on %3$d of %4$d days.",
-                DaySummary.average(of: manager.history),
-                DaySummary.best(of: manager.history),
+                unit.key("Average %1$d millilitres. Best %2$d millilitres. Goal met on %3$d of %4$d days."),
+                unit.shown(DaySummary.average(of: manager.history)),
+                unit.shown(DaySummary.best(of: manager.history)),
                 DaySummary.daysMet(in: manager.history, goal: manager.dailyGoal),
                 manager.history.count,
                 locale: locale
@@ -1261,7 +1326,7 @@ private struct HistoryCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name(of: day))
-        .accessibilityValue(strings.localized("%1$d millilitres", day.total, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(day.total), locale: locale))
         .accessibilityAddTraits(isShown ? [.isSelected] : [])
     }
 
@@ -1400,8 +1465,8 @@ private struct HistoryCard: View {
     /// already speaks all three as its value.
     private var figures: some View {
         let stats: [(figure: String, label: LocalizedStringKey)] = [
-            (strings.figure("%1$@ ml", DaySummary.average(of: manager.history), locale: locale), "Average"),
-            (strings.figure("%1$@ ml", DaySummary.best(of: manager.history), locale: locale), "Best day"),
+            (strings.figure(unit.key("%1$@ ml"), unit.shown(DaySummary.average(of: manager.history)), locale: locale), "Average"),
+            (strings.figure(unit.key("%1$@ ml"), unit.shown(DaySummary.best(of: manager.history)), locale: locale), "Best day"),
             (
                 strings.figure(
                     "%1$@ of %2$@",
@@ -1631,6 +1696,7 @@ private struct MonthCard: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     /// The month on screen, or `nil` before its first read has answered.
@@ -1823,7 +1889,9 @@ private struct MonthCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name(of: day))
-        .accessibilityValue(strings.localized("%1$d of %2$d millilitres", day.summary.total, manager.dailyGoal, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d of %2$d millilitres"),
+                                              unit.total(day.summary.total, against: manager.dailyGoal),
+                                              unit.shown(manager.dailyGoal), locale: locale))
         .accessibilityAddTraits(isOpened ? [.isSelected] : [])
     }
 
@@ -1897,6 +1965,7 @@ private struct OpenedDayHeading: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     let day: MonthHistory.Day
 
@@ -1915,9 +1984,12 @@ private struct OpenedDayHeading: View {
             .fixedSize(horizontal: false, vertical: true)
             .legibleOnBackdrop()
             .accessibilityAddTraits(.isHeader)
-            .accessibilityValue(strings.localized("%1$d of %2$d millilitres", day.summary.total, manager.dailyGoal, locale: locale))
+            .accessibilityValue(strings.localized(unit.key("%1$d of %2$d millilitres"),
+                                                  unit.total(day.summary.total, against: manager.dailyGoal),
+                                                  unit.shown(manager.dailyGoal), locale: locale))
 
-            Text(strings.figure("%1$@ of %2$@ ml", day.summary.total, manager.dailyGoal, locale: locale))
+            Text(strings.figure(unit.key("%1$@ of %2$@ ml"), unit.total(day.summary.total, against: manager.dailyGoal),
+                                unit.shown(manager.dailyGoal), locale: locale))
                 .font(.subheadline.weight(.semibold))
                 .fontDesign(.rounded)
                 .monospacedDigit()
@@ -1937,6 +2009,7 @@ private struct MonthFigures: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     let month: MonthHistory
@@ -1976,12 +2049,12 @@ private struct MonthFigures: View {
             spoken: strings.localized("%1$d days", month.bestRun, locale: locale),
             fixed: fixed
         )
-        // Litres drawn, millilitres spoken, as the sliders speak them (spec §3.9).
+        // Litres drawn, millilitres spoken, as the sliders speak them (spec §3.9); in fluid ounces, ounces both.
         tile(
-            strings.localized("%1$@ L", HistoryView.litres(month.total, locale: locale), locale: locale),
-            from: strings.localized("%1$@ L", HistoryView.litres(0, locale: locale), locale: locale),
+            HistoryView.drawnMonthTotal(month.total, unit: unit, strings: strings, locale: locale),
+            from: HistoryView.drawnMonthTotal(0, unit: unit, strings: strings, locale: locale),
             label: Text("This month", bundle: strings),
-            spoken: strings.localized("%1$d millilitres", month.total, locale: locale),
+            spoken: strings.localized(unit.key("%1$d millilitres"), unit.shown(month.total), locale: locale),
             fixed: fixed
         )
     }
@@ -2014,10 +2087,10 @@ private struct MonthFigures: View {
     private func averageLine(_ average: Int) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(strings.figure("Average %1$@ ml a day", average, locale: locale))
+                Text(strings.figure(unit.key("Average %1$@ ml a day"), unit.shown(average), locale: locale))
                     .font(.subheadline.weight(.bold))
                 if let change = month.change {
-                    Text(HistoryView.drawnChange(change, strings: strings, locale: locale))
+                    Text(HistoryView.drawnChange(change, unit: unit, strings: strings, locale: locale))
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.9))
                 }
@@ -2040,8 +2113,8 @@ private struct MonthFigures: View {
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .liquidGlass(density: .frosted, elevation: .raised)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(strings.localized("Average %1$d millilitres a day", average, locale: locale))
-        .accessibilityValue(month.change.map { HistoryView.spokenChange($0, strings: strings, locale: locale) } ?? "")
+        .accessibilityLabel(strings.localized(unit.key("Average %1$d millilitres a day"), unit.shown(average), locale: locale))
+        .accessibilityValue(month.change.map { HistoryView.spokenChange($0, unit: unit, strings: strings, locale: locale) } ?? "")
     }
 }
 
@@ -2270,6 +2343,7 @@ private struct WeekSplit: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     let split: MonthPatterns.Split
@@ -2299,7 +2373,7 @@ private struct WeekSplit: View {
     }
 
     private func row(_ name: Text, _ side: MonthPatterns.Side) -> some View {
-        let figure = Text(strings.figure("%1$@ ml a day", side.average, locale: locale))
+        let figure = Text(strings.figure(unit.key("%1$@ ml a day"), unit.shown(side.average), locale: locale))
             .font(.subheadline.weight(.bold))
             .fontDesign(.rounded)
             .monospacedDigit()
@@ -2323,7 +2397,7 @@ private struct WeekSplit: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
-        .accessibilityValue(strings.localized("%1$d millilitres a day", side.average, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d millilitres a day"), unit.shown(side.average), locale: locale))
     }
 
     /// The average against the goal: the week card's track and its goal line's rule, at the bar's end.
@@ -3074,6 +3148,7 @@ private struct ServingRow: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     let log: WaterLog
@@ -3192,7 +3267,7 @@ private struct ServingRow: View {
     }
 
     private var amount: some View {
-        Text(strings.figure("%1$@ ml", log.amount, locale: locale))
+        Text(HistoryView.drawnAmount(log.amount, unit: unit, strings: strings, locale: locale))
             .font(.body.weight(.bold))
             .fontDesign(.rounded)
             .monospacedDigit()
@@ -3202,14 +3277,8 @@ private struct ServingRow: View {
     /// drink is stored, not guessed, so it is spoken; water rows speak as they always have (spec
     /// `2026-11-27-other-drinks-design.md` §6).
     private var spoken: String {
-        guard log.drink != .water else {
-            return strings.localized("%1$d millilitres", log.amount, locale: locale)
-        }
-        if let caffeine {
-            return strings.localized("%1$@, %2$d millilitres, %3$d milligrams of caffeine", drinkName, log.amount, caffeine,
-                                     locale: locale)
-        }
-        return strings.localized("%1$@, %2$d millilitres", drinkName, log.amount, locale: locale)
+        HistoryView.spokenServing(log.amount, drink: log.drink == .water ? nil : drinkName, caffeine: caffeine, unit: unit,
+                                  strings: strings, locale: locale)
     }
 
     private var drinkName: String {
@@ -3279,6 +3348,7 @@ private struct ServingSheet: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.dismiss) private var dismiss
     @Environment(\.aurora) private var aurora
 
@@ -3326,7 +3396,7 @@ private struct ServingSheet: View {
 
     /// Wide enough for the serving the sheet opened on and for each of the three shortcuts.
     private var bounds: ClosedRange<Int> {
-        HistoryView.sliderBounds(forAmount: openingAmount, vessels: manager.servings)
+        HistoryView.sliderBounds(forAmount: openingAmount, vessels: manager.servings.map(unit.poured), unit: unit)
     }
 
     var body: some View {
@@ -3381,9 +3451,9 @@ private struct ServingSheet: View {
         VStack(spacing: 24) {
             // What, then how much: the drink above the amount, drawn inside the card (spec
             // `2026-11-27-other-drinks-design.md` §6). Closer to the card's edge than the shortcuts, since only
-            // the chosen capsule draws its edge: the room keeps the five on one line wherever it can, and they
-            // wrap where it cannot (`DrinkPicker`).
-            DrinkPicker(selection: drink, glass: false) { drink = $0 }
+            // the chosen capsule draws its edge: the room keeps the six on one line wherever it can, and they
+            // wrap where it cannot (`DrinkPicker`). All six: *Other* is offered here alone (`Drink.home`).
+            DrinkPicker(drinks: Drink.allCases, selection: drink, glass: false) { drink = $0 }
                 .padding(.horizontal, 8)
 
             readout
@@ -3408,13 +3478,13 @@ private struct ServingSheet: View {
         Slider(
             value: sliderValue,
             in: Double(bounds.lowerBound)...Double(bounds.upperBound),
-            step: Double(HistoryView.servingStep)
+            step: Double(HistoryView.servingMenu(in: unit).step)
         )
         .tint(aurora.accent)
         // A `Slider`'s stock VoiceOver value is a percentage of its range, which here would
         // announce "21%" for 250 ml — a number that appears nowhere in the product.
         .accessibilityLabel(Text("Serving amount", bundle: strings))
-        .accessibilityValue(strings.localized("%1$d millilitres", amount, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(amount), locale: locale))
         .padding(.horizontal, 24)
 
         shortcuts
@@ -3471,16 +3541,18 @@ private struct ServingSheet: View {
 
     private func shortcutRow(stacked: Bool) -> some View {
         HStack(spacing: 8) {
-            ForEach(HomeView.servings(library: manager.vessels)) { serving in
+            // As poured in the unit, so a tap sets the whole ounces the shortcut draws (§3.3.2).
+            ForEach(HomeView.servings(library: manager.vessels, unit: unit)) { serving in
                 shortcut(serving, stacked: stacked)
             }
         }
     }
 
     private func shortcut(_ serving: HomeView.Serving, stacked: Bool) -> some View {
-        let isSelected = amount == serving.amount
+        // Selected when the readout shows its figure: in fluid ounces a Glass logged as 250 ml is the 8 fl oz Glass.
+        let isSelected = unit.shown(amount) == unit.shown(serving.amount)
         let glyph = Image(systemName: serving.symbol)
-        let figure = Text(serving.amount, format: .number)
+        let figure = Text(unit.shown(serving.amount), format: .number)
             .monospacedDigit()
 
         return Button {
@@ -3527,23 +3599,23 @@ private struct ServingSheet: View {
         // The glyph is what says "cup" on screen; the name is what says it aloud, and the amount
         // is the value.
         .accessibilityLabel(Text(verbatim: serving.name(in: strings)))
-        .accessibilityValue(strings.localized("%1$d millilitres", serving.amount, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(serving.amount), locale: locale))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     private var readout: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(amount, format: .number)
+            Text(unit.shown(amount), format: .number)
                 // Bounded so the largest accessibility sizes cannot push the figure through the
                 // edges of the card containing it.
                 .font(.system(size: min(readoutSize, 72), weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                .contentTransition(.numericText(value: Double(amount)))
+                .contentTransition(.numericText(value: Double(unit.shown(amount))))
 
             // Sized as a ratio of the figure it annotates, never with its own text style: a fixed
             // style and a scaled hero cross over at the accessibility sizes and the unit ends up
             // larger than the number.
-            Text("ml", bundle: strings)
+            Text(LocalizedStringKey(unit.key("ml")), bundle: strings)
                 .font(.system(size: min(readoutSize, 72) * 0.36, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.8))
         }
@@ -3608,10 +3680,18 @@ private struct ServingSheet: View {
     ///
     /// The `step` already snaps the value; `rounded()` is what stops floating-point dust from
     /// turning 250 into 249.9999999, which truncation would then read as 249.
+    ///
+    /// **In the unit's figures** (rule `50-views`): in fluid ounces the slider runs over whole ounces and writes the
+    /// figure kept, only when it moved — an amount seeded from millilitres starts at its shown ounces and is never
+    /// rewritten by being shown (spec `2026-12-15-release-1-7-design.md` §3.4).
     private var sliderValue: Binding<Double> {
         Binding(
-            get: { Double(amount) },
-            set: { amount = Int($0.rounded()) }
+            get: { Double(unit.shown(amount)) },
+            set: {
+                let figure = Int($0.rounded())
+                guard figure != unit.shown(amount) else { return }
+                amount = unit.kept(figure)
+            }
         )
     }
 }

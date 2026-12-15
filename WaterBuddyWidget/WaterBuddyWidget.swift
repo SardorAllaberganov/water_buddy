@@ -163,6 +163,8 @@ struct HydrationView: View {
             // carries both across via `rolledOver()`.
             .environment(\.strings, entry.snapshot.language.bundle)
             .environment(\.locale, entry.snapshot.language.locale)
+            // The unit every figure is drawn and spoken in, the snapshot's (rule `40-widget`).
+            .environment(\.volumeUnit, entry.snapshot.unit)
             // The stored theme, read from the same snapshot: the aurora, the glass and the button wear it (set C).
             .environment(\.theme, entry.snapshot.theme)
     }
@@ -260,6 +262,7 @@ private struct MediumColumn: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     /// The medium family's hero figure. Scaled, because a widget honours Dynamic Type; bounded
     /// below by the column's own `minimumScaleFactor`.
@@ -267,7 +270,9 @@ private struct MediumColumn: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(strings.localized("%1$d ml", snapshot.currentWater, locale: locale))
+            // Beside the goal, never the goal's figure early (spec `2026-12-15-release-1-7-design.md` §3.3.3).
+            Text(strings.localized(unit.key("%1$d ml"), unit.total(snapshot.currentWater, against: snapshot.dailyGoal),
+                                   locale: locale))
                 .font(.system(size: totalSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.white)
@@ -284,7 +289,7 @@ private struct MediumColumn: View {
             // fixed 28pt hero are the same size at default and cross over at the accessibility
             // sizes — the annotation ends up bigger than the number it annotates. A ratio
             // cannot invert.
-            Text(strings.localized("of %1$d ml", snapshot.dailyGoal, locale: locale))
+            Text(strings.localized(unit.key("of %1$d ml"), unit.shown(snapshot.dailyGoal), locale: locale))
                 .font(.system(size: totalSize * 0.46, weight: .medium, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.85))
@@ -325,6 +330,7 @@ private struct MiniVessel: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     /// A phase picked so both waves show a crest and a trough across the vessel's width rather
     /// than crossing zero flat in the middle.
@@ -395,7 +401,7 @@ private struct MiniVessel: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Today's hydration", bundle: strings))
         // A figure hidden from sight is hidden from speech (rule `65-accessibility`).
-        .accessibilityValue(isQuiet ? "" : strings.localized("%1$d percent. %2$d of %3$d millilitres.", snapshot.percentage, snapshot.currentWater, snapshot.dailyGoal, locale: locale))
+        .accessibilityValue(isQuiet ? "" : snapshot.spokenFigures(in: strings, locale: locale))
     }
 
     @ViewBuilder
@@ -478,6 +484,7 @@ struct PourButton: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     enum Shape {
         case circle, capsule
@@ -507,7 +514,7 @@ struct PourButton: View {
         }
         // Without this the system draws `WidgetBorderedButtonStyle`'s capsule over the primary surface.
         .buttonStyle(.plain)
-        .accessibilityLabel(strings.localized("Add %1$d millilitres", serving, locale: locale))
+        .accessibilityLabel(strings.localized(unit.key("Add %1$d millilitres"), unit.shown(serving), locale: locale))
     }
 
     @ViewBuilder
@@ -521,7 +528,7 @@ struct PourButton: View {
                 .contentShape(Circle())
 
         case .capsule:
-            Text(strings.localized("+%1$d ml", serving, locale: locale))
+            Text(strings.localized(unit.key("+%1$d ml"), unit.shown(serving), locale: locale))
                 .font(.callout.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)

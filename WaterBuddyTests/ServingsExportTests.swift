@@ -57,12 +57,13 @@ struct ServingsExportTests {
             ServingsExport.Serving(amount: 200, timestamp: start.addingTimeInterval(Double(index) * 3_600), drink: drink)
         }
         let lines = text(try file(rows, today: start, calendar: utc)).components(separatedBy: "\r\n")
-        #expect(Array(lines[1...5]) == [
+        #expect(Array(lines[1...6]) == [
             "2026-03-03,08:00,200,water",
             "2026-03-03,09:00,200,tea",
             "2026-03-03,10:00,200,coffee",
             "2026-03-03,11:00,200,juice",
             "2026-03-03,12:00,200,milk",
+            "2026-03-03,13:00,200,other",
         ])
     }
 

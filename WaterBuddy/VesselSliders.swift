@@ -36,8 +36,19 @@ struct VesselSliders: View {
     nonisolated static let range: ClosedRange<Int> = 50...2_000
     nonisolated static let step = 50
 
+    /// The menu's fluid-ounce twin: the whole ounces whose millilitres, kept, lie inside ``range`` — 2 fl oz (60 ml) to
+    /// 67 (1,982 ml), by one (spec `2026-12-15-release-1-7-design.md` §3.4). The vessel editor offers it too.
+    nonisolated static let rangeOunces = 2...67
+    nonisolated static let stepOunces = 1
+
+    /// The vessels' menu in `unit`, in that unit's figures.
+    nonisolated static func menu(in unit: VolumeUnit) -> (range: ClosedRange<Int>, step: Int) {
+        unit == .fluidOunces ? (rangeOunces, stepOunces) : (range, step)
+    }
+
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
 
     /// Which vessel's slider is held, by slot. Its figure is drawn a little larger meanwhile, and a
@@ -84,7 +95,7 @@ struct VesselSliders: View {
                     }
                     Spacer(minLength: 8)
                     ZStack(alignment: .trailing) {
-                        amountText(Self.range.upperBound).hidden()
+                        amountText(unit.kept(Self.menu(in: unit).range.upperBound)).hidden()
                         amount(at: index, anchor: .trailing)
                     }
                 }
@@ -103,8 +114,8 @@ struct VesselSliders: View {
 
             Slider(
                 value: binding(for: index),
-                in: Double(Self.range.lowerBound)...Double(Self.range.upperBound),
-                step: Double(Self.step),
+                in: Double(Self.menu(in: unit).range.lowerBound)...Double(Self.menu(in: unit).range.upperBound),
+                step: Double(Self.menu(in: unit).step),
                 onEditingChanged: { editing in
                     held = editing ? index : nil
                     onDrag(editing)
@@ -117,7 +128,7 @@ struct VesselSliders: View {
             // the user: a `String`, read verbatim, never a `LocalizedStringKey`, which must be a
             // literal and would silently turn a runtime key into the *fallback text*.
             .accessibilityLabel(name)
-            .accessibilityValue(strings.localized("%1$d millilitres", amounts[index], locale: locale))
+            .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(amounts[index]), locale: locale))
         }
     }
 
@@ -147,7 +158,7 @@ struct VesselSliders: View {
     /// A vessel's amount, grouped as every visible volume is (rule `50-views`): a bottle of 1,000
     /// read "1000 ml" here while Home and History drew "1,000 ml".
     private func amountText(_ volume: Int) -> some View {
-        Text(strings.figure("%1$@ ml", volume, locale: locale))
+        Text(strings.figure(unit.key("%1$@ ml"), unit.shown(volume), locale: locale))
             .font(.body.weight(.bold))
             .fontDesign(.rounded)
             .monospacedDigit()
@@ -169,11 +180,12 @@ struct VesselSliders: View {
     /// caller's own confirmation instead.
     private func binding(for index: Int) -> Binding<Double> {
         Binding(
-            get: { Double(amounts[index]) },
+            // In the unit's figures, writing the figure kept only when it moved (rule `50-views`).
+            get: { Double(unit.shown(amounts[index])) },
             set: { value in
                 let stepped = Int(value.rounded())
-                guard stepped != amounts[index] else { return }
-                amounts[index] = stepped
+                guard stepped != unit.shown(amounts[index]) else { return }
+                amounts[index] = unit.kept(stepped)
                 if held != nil { steps += 1 }
             }
         )

@@ -24,7 +24,7 @@ struct GoalSuggestionTests {
         (100, .light, 3_000), (100, .moderate, 3_400), (100, .active, 3_700),
     ])
     func theApprovedTableHolds(kilograms: Int, activity: GoalSuggestion.Activity, goal: Int) {
-        #expect(GoalSuggestion.goal(weight: kilograms, unit: .kilograms, activity: activity, hot: false) == goal)
+        #expect(GoalSuggestion.goal(weight: kilograms, unit: .kilograms, activity: activity, hot: false, volume: .millilitres) == goal)
     }
 
     /// The table's hot-weather column since 1.6: half a litre more (spec
@@ -39,34 +39,46 @@ struct GoalSuggestionTests {
         (100, .light, 3_500), (100, .moderate, 3_900), (100, .active, 4_000),
     ])
     func theHotWeatherColumnHolds(kilograms: Int, activity: GoalSuggestion.Activity, goal: Int) {
-        #expect(GoalSuggestion.goal(weight: kilograms, unit: .kilograms, activity: activity, hot: true) == goal)
+        #expect(GoalSuggestion.goal(weight: kilograms, unit: .kilograms, activity: activity, hot: true, volume: .millilitres) == goal)
     }
 
     /// 155 lb at *Moderate* in the heat: 2,109 + 350 + 500 = 2,959, so 3,000 — the kilogram start's figure too.
+    /// The welcome says *Your goal is 68 fl oz* when the goal already reads as the suggestion: compared as drawn, in the
+    /// unit, never by the millilitres kept — the default 2,000 ml and a suggestion of 68 fl oz, kept as 2,012, read alike
+    /// (the 1.7 review).
+    @Test func aGoalThatReadsAsTheSuggestionIsTheSuggestion() {
+        let suggestion = GoalSuggestion.goal(weight: 66, unit: .kilograms, activity: .light, hot: false, volume: .fluidOunces)
+        #expect(suggestion == 2_012, "66 kg at Light is 1,980 ml, 67 fl oz to the ounce and 68 to the step, kept")
+        #expect(WelcomeView.showsAsTheSuggestion(goal: DataManager.defaultDailyGoal, suggestion: suggestion, in: .fluidOunces))
+        #expect(!WelcomeView.showsAsTheSuggestion(goal: 2_000, suggestion: 2_100, in: .millilitres))
+        #expect(WelcomeView.showsAsTheSuggestion(goal: 2_100, suggestion: 2_100, in: .millilitres))
+        #expect(!WelcomeView.showsAsTheSuggestion(goal: 2_000, suggestion: 2_130, in: .fluidOunces), "68 against 72")
+    }
+
     @Test func aHundredAndFiftyFivePoundsAtModerateInTheHeatIsThreeLitres() {
-        #expect(GoalSuggestion.goal(weight: 155, unit: .pounds, activity: .moderate, hot: true) == 3_000)
+        #expect(GoalSuggestion.goal(weight: 155, unit: .pounds, activity: .moderate, hot: true, volume: .millilitres) == 3_000)
         #expect(GoalSuggestion.hotWeatherMillilitres == 500)
     }
 
     /// The pound's starting weight at the starting activity, beside the kilogram's: 155 lb gives
     /// 2,109 ml, plus 350, rounded to 2,500.
     @Test func aHundredAndFiftyFivePoundsAtModerateIsTwoAndAHalfLitres() {
-        #expect(GoalSuggestion.goal(weight: 155, unit: .pounds, activity: .moderate, hot: false) == 2_500)
+        #expect(GoalSuggestion.goal(weight: 155, unit: .pounds, activity: .moderate, hot: false, volume: .millilitres) == 2_500)
     }
 
     @Test func aLightWeightIsLiftedToTheSlidersFloor() {
         // 30 kg × 30 = 900 ml, under the slider.
-        #expect(GoalSuggestion.goal(weight: 30, unit: .kilograms, activity: .light, hot: false) == WelcomeView.goalRange.lowerBound)
+        #expect(GoalSuggestion.goal(weight: 30, unit: .kilograms, activity: .light, hot: false, volume: .millilitres) == WelcomeView.goalRange.lowerBound)
     }
 
     @Test func aHeavyWeightIsHeldToTheSlidersCeiling() {
         // 200 kg × 30 + 700 = 6,700 ml, over it.
-        #expect(GoalSuggestion.goal(weight: 200, unit: .kilograms, activity: .active, hot: false) == WelcomeView.goalRange.upperBound)
+        #expect(GoalSuggestion.goal(weight: 200, unit: .kilograms, activity: .active, hot: false, volume: .millilitres) == WelcomeView.goalRange.upperBound)
     }
 
     @Test func exactlyHalfAStepRoundsUp() {
         // 85 × 30 = 2,550: halfway between 2,500 and 2,600.
-        #expect(GoalSuggestion.goal(weight: 85, unit: .kilograms, activity: .light, hot: false) == 2_600)
+        #expect(GoalSuggestion.goal(weight: 85, unit: .kilograms, activity: .light, hot: false, volume: .millilitres) == 2_600)
     }
 
     /// The region's unit, not the app's language (spec §4, the owner's ruling).
@@ -115,7 +127,7 @@ struct GoalSuggestionTests {
             for hot in [false, true] {
                 var previous = 0
                 for weight in unit.range {
-                    let goal = GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: hot)
+                    let goal = GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: hot, volume: .millilitres)
                     #expect(WelcomeView.goalRange.contains(goal), "\(weight) \(unit) suggested \(goal)")
                     #expect((goal - WelcomeView.goalRange.lowerBound) % WelcomeView.goalStep == 0,
                             "\(weight) \(unit) suggested \(goal), between two steps")
@@ -130,7 +142,7 @@ struct GoalSuggestionTests {
     func moreActivityNeverSuggestsLess(unit: GoalSuggestion.Unit) {
         for weight in unit.range {
             let goals = GoalSuggestion.Activity.allCases.map {
-                GoalSuggestion.goal(weight: weight, unit: unit, activity: $0, hot: false)
+                GoalSuggestion.goal(weight: weight, unit: unit, activity: $0, hot: false, volume: .millilitres)
             }
             #expect(goals == goals.sorted(), "\(weight) \(unit): \(goals)")
         }
@@ -141,8 +153,8 @@ struct GoalSuggestionTests {
     func theHeatNeverSuggestsLess(unit: GoalSuggestion.Unit) {
         for weight in unit.range {
             for activity in GoalSuggestion.Activity.allCases {
-                let cool = GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: false)
-                let hot = GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: true)
+                let cool = GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: false, volume: .millilitres)
+                let hot = GoalSuggestion.goal(weight: weight, unit: unit, activity: activity, hot: true, volume: .millilitres)
                 #expect(hot >= cool, "\(weight) \(unit) \(activity): \(hot) in the heat, \(cool) without")
             }
         }

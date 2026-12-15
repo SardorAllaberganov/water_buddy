@@ -67,6 +67,7 @@ struct LockScreenView: View {
             // The language travels in the snapshot, as on the Home Screen (rule `40-widget`).
             .environment(\.strings, entry.snapshot.language.bundle)
             .environment(\.locale, entry.snapshot.language.locale)
+            .environment(\.volumeUnit, entry.snapshot.unit)
     }
 
     @ViewBuilder
@@ -135,6 +136,7 @@ private struct LockScreenCard: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
@@ -174,11 +176,12 @@ private struct LockScreenCard: View {
                 // The medium Home Screen widget's own two keys, so the two surfaces word today alike.
                 // Each hidden individually, as the medium family hides its own (rule
                 // `65-accessibility`): the column's combined element below speaks them.
-                Text(strings.localized("%1$d ml", snapshot.currentWater, locale: locale))
+                Text(strings.localized(unit.key("%1$d ml"), unit.total(snapshot.currentWater, against: snapshot.dailyGoal),
+                                       locale: locale))
                     .font(.headline)
                     .accessibilityHidden(true)
 
-                Text(strings.localized("of %1$d ml", snapshot.dailyGoal, locale: locale))
+                Text(strings.localized(unit.key("of %1$d ml"), unit.shown(snapshot.dailyGoal), locale: locale))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
@@ -259,6 +262,7 @@ private struct LockScreenPourButton: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
@@ -289,7 +293,7 @@ private struct LockScreenPourButton: View {
         if redactionReasons.contains(.privacy) {
             strings.localizedString(forKey: "Log Water", value: nil, table: nil)
         } else {
-            strings.localized("Add %1$d millilitres", serving, locale: locale)
+            strings.localized(unit.key("Add %1$d millilitres"), unit.shown(serving), locale: locale)
         }
     }
 }
@@ -300,9 +304,11 @@ private struct LockScreenPourButton: View {
 extension WaterSnapshot {
 
     /// The Home Screen vessel's own sentence — the percentage and both volumes — so VoiceOver says the
-    /// same thing about today on either screen, in the forms and the grouping of `locale`.
+    /// same thing about today on either screen, in the forms and the grouping of `locale`, and in the snapshot's unit,
+    /// the total never reading the goal's figure early (spec `2026-12-15-release-1-7-design.md` §3.3.3).
     func spokenFigures(in strings: Bundle, locale: Locale) -> String {
-        strings.localized("%1$d percent. %2$d of %3$d millilitres.", percentage, currentWater, dailyGoal, locale: locale)
+        strings.localized(unit.key("%1$d percent. %2$d of %3$d millilitres."), percentage,
+                          unit.total(currentWater, against: dailyGoal), unit.shown(dailyGoal), locale: locale)
     }
 }
 

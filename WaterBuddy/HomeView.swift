@@ -101,7 +101,9 @@ struct HomeView: View {
         }
     }
 
-    /// Home's three, as the row draws them: the library's vessels, in their slots.
+    /// Home's three, as the row draws them: the library's vessels, in their slots, each **as poured in `unit`** — in
+    /// fluid ounces its nearest whole ounce, kept, so the 8 fl oz a Glass draws is what it logs (spec
+    /// `2026-12-15-release-1-7-design.md` §3.3.2). What the library stores does not change.
     ///
     /// **Takes the library rather than the `DataManager` that holds it**, which is what keeps it a pure function
     /// and safely `nonisolated`. Taking the model would mean reaching a `@MainActor` property from a
@@ -110,13 +112,13 @@ struct HomeView: View {
     /// that this codebase has zero of those. The caller is a `body`, which is already on the main actor, so it
     /// simply reads `manager.vessels` and hands the library over; that read is also what registers the
     /// observation which redraws the row after an edit.
-    nonisolated static func servings(library: VesselLibrary) -> [Serving] {
+    nonisolated static func servings(library: VesselLibrary, unit: VolumeUnit) -> [Serving] {
         library.home.enumerated().map { slot, vessel in
             Serving(
                 slot: slot,
                 nameKey: vessel.isStandard ? vessel.glyph.standardNameKey : nil,
                 customName: vessel.name,
-                amount: vessel.amount,
+                amount: unit.poured(vessel.amount),
                 symbol: vessel.glyph.symbol,
                 isUsual: slot == DataManager.usualSlot
             )
@@ -224,6 +226,7 @@ struct HomeView: View {
     @Environment(PremiumStore.self) private var premium
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverRunning
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -636,27 +639,34 @@ struct HomeView: View {
     private func drawnPace(_ pace: ReminderPlan.Pace) -> String {
         switch pace {
         case .onTrack: strings.localizedString(forKey: "On track", value: nil, table: nil)
-        case .behind(let amount): strings.figure("%1$@ ml behind", amount, locale: locale)
+        case .behind(let amount): strings.figure(unit.key("%1$@ ml behind"), unit.gap(amount), locale: locale)
         }
     }
 
     private func spokenPace(_ pace: ReminderPlan.Pace) -> String {
         switch pace {
         case .onTrack: strings.localizedString(forKey: "On track", value: nil, table: nil)
-        case .behind(let amount): strings.localized("%1$d millilitres behind", amount, locale: locale)
+        case .behind(let amount): strings.localized(unit.key("%1$d millilitres behind"), unit.gap(amount), locale: locale)
         }
     }
 
     private var statusText: String {
         manager.hasReachedGoal
             ? strings.localizedString(forKey: "Goal reached", value: nil, table: nil)
-            : strings.figure("%1$@ ml to go", manager.remaining, locale: locale)
+            : strings.figure(unit.key("%1$@ ml to go"), toGo, locale: locale)
     }
 
     private var spokenStatus: String {
         manager.hasReachedGoal
             ? strings.localizedString(forKey: "Goal reached", value: nil, table: nil)
-            : strings.localized("%1$d millilitres to go", manager.remaining, locale: locale)
+            : strings.localized(unit.key("%1$d millilitres to go"), toGo, locale: locale)
+    }
+
+    /// What is left, in the unit: the goal's figure less the total drawn in the vessel, so the two add up and nothing is
+    /// left only once the goal is reached (spec `2026-12-15-release-1-7-design.md` §3.3.3). In millilitres,
+    /// ``DataManager/remaining``.
+    private var toGo: Int {
+        unit.remaining(manager.currentWater, of: manager.dailyGoal)
     }
 
     @ViewBuilder
@@ -828,7 +838,7 @@ struct HomeView: View {
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(Text("Undo", bundle: strings))
-        .accessibilityValue(strings.localized("%1$d millilitres", offer.amount, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(offer.amount), locale: locale))
     }
 
     /// The capsule on one line: the amount, a hairline, the word.
@@ -851,7 +861,7 @@ struct HomeView: View {
     }
 
     private func undoAmount(key: String, _ offer: UndoOffer) -> some View {
-        Text(strings.figure(key, offer.amount, locale: locale))
+        Text(strings.figure(unit.key(key), unit.shown(offer.amount), locale: locale))
             .font(.subheadline.weight(.medium))
     }
 
@@ -874,11 +884,12 @@ struct HomeView: View {
         Self.discDiameter(scaled: scaledGlassDisc, ceiling: Self.glassDiscCeiling)
     }
 
-    /// The five drinks, above the vessels (spec `2026-11-27-other-drinks-design.md` R3, §5): a tap chooses
+    /// Home's five drinks, above the vessels (spec `2026-11-27-other-drinks-design.md` R3, §5): a tap chooses
     /// what every pour after it is, until another is chosen, Home's page is left or the app goes to the
-    /// background (``DrinkChoice``). One tick, from the user's own tap.
+    /// background (``DrinkChoice``). One tick, from the user's own tap. *Other* is the serving sheet's alone
+    /// (`Drink.home`).
     private var drinkRow: some View {
-        DrinkPicker(selection: drinkChoice.drink, glass: true) { drink in
+        DrinkPicker(drinks: Drink.home, selection: drinkChoice.drink, glass: true) { drink in
             drinkChoice.choose(drink)
             drinkPicks += 1
         }
@@ -920,7 +931,7 @@ struct HomeView: View {
     /// its neighbours rather than pushing its caption below theirs.
     private var vesselRow: some View {
         HStack(alignment: .bottom, spacing: 24) {
-            ForEach(Self.servings(library: manager.vessels)) { serving in
+            ForEach(Self.servings(library: manager.vessels, unit: unit)) { serving in
                 servingButton(serving)
             }
         }
@@ -946,10 +957,11 @@ struct HomeView: View {
             .buttonStyle(PressStyle())
             // Where this vessel's drop leaves from.
             .anchorPreference(key: PourPlaces.self, value: .center) { [.disc(serving.id): $0] }
-            .accessibilityLabel(strings.localized("%1$@, add %2$d millilitres", serving.name(in: strings), serving.amount, locale: locale))
+            .accessibilityLabel(strings.localized(unit.key("%1$@, add %2$d millilitres"), serving.name(in: strings),
+                                                  unit.shown(serving.amount), locale: locale))
 
             VStack(spacing: 1) {
-                Text(strings.figure("%1$@ ml", serving.amount, locale: locale))
+                Text(strings.figure(unit.key("%1$@ ml"), unit.shown(serving.amount), locale: locale))
                     // Ratios of the disc they annotate, never text styles of their own: the disc
                     // is capped and a text style is not, so the two cross over at the
                     // accessibility sizes (rule `65-accessibility`). 0.22 x 68 pt is 15 pt.
@@ -1159,6 +1171,7 @@ private struct WaterVessel: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -1189,7 +1202,8 @@ private struct WaterVessel: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Today's hydration", bundle: strings))
-        .accessibilityValue(strings.localized("%1$d percent. %2$d of %3$d millilitres.", percentage, volume, goal, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d percent. %2$d of %3$d millilitres."), percentage,
+                                              unit.total(volume, against: goal), unit.shown(goal), locale: locale))
     }
 
     // MARK: Water
@@ -1272,7 +1286,8 @@ private struct WaterVessel: View {
                     .font(.system(size: diameter * 0.1, weight: .bold, design: .rounded))
             }
 
-            Text(strings.figure("%1$@ of %2$@ ml", volume, goal, locale: locale))
+            // Beside the goal, a total never reads the goal's figure early (spec `2026-12-15-release-1-7-design.md` §3.3.3).
+            Text(strings.figure(unit.key("%1$@ of %2$@ ml"), unit.total(volume, against: goal), unit.shown(goal), locale: locale))
                 .font(.system(size: diameter * 0.057, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 // The smallest text in the vessel and the furthest from the scrim's centre, so it

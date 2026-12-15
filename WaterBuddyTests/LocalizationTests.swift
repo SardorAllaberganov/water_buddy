@@ -54,6 +54,11 @@ private let watchSharedKeys = [
     "Bottle",
     "%1$@ of %2$@ ml",
     "%1$@, add %2$d millilitres",
+    // Their fluid-ounce twins, which `VolumeUnit.key` chooses (spec 2026-12-15-release-1-7-design.md §3.6).
+    "%1$d percent. %2$d of %3$d fluid ounces.",
+    "%1$d fl oz",
+    "%1$@ of %2$@ fl oz",
+    "%1$@, add %2$d fluid ounces",
 ]
 
 /// The watch's own strings, which have no phone equivalent. Listed by name because the build
@@ -75,6 +80,8 @@ private let watchWidgetSharedKeys = [
     "Hydration",
     "%1$@ of %2$@ ml",
     "%1$d percent. %2$d of %3$d millilitres.",
+    "%1$@ of %2$@ fl oz",
+    "%1$d percent. %2$d of %3$d fluid ounces.",
 ]
 
 /// Every string the widget draws or files, and therefore every string that has to exist in **both**
@@ -106,6 +113,13 @@ private let sharedKeys = [
     "Goal met",
     "%1$@ of %2$@",
     "Average %1$d millilitres. Best %2$d millilitres. Goal met on %3$d of %4$d days.",
+    // The fluid-ounce twins of the widgets' figures (spec 2026-12-15-release-1-7-design.md §3.6).
+    "%1$d fl oz",
+    "of %1$d fl oz",
+    "+%1$d fl oz",
+    "%1$d percent. %2$d of %3$d fluid ounces.",
+    "Add %1$d fluid ounces",
+    "Average %1$d fluid ounces. Best %2$d fluid ounces. Goal met on %3$d of %4$d days.",
 ]
 
 /// Home's strings. Listed by name because each is resolved with `localizedString(forKey:)` or
@@ -116,6 +130,12 @@ private let homeKeys = [
     "%1$@ ml",
     "%1$@ ml to go",
     "%1$d millilitres to go",
+    // Their fluid-ounce twins (spec 2026-12-15-release-1-7-design.md §3.6).
+    "%1$@ of %2$@ fl oz",
+    "%1$@ fl oz",
+    "%1$@ fl oz to go",
+    "%1$d fluid ounces to go",
+    "Added %1$@ fl oz",
     "Goal reached",
     "Next reminder %1$@",
     "Last drink %1$@",
@@ -129,6 +149,8 @@ private let homeKeys = [
     "Coffee",
     "Juice",
     "Milk",
+    // The serving sheet's sixth drink (spec 2026-12-15-release-1-7-design.md §2).
+    "Other",
 ]
 
 /// History's strings that the build's extraction cannot see — resolved with
@@ -928,13 +950,14 @@ struct HomeStringTests {
         }
     }
 
-    /// Home's keys that take a raw number are its two counted ones: the status line's, and the
-    /// streak's. Both are formatted through ``Bundle/localized(_:_:locale:)``, so both are grouped
-    /// and take their plural forms (spec 2026-10-16 §3.6); the drawn volumes keep their `%@` keys.
+    /// Home's keys that take a raw number are its counted ones: the status line's, in either unit
+    /// (spec 2026-12-15-release-1-7-design.md §3.6), and the streak's. All are formatted through
+    /// ``Bundle/localized(_:_:locale:)``, so all are grouped and take their plural forms (spec
+    /// 2026-10-16 §3.6); the drawn volumes keep their `%@` keys.
     @Test func theHomeKeysThatTakeARawNumberAreTheCountedOnes() {
         let raw = homeKeys.filter { $0.contains("$d") }
 
-        #expect(raw == ["%1$d millilitres to go", "%1$d days"])
+        #expect(raw == ["%1$d millilitres to go", "%1$d fluid ounces to go", "%1$d days"])
     }
 }
 
@@ -1549,5 +1572,99 @@ struct CaffeineStringTests {
                 == "460 milligrams, 60 over your limit")
         #expect(english.localized("%1$@, %2$d millilitres, %3$d milligrams of caffeine", "Coffee", 250, 100,
                                   locale: Locale(identifier: "en")) == "Coffee, 250 millilitres, 100 milligrams of caffeine")
+    }
+}
+
+// MARK: - Fluid ounces (spec 2026-12-15-release-1-7-design.md §3.6)
+
+/// The millilitre keys that stay millilitres in every unit, each for its reason: the glass's preview
+/// sample, extracted from a `#Preview`; the export file's note — the file is in millilitres whichever
+/// unit the app shows; caffeine's strengths, per 100 ml in both units (E7); and Shortcuts' *Log Water*,
+/// whose amount is millilitres, its parameter's documented unit (rule `40-widget`).
+private let millilitresOnly: Set<String> = [
+    "1,450 ml",
+    "Date, time, amount in millilitres and drink, nothing else. The file leaves your phone only when you send it.",
+    "%1$@ mg per 100 ml",
+    "%1$d milligrams per 100 millilitres",
+    "Log ${amount} ml of water",
+]
+
+/// The words 1.7 adds beside the twins: Settings' *Units* and its two choices, the unit drawn alone,
+/// and a serving that is not whole ounces, drawn and spoken.
+private let unitKeys = [
+    "Units",
+    "Millilitres",
+    "Fluid ounces",
+    "fl oz",
+    "≈ %1$@ fl oz",
+    "about %1$d fluid ounces",
+    "%1$@, about %2$d fluid ounces",
+    "%1$@, about %2$d fluid ounces, %3$d milligrams of caffeine",
+]
+
+/// Whether ICU's `pattern` matches anywhere in `text`.
+private func matches(_ text: String, _ pattern: String) -> Bool {
+    guard let expression = try? NSRegularExpression(pattern: pattern) else { return false }
+    return expression.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+}
+
+/// The strings of fluid ounces, in every language and every bundle that draws a volume.
+struct FluidOunceStringTests {
+
+    /// **Every millilitre key a bundle holds has its fluid-ounce twin there, in every language** —
+    /// the key `VolumeUnit.key` chooses — with the same arguments and no millilitre left in it, but the
+    /// few that stay millilitres in every unit. Read off each bundle's own table, so a millilitre string
+    /// added later without its twin fails here instead of drawing *ml* in fluid ounces.
+    @Test(arguments: ["en"] + translated)
+    func everyMillilitreKeyHasItsFluidOunceTwin(language: String) {
+        let bundles: [(String, Bundle?)] = [
+            ("app", appBundle), ("widget", widgetBundle), ("watch", watchBundle), ("watch widget", watchWidgetBundle),
+        ]
+        for (name, bundle) in bundles {
+            guard let strings = table(bundle, language) else {
+                Issue.record("\(name): could not read the \(language) table")
+                continue
+            }
+            let millilitreKeys = strings.keys.filter {
+                matches($0, "millilitre|(?<!\\p{L})ml(?!\\p{L})") && !millilitresOnly.contains($0)
+            }
+            #expect(!millilitreKeys.isEmpty, "\(name): no millilitre key in \(language) — this test would pass vacuously")
+            for key in millilitreKeys {
+                let twin = VolumeUnit.fluidOunces.key(key)
+                guard let sentences = strings[twin] else {
+                    Issue.record("\(name): \"\(key)\" has no fluid-ounce twin in \(language)")
+                    continue
+                }
+                for sentence in sentences {
+                    #expect(specifiers(in: sentence) == specifiers(in: key),
+                            "\(name): \"\(twin)\" in \(language) does not carry the same format arguments: \(sentence)")
+                    #expect(!matches(sentence, "millilit|mililit|миллилитр|(?<!\\p{L})(ml|мл)(?!\\p{L})"),
+                            "\(name): \"\(twin)\" in \(language) still says millilitres: \(sentence)")
+                }
+            }
+        }
+    }
+
+    @Test(arguments: ["en"] + translated)
+    func theUnitsOwnWordsExistInEveryLanguage(language: String) {
+        for key in unitKeys {
+            let resolved = sentences(appBundle, language, key)
+            #expect(resolved != nil, "\(language) has no value for \"\(key)\"")
+            for sentence in resolved ?? [] {
+                #expect(specifiers(in: sentence) == specifiers(in: key),
+                        "\"\(key)\" in \(language) does not carry the same format arguments: \(sentence)")
+            }
+        }
+    }
+
+    /// Russian takes a fluid ounce in the case its sentence asks for: the count beside *of*, *about* and
+    /// a total is genitive, a serving to add accusative (spec 2026-12-15-release-1-7-design.md §3.6).
+    @Test func russianTakesTheCaseItsSentenceAsks() {
+        let russian = AppLanguage.russian
+        #expect(russian.bundle.localized("Add %1$d fluid ounces", 1, locale: russian.locale) == "Добавить 1 жидкую унцию")
+        #expect(russian.bundle.localized("%1$d fluid ounces to go", 1, locale: russian.locale) == "Осталась 1 жидкая унция")
+        #expect(russian.bundle.localized("%1$d fluid ounces to go", 3, locale: russian.locale) == "Осталось 3 жидкие унции")
+        #expect(russian.bundle.localized("about %1$d fluid ounces", 8, locale: russian.locale) == "около 8 жидких унций")
+        #expect(russian.bundle.localized("%1$d of %2$d fluid ounces", 42, 68, locale: russian.locale) == "42 из 68 жидких унций")
     }
 }

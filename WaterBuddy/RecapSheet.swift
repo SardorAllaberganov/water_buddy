@@ -30,6 +30,7 @@ struct RecapSheet: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.theme) private var theme
 
@@ -72,7 +73,7 @@ struct RecapSheet: View {
         .presentationDragIndicator(.visible)
         .sensoryFeedback(Haptics.confirm, trigger: shares)
         .tracksLanding($landed)
-        .task { image = RecapCard.image(of: month, strings: strings, locale: locale, theme: theme) }
+        .task { image = RecapCard.image(of: month, strings: strings, locale: locale, theme: theme, unit: unit) }
     }
 
     /// The heading, on the aurora with its shadows, and the paywall's close button, labelled *Done*: this

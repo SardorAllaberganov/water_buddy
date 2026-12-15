@@ -73,14 +73,14 @@ struct InsightCopyTests {
             (.average(2_050, goal: 2_000), "An average day: 2,050 ml, against a goal of 2,000 ml."),
         ]
         for (finding, sentence) in cases {
-            #expect(InsightCopy.sentence(for: finding, in: english, locale: en) == sentence)
+            #expect(InsightCopy.sentence(for: finding, unit: .millilitres, in: english, locale: en) == sentence)
         }
     }
 
     /// Through the phone's own 12- or 24-hour form, as every time in History.
     @Test func theHalfWayHourReadsAsATimeOfDay() {
         let time = onTheFirst.formatted(.dateTime.hour().minute().locale(en))
-        #expect(InsightCopy.sentence(for: .halfBy(onTheFirst), in: english, locale: en)
+        #expect(InsightCopy.sentence(for: .halfBy(onTheFirst), unit: .millilitres, in: english, locale: en)
                 == "Half your water came before \(time).")
     }
 
@@ -94,7 +94,7 @@ struct InsightCopyTests {
         ]
         for (when, sentence) in cases {
             let suggestion = WeekInsights.Suggestion(gap: 900, when: when)
-            #expect(InsightCopy.suggestion(suggestion, amount: 1_000, in: english, locale: en) == sentence)
+            #expect(InsightCopy.suggestion(suggestion, amount: 1_000, unit: .millilitres, in: english, locale: en) == sentence)
         }
     }
 
@@ -103,8 +103,8 @@ struct InsightCopyTests {
             let locale = Locale(identifier: code)
             let grouped = 1_500.formatted(.number.locale(locale))
             for finding in everyFinding {
-                let translated = InsightCopy.sentence(for: finding, in: bundle, locale: locale)
-                #expect(translated != InsightCopy.sentence(for: finding, in: english, locale: en), "\(code): \(finding) is not translated")
+                let translated = InsightCopy.sentence(for: finding, unit: .millilitres, in: bundle, locale: locale)
+                #expect(translated != InsightCopy.sentence(for: finding, unit: .millilitres, in: english, locale: en), "\(code): \(finding) is not translated")
                 #expect(!translated.contains("%"), "\(code): \(finding) left a specifier")
                 if case .weekendsLower = finding {
                     #expect(translated.contains(grouped), "\(code): the figure is not grouped")
@@ -112,8 +112,8 @@ struct InsightCopyTests {
             }
             for when in everyWhen {
                 let suggestion = WeekInsights.Suggestion(gap: 1_500, when: when)
-                let translated = InsightCopy.suggestion(suggestion, amount: 1_500, in: bundle, locale: locale)
-                #expect(translated != InsightCopy.suggestion(suggestion, amount: 1_500, in: english, locale: en))
+                let translated = InsightCopy.suggestion(suggestion, amount: 1_500, unit: .millilitres, in: bundle, locale: locale)
+                #expect(translated != InsightCopy.suggestion(suggestion, amount: 1_500, unit: .millilitres, in: english, locale: en))
                 #expect(translated.contains(grouped), "\(code): \(when)'s figure is not grouped")
             }
         }
@@ -127,7 +127,7 @@ struct InsightCopyTests {
             working: .everyWeekdayMet,
             worthKnowing: .emptyDays(2)
         )
-        let page = InsightCopy.page(for: content, library: .standard(amounts: [200, 250, 750]), in: english, locale: en)
+        let page = InsightCopy.page(for: content, library: .standard(amounts: [200, 250, 750]), unit: .millilitres, in: english, locale: en)
         #expect(page.oneThing == "Weekends ran 1,500 ml a day below weekdays.")
         // 250 is nearest 300: the Glass.
         #expect(page.detail == "Another 250 ml on each weekend day would help close the gap.")
@@ -144,7 +144,7 @@ struct InsightCopyTests {
             working: nil,
             worthKnowing: nil
         )
-        let page = InsightCopy.page(for: content, library: .standard(amounts: [200, 250, 750]), in: english, locale: en)
+        let page = InsightCopy.page(for: content, library: .standard(amounts: [200, 250, 750]), unit: .millilitres, in: english, locale: en)
         #expect(page.oneThing == "Every day on goal.")
         #expect(page.detail == "An average day: 2,200 ml, against a goal of 2,000 ml.")
         #expect(page.working == nil)
@@ -168,7 +168,7 @@ struct InsightCopyTests {
             .adding(glyph: .bottle, name: "Stanley", amount: 1_180, id: "s")?
             .puttingOnHome(id: "s", slot: 2))
         let page = InsightCopy.page(for: Self.contentSuggestingTheLargestVessel, library: library,
-                                    in: AppLanguage.english.bundle, locale: Locale(identifier: "en_US"))
+                                    unit: .millilitres, in: AppLanguage.english.bundle, locale: Locale(identifier: "en_US"))
         #expect(page.vessel == "Stanley")
     }
 }
@@ -215,6 +215,18 @@ struct InsightWriterTests {
 
     @Test func aNoteWithOnlyTheFactsFiguresIsAccepted() {
         #expect(InsightWriter.accepts(goodNote, for: facts))
+    }
+
+    /// A note keeps the facts' unit both ways: millilitres for a fact in fluid ounces are declined, as ounces for a fact
+    /// in millilitres always were (spec `2026-12-15-release-1-7-design.md` §3.5; the 1.7 review found the first way open).
+    @Test func aNoteKeepsTheFactsUnitBothWays() {
+        let ounces = page("Another 8 fl oz each morning would help close the gap.")
+        #expect(InsightWriter.accepts(page("Another 8 fl oz each morning would close the gap."), for: ounces))
+        #expect(!InsightWriter.accepts(page("Another 8 ml each morning would close the gap."), for: ounces))
+        #expect(!InsightWriter.accepts(page("Another 8 millilitres each morning would close the gap."), for: ounces))
+        let millilitres = page("Another 250 ml each morning would help close the gap.")
+        #expect(InsightWriter.accepts(page("Another 250 ml each morning would close the gap."), for: millilitres))
+        #expect(!InsightWriter.accepts(page("Another 250 oz each morning would close the gap."), for: millilitres))
     }
 
     @Test func aFigureTheFactsDoNotHaveIsDeclined() {

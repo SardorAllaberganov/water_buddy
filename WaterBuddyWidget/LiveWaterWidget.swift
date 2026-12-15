@@ -84,6 +84,8 @@ private extension View {
             .environment(\.colorScheme, .dark)
             .environment(\.strings, today.language.bundle)
             .environment(\.locale, today.language.locale)
+            // The content's unit — millilitres in an activity started before 1.7 (rule `40-widget`).
+            .environment(\.volumeUnit, today.unit)
             .environment(\.theme, today.theme)
     }
 }
@@ -145,6 +147,7 @@ private struct LiveWaterSmall: View {
     let snapshot: WaterSnapshot
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
@@ -155,7 +158,8 @@ private struct LiveWaterSmall: View {
                     .font(.headline)
                     .foregroundStyle(.white)
             } else {
-                Text(strings.localized("%1$d ml", snapshot.currentWater, locale: locale))
+                Text(strings.localized(unit.key("%1$d ml"), unit.total(snapshot.currentWater, against: snapshot.dailyGoal),
+                                       locale: locale))
                     .font(.headline)
                     .monospacedDigit()
                     .foregroundStyle(.white)
@@ -225,6 +229,7 @@ private struct LiveWaterFigures: View {
     let snapshot: WaterSnapshot
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
@@ -239,11 +244,12 @@ private struct LiveWaterFigures: View {
                 .foregroundStyle(.white)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(strings.localized("%1$d ml", snapshot.currentWater, locale: locale))
+                    Text(strings.localized(unit.key("%1$d ml"),
+                                           unit.total(snapshot.currentWater, against: snapshot.dailyGoal), locale: locale))
                         .font(.title3.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
-                    Text(strings.localized("of %1$d ml", snapshot.dailyGoal, locale: locale))
+                    Text(strings.localized(unit.key("of %1$d ml"), unit.shown(snapshot.dailyGoal), locale: locale))
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(.white.opacity(0.82))
@@ -292,6 +298,7 @@ private struct LiveWaterGlassButton: View {
     let snapshot: WaterSnapshot
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
@@ -313,7 +320,7 @@ private struct LiveWaterGlassButton: View {
         if redactionReasons.contains(.privacy) {
             strings.localizedString(forKey: "Log Water", value: nil, table: nil)
         } else {
-            strings.localized("Add %1$d millilitres", snapshot.serving, locale: locale)
+            strings.localized(unit.key("Add %1$d millilitres"), unit.shown(snapshot.serving), locale: locale)
         }
     }
 }

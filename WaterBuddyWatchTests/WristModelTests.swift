@@ -33,7 +33,8 @@ struct WristModelTests {
         _ defaults: UserDefaults, now: @escaping () -> Date,
         sent: @escaping ([WristPour]) -> Void = { _ in }, reloaded: @escaping () -> Void = {}
     ) -> WristModel {
-        WristModel(defaults: defaults, calendar: Self.utc, now: now, send: sent, reloadComplication: reloaded)
+        WristModel(defaults: defaults, calendar: Self.utc, now: now, measurementSystem: { .metric }, send: sent,
+                   reloadComplication: reloaded)
     }
 
     @Test
@@ -59,7 +60,7 @@ struct WristModelTests {
                 composedAt: now, phoneDayStart: Date(timeIntervalSince1970: 0), phoneDayEnd: Self.endOfFirstDay, acked: []
             ))
             model.pour(amount: 250)
-            #expect(model.face == WristPlan.face(mirror: model.mirror, outbox: model.pendingOutbox, now: now, calendar: Self.utc))
+            #expect(model.face == WristPlan.face(mirror: model.mirror, outbox: model.pendingOutbox, now: now, calendar: Self.utc, measurementSystem: .metric))
             #expect(model.face == WristPlan.Face(total: 1_250, goal: 1_600))
             #expect(model.face.percentage == 78)
         }

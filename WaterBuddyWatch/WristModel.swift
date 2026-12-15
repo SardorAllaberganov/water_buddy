@@ -28,6 +28,9 @@ final class WristModel {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
+    /// The watch's own measurement system, which decides the unit before the first mirror — injected beside the clock,
+    /// so a test never reads the simulator's region (rule `85-testing`).
+    @ObservationIgnored private let measurementSystem: () -> Locale.MeasurementSystem
     /// Hands new pours to the transport. Injected so tests never touch `WCSession`
     /// (`WristLinkTests` would need a paired watch to reach the real one at all).
     @ObservationIgnored private let send: ([WristPour]) -> Void
@@ -50,12 +53,14 @@ final class WristModel {
         defaults: UserDefaults = DataManager.sharedDefaults,
         calendar: Calendar = .waterBuddyDay,
         now: @escaping () -> Date = Date.init,
+        measurementSystem: @escaping () -> Locale.MeasurementSystem = { Locale.current.measurementSystem },
         send: @escaping ([WristPour]) -> Void = WristModel.requestSend,
         reloadComplication: @escaping () -> Void = WristModel.requestComplicationReload
     ) {
         self.defaults = defaults
         self.calendar = calendar
         self.now = now
+        self.measurementSystem = measurementSystem
         self.send = send
         self.reloadComplication = reloadComplication
         self.storedOutbox = Self.readOutbox(from: defaults)
@@ -96,7 +101,13 @@ final class WristModel {
     /// (spec 2026-10-20 §3.5). Reads through `mirror` and `pendingOutbox`, so it needs no tracking of
     /// its own; the phone's day ending is caught by `WristView`'s 30-second clock.
     var face: WristPlan.Face {
-        WristPlan.face(mirror: mirror, outbox: pendingOutbox, now: now(), calendar: calendar)
+        WristPlan.face(mirror: mirror, outbox: pendingOutbox, now: now(), calendar: calendar,
+                       measurementSystem: measurementSystem())
+    }
+
+    /// The unit the screen, its line and its pour buttons draw in — ``WristPlan/unit(of:measurementSystem:)``, the face's.
+    var unit: VolumeUnit {
+        WristPlan.unit(of: mirror, measurementSystem: measurementSystem())
     }
 
     /// The goal the screen draws against: the phone's when a mirror has arrived, and

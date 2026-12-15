@@ -28,6 +28,7 @@ struct RecapCard: View {
 
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
     @Environment(\.theme) private var theme
 
@@ -175,14 +176,14 @@ struct RecapCard: View {
     @ViewBuilder
     private var tileViews: some View {
         tile(
-            strings.localized("%1$@ L", HistoryView.litres(month.total, locale: locale), locale: locale),
-            from: strings.localized("%1$@ L", HistoryView.litres(0, locale: locale), locale: locale),
+            HistoryView.drawnMonthTotal(month.total, unit: unit, strings: strings, locale: locale),
+            from: HistoryView.drawnMonthTotal(0, unit: unit, strings: strings, locale: locale),
             label: Text("This month", bundle: strings)
         )
         if let average = month.average {
             tile(
-                strings.figure("%1$@ ml", average, locale: locale),
-                from: strings.figure("%1$@ ml", 0, locale: locale),
+                strings.figure(unit.key("%1$@ ml"), unit.shown(average), locale: locale),
+                from: strings.figure(unit.key("%1$@ ml"), 0, locale: locale),
                 label: Text("A day, on average", bundle: strings)
             )
         }
@@ -213,7 +214,7 @@ struct RecapCard: View {
             Image(systemName: HistoryView.changeSymbol(change))
                 .font(.body.weight(.semibold))
                 .foregroundStyle(aurora.accent)
-            Text(HistoryView.drawnChange(change, strings: strings, locale: locale))
+            Text(HistoryView.drawnChange(change, unit: unit, strings: strings, locale: locale))
                 .font(.subheadline.weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -226,12 +227,12 @@ struct RecapCard: View {
             parts.append(start.formatted(.dateTime.month(.wide).year().locale(locale)))
         }
         parts.append(strings.localized("%1$d of %2$d days on goal", month.daysMet, month.daysCounted, locale: locale))
-        parts.append(strings.localized("%1$d millilitres", month.total, locale: locale))
+        parts.append(strings.localized(unit.key("%1$d millilitres"), unit.shown(month.total), locale: locale))
         if let average = month.average {
-            parts.append(strings.localized("Average %1$d millilitres a day", average, locale: locale))
+            parts.append(strings.localized(unit.key("Average %1$d millilitres a day"), unit.shown(average), locale: locale))
         }
         if let change = month.change {
-            parts.append(HistoryView.spokenChange(change, strings: strings, locale: locale))
+            parts.append(HistoryView.spokenChange(change, unit: unit, strings: strings, locale: locale))
         }
         return parts.joined(separator: ", ")
     }
@@ -303,11 +304,13 @@ extension RecapCard {
 
     /// The card rendered as the image the user may share — in memory only: no file, no key, neither
     /// store (rule `70-privacy`). `nil` if the renderer draws nothing.
-    static func image(of month: MonthHistory, strings: Bundle, locale: Locale, theme: AppTheme) -> UIImage? {
+    static func image(of month: MonthHistory, strings: Bundle, locale: Locale, theme: AppTheme, unit: VolumeUnit) -> UIImage? {
         let renderer = ImageRenderer(
             content: Rendered(month: month)
                 .environment(\.strings, strings)
                 .environment(\.locale, locale)
+                // The unit the sender reads the card in: the picture carries its figures in it (spec `2026-12-15` §3.5).
+                .environment(\.volumeUnit, unit)
                 // The theme the sender sees the card in: the picture is drawn in it too (set C).
                 .environment(\.theme, theme)
         )

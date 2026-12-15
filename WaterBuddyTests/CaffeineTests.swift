@@ -39,7 +39,7 @@ struct CaffeineTests {
         let standard = Caffeine.standard
         #expect(standard.strength(of: .coffee) == 40)
         #expect(standard.strength(of: .tea) == 20)
-        for drink in [Drink.water, .juice, .milk] {
+        for drink in [Drink.water, .juice, .milk, .other] {
             #expect(standard.strength(of: drink) == 0, "\(drink) carries no caffeine")
             #expect(standard.milligrams(in: 500, of: drink) == 0)
         }

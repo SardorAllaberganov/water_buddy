@@ -15,6 +15,7 @@ struct VesselLibrarySheet: View {
     @Environment(DataManager.self) private var manager
     @Environment(\.strings) private var strings
     @Environment(\.locale) private var locale
+    @Environment(\.volumeUnit) private var unit
     @Environment(\.aurora) private var aurora
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -124,7 +125,7 @@ struct VesselLibrarySheet: View {
         // a control adds a stop instead of replacing one: the button came back under it as "Cup, 150 ml", and each
         // vessel was a second stop (`tasks/lessons.md`, 2026-08-28).
         .accessibilityLabel(vessel.name(in: strings))
-        .accessibilityValue(strings.localized("%1$d millilitres", vessel.amount, locale: locale))
+        .accessibilityValue(strings.localized(unit.key("%1$d millilitres"), unit.shown(vessel.amount), locale: locale))
         .accessibilityHint(isGlass ? Text("Your Glass", bundle: strings) : Text(verbatim: ""))
     }
 
@@ -146,7 +147,7 @@ struct VesselLibrarySheet: View {
     }
 
     private func amount(of vessel: Vessel) -> some View {
-        Text(strings.figure("%1$@ ml", vessel.amount, locale: locale))
+        Text(strings.figure(unit.key("%1$@ ml"), unit.shown(vessel.amount), locale: locale))
             .font(.body.weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(.white)
@@ -156,7 +157,7 @@ struct VesselLibrarySheet: View {
         let full = library.more.count >= VesselLibrary.moreLimit
         return VStack(alignment: .leading, spacing: 8) {
             Button {
-                editing = .new()
+                editing = .new(in: unit)
             } label: {
                 Text("Add a vessel", bundle: strings)
                     .font(.body.weight(.semibold))

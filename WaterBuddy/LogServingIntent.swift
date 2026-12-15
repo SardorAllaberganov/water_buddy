@@ -57,7 +57,9 @@ struct LogServingIntent: AppIntent {
     /// adds, so an instance built yesterday logs into today.
     @MainActor
     static func logTheGlass(into manager: DataManager, from defaults: UserDefaults) {
-        manager.addWater(amount: DataManager.usualServing(in: defaults))
+        // As poured in the unit the app shows: in fluid ounces the Glass's whole ounces, kept (spec
+        // `2026-12-15-release-1-7-design.md` §3.3.2).
+        manager.addWater(amount: DataManager.usualServing(in: defaults, unit: manager.volumeUnit))
     }
 
     /// The Glass logged, and returning only once the Live Activity shows it: a launch iOS suspends before then would
