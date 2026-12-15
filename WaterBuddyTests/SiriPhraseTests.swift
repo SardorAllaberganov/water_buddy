@@ -76,6 +76,8 @@ private func withTempManager<T>(
         modelContainer: container,
         calendar: utcDay,
         now: { clock.now },
+        // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+        measurementSystem: { .metric },
         reloadWidgets: {},
         rescheduleReminders: { _ in },
         publishWrist: { _ in }

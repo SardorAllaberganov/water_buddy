@@ -148,7 +148,9 @@ struct ServingResolutionTests {
         withTempDefaults { defaults in
             defaults.set([200, 330, 750], forKey: DataManager.Key.servings)
 
-            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 30))
+            // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 30),
+                                                measurementSystem: .metric)
 
             #expect(snapshot.serving == 330,
                     "the widget's button and its face both draw this, so it is the middle vessel or nothing")
@@ -157,7 +159,9 @@ struct ServingResolutionTests {
 
     @Test func theSnapshotFallsBackToTheDefaultServingWhenNothingIsStored() {
         withTempDefaults { defaults in
-            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 30))
+            // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 30),
+                                                measurementSystem: .metric)
             #expect(snapshot.serving == DataManager.defaultServing)
         }
     }

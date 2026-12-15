@@ -234,7 +234,9 @@ struct TodaysWaterAnswerTests {
             defaults.set(2_000, forKey: DataManager.Key.dailyGoal)
             defaults.set(DataManager.dayOrdinal(for: yesterday, in: utcDay), forKey: DataManager.Key.lastActiveDay)
 
-            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 10, 18, 9))
+            // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 10, 18, 9),
+                                                measurementSystem: .metric)
 
             #expect(said(TodaysWaterIntent.answer(for: snapshot), in: "en")
                     == "Nothing logged yet today — 2,000 millilitres to go.")

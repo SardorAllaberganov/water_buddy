@@ -99,7 +99,9 @@ struct HomeServingTests {
             manager.servings = [200, 330, 750]
 
             let row = HomeView.servings(library: .standard(amounts: manager.servings), unit: .millilitres)
-            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: { utc(2026, 8, 28) }())
+            // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: { utc(2026, 8, 28) }(),
+                                                measurementSystem: .metric)
 
             #expect(row[1].amount == 330)
             #expect(snapshot.serving == row[1].amount,

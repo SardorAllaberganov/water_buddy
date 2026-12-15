@@ -776,7 +776,9 @@ struct WristPublishTests {
             defaults.set([150, 250, 500], forKey: DataManager.Key.servings)
             defaults.set(true, forKey: DataManager.Key.isGoalSet)
 
-            let mirror = DataManager.composeWristMirror(from: defaults, calendar: .waterBuddyDay, now: .now)
+            // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+            let mirror = DataManager.composeWristMirror(from: defaults, calendar: .waterBuddyDay, now: .now,
+                                                        measurementSystem: .metric)
             #expect(mirror.currentWater == 500)
             #expect(mirror.dailyGoal == 2_000)
             #expect(mirror.servings == [150, 250, 500])

@@ -430,7 +430,9 @@ struct WaterSnapshotTests {
     @Test func theWidgetsServingIsTheAppsMiddleVessel() {
         withTempDefaults { defaults in
             defaults.set([200, 330, 750], forKey: DataManager.Key.servings)
-            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 28))
+            // metric: an iOS 18 simulator with no region set measures in US units (rule `85-testing`)
+            let snapshot = DataManager.snapshot(defaults: defaults, calendar: utcDay, now: utc(2026, 8, 28),
+                                                measurementSystem: .metric)
 
             #expect(snapshot.serving == 330)
             #expect(snapshot.serving == HomeView.servings(library: .standard(amounts: [200, 330, 750]), unit: .millilitres)[1].amount,
